@@ -16,13 +16,15 @@ const CLASS_LIST = ["9А", "9Б", "9В"];
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:radial-gradient(ellipse at 40% 30%,#241b9e 0%,#17117a 55%,#0f0b58 100%);font-family:"Times New Roman",Times,serif;color:#fff;overflow:hidden;user-select:none}
-.top{display:flex;align-items:center;gap:12px;padding:8px 16px;height:68px;flex-wrap:nowrap;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(160,175,255,.25)}
-.hdr{display:flex;align-items:baseline;gap:10px;padding:6px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(160,175,255,.3);font-size:22px;color:#c7d0ff;white-space:nowrap}
-.hdr b{font-size:30px;font-weight:bold;color:#ffd84a}
+.top{display:flex;align-items:center;gap:clamp(6px,1vw,12px);padding:8px clamp(8px,1.2vw,16px);flex-wrap:wrap;row-gap:6px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(160,175,255,.25)}
+.hdr{display:flex;align-items:baseline;gap:10px;padding:5px clamp(8px,1.1vw,16px);border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(160,175,255,.3);font-size:clamp(15px,1.6vw,22px);color:#c7d0ff;white-space:nowrap}
+.hdr b{font-size:clamp(19px,2.2vw,30px);font-weight:bold;color:#ffd84a}
 #gems{display:inline-flex;gap:2px;align-self:center}
+#gems svg{width:clamp(20px,2.4vw,34px);height:auto}
 .spacer{flex:1}
-.who{font-size:20px;color:#eef1ff;text-align:right;line-height:1.15}
-.btn{font-family:inherit;font-size:20px;padding:7px 18px;border-radius:12px;border:1px solid rgba(160,175,255,.6);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.who{font-size:clamp(15px,1.5vw,20px);color:#eef1ff;text-align:right;line-height:1.2;white-space:nowrap;font-weight:bold}
+.who span{font-weight:normal;color:#c7d0ff}
+.btn{font-family:inherit;font-size:clamp(15px,1.5vw,20px);padding:7px clamp(10px,1.3vw,18px);border-radius:12px;border:1px solid rgba(160,175,255,.6);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.2)}
 .btn.main{background:#ffd84a;color:#1b1070;font-weight:bold;border-color:#ffd84a}
 .btn.main:hover{background:#ffe57d}
@@ -105,6 +107,7 @@ table.res th{background:#e4e0ff}
   <div class="who" id="who"></div>
   <button class="btn" id="bRules">Правила</button>
   <button class="btn" id="bHelp">Справка</button>
+  <button class="btn" id="bEnd">Завершить</button>
 </div>
 <svg id="board" viewBox="20 140 880 590"></svg>
 
@@ -468,7 +471,7 @@ function drawLevel(){
     <path class="finger fl" d="M-12,-45 L-28,-30 L-24,-8 L-18,-9 L-21,-29 L-7,-44 Z" fill="#c7d0ff" stroke="#6f7bd6" stroke-width="1.5" stroke-linejoin="round"/>
     <path class="finger fr" d="M12,-45 L28,-30 L24,-8 L18,-9 L21,-29 L7,-44 Z" fill="#c7d0ff" stroke="#6f7bd6" stroke-width="1.5" stroke-linejoin="round"/>
   </g>`;
-  board.innerHTML = s;
+  board.innerHTML = s.replace('</defs>', '<clipPath id="vb"><rect x="20" y="140" width="880" height="590"/></clipPath></defs><g clip-path="url(#vb)">') + '</g>';
   board.querySelectorAll('.sw').forEach(el => el.addEventListener('click', () => toggle(el.dataset.id)));
   refresh(true);
 }
@@ -612,6 +615,8 @@ function finish(status){
   const rows = G.results.map(r => `<tr><td>${r.level}</td><td>${r.moves}</td><td>${r.min}</td><td>${r.pts}</td></tr>`).join('');
   const head = status === 'пройдена'
     ? `<h2>Поздравляем! Все уровни пройдены!</h2><p>Бонус за запасные кристаллы: ${G.spare} × 50 = <b>${G.spare * 50}</b>.</p>`
+    : status === 'завершена досрочно'
+    ? `<h2>Игра завершена досрочно</h2><p>Пройдено уровней: <b>${G.results.length} из ${LEVELS.length}</b>.</p>`
     : `<h2>Игра окончена</h2><p>Запасных кристаллов больше нет. Пройдено уровней: <b>${G.results.length} из ${LEVELS.length}</b>.</p>`;
   showMsg(`${head}
     <p><b>${p.surname} ${p.name}</b>, ${p.cls} · попытка № ${p.attempt}</p>
@@ -698,6 +703,22 @@ window.addEventListener('pagehide', () => {
   }
 });
 
+/* высота поля = окно минус шапка (шапка может переноситься в две строки) */
+function fitBoard(){ board.style.height = (window.innerHeight - document.querySelector('.top').offsetHeight) + 'px'; }
+window.addEventListener('resize', fitBoard); fitBoard();
+
+/* ===== Досрочное завершение ===== */
+$('bEnd').onclick = () => {
+  if (!G.active) return;
+  showMsg(`<h2>Завершить игру?</h2>
+    <p>Пройдено уровней: <b>${G.results.length} из ${LEVELS.length}</b>. Непройденные уровни засчитаны не будут.</p>
+    <p>Результат будет сразу отправлен учителю, продолжить эту попытку будет нельзя.</p>
+    <div class="row"><button class="btn main" id="bGo">Да, завершить</button>
+    <button class="btn" style="color:#1b1450;background:#fff;border-color:#8c80e0" id="bNo">Продолжить игру</button></div>`,
+    () => finish('завершена досрочно'));
+  $('bNo').onclick = () => $('mMsg').classList.add('hidden');
+};
+
 /* ===== Регистрация ===== */
 CLASS_LIST.forEach(c => { const o = document.createElement('option'); o.textContent = c; $('fClass').appendChild(o); });
 $('fClass').selectedIndex = -1;
@@ -709,8 +730,8 @@ $('bStart').onclick = () => {
   let attempt = 1;
   try{ attempt = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1; localStorage.setItem(key, attempt); }catch(e){}
   G.student = {surname, name, cls, attempt};
-  $('who').innerHTML = `${surname} ${name}<br>${cls} · попытка ${attempt}`;
-  $('mStart').classList.add('hidden');
+  $('who').innerHTML = `${surname} ${name}<br><span>${cls} · попытка ${attempt}</span>`;
+  $('mStart').classList.add('hidden'); fitBoard();
   G.t0 = Date.now(); G.active = true;
   startLevel();
 };
