@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<script>
+/* ===== GOOGLE_SHEET_URL ===== вставьте между кавычками адрес веб-приложения Apps Script */
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwqibaFN8y7rU6F_7ILM2Am5VHOvaVm4AYNtZZ9akkbv0aTpsVO6XZlhSaiZDEstgPb/exec';
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОР · Рекурсия</title>
+<style>
+:root{
+  --bg:#eef4fa; --card:#fff; --line:#d3e0ee; --text:#1e2b3a; --muted:#52667a;
+  --blue:#2369c4; --blue-d:#1d4f8f; --blue-l:#e6f0fc; --green:#1c8a4b; --green-l:#e2f6e9;
+  --orange:#c46a00; --orange-l:#fff1dc; --violet:#7b45c2; --violet-l:#f2eafc; --yellow-l:#fff8d6;
+  --shadow:0 4px 16px rgba(35,105,196,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font-family:"Times New Roman",Times,serif;font-size:21px;line-height:1.5;background:var(--bg);min-height:100vh}
+code,pre,.mono,select.gap,input.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+code{background:#f1f5fb;border-radius:5px;padding:0 4px;font-size:.88em}
+header{background:#fff;padding:12px 22px;position:relative;box-shadow:var(--shadow)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#2369c4,#7b45c2 50%,#1c8a4b)}
+.hw{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:30px;color:var(--blue-d)}
+header .sub{color:var(--muted);font-size:18px}
+.chipw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}
+.chip{background:var(--blue-l);color:var(--blue-d);border-radius:999px;padding:3px 14px;font-weight:bold}
+.chip.t{background:var(--violet-l);color:var(--violet);font-family:"JetBrains Mono",Consolas,monospace}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border-radius:18px;padding:18px 24px;margin:0 0 18px;box-shadow:var(--shadow);border:1px solid #e1eaf4}
+h2{color:var(--blue-d);margin:2px 0 12px;font-size:27px;padding-left:12px;border-left:6px solid var(--blue);line-height:1.25}
+h3{color:var(--blue-d);margin:12px 0 8px;font-size:23px}
+.box{border-radius:14px;padding:10px 16px;margin:10px 0;border-left:7px solid}
+.box.def{background:var(--blue-l);border-color:var(--blue)}
+.box.idea{background:var(--yellow-l);border-color:#d6b200}
+.box.warn{background:var(--orange-l);border-color:var(--orange)}
+.box.ok{background:var(--green-l);border-color:var(--green)}
+.box ul,.box ol{margin:4px 0;padding-left:26px}
+.who{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;background:var(--blue-l);padding:12px 16px;border-radius:14px;margin:8px 0 14px}
+.who label{font-weight:bold;color:var(--blue-d)}
+.who input,.who select{font:inherit;font-size:20px;padding:6px 10px;border:2px solid #b9cfe8;border-radius:10px;background:#fff}
+.who input{width:320px;max-width:100%}
+.btn{font:inherit;font-size:20px;font-weight:bold;padding:9px 22px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;margin:6px 8px 4px 0}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#fff;color:var(--blue)}
+.btn.gr{background:var(--green);border-color:var(--green)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+pre.code{background:#fffef9;border:2px solid #e4e9f0;border-radius:12px;padding:10px 16px;font-size:19px;overflow-x:auto;margin:10px 0;line-height:1.55}
+.kw{color:#ff7700;font-weight:bold}.bi{color:#900090}.st{color:#00aa00}.cm{color:#dd0000}.df{color:#0000ff}
+.lnum{display:inline-block;width:2em;color:#9aa9ba;user-select:none}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.dot{font:inherit;font-weight:bold;min-width:46px;height:42px;border:2px solid #b9cfe8;border-radius:10px;background:#fff;color:var(--text);cursor:pointer}
+.dot.done{background:var(--violet-l);border-color:var(--violet)}
+.dot.cur{outline:3px solid var(--blue);outline-offset:1px}
+.q{font-size:23px;margin:6px 0 4px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.opt{display:flex;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+.opt:hover{border-color:var(--blue);background:#f8fbff}
+.opt.sel{border-color:var(--violet);background:var(--violet-l)}
+.opt .let{font-weight:bold;color:var(--blue-d)}
+.lines{background:#fffef9;border:2px solid #e4e9f0;border-radius:12px;padding:8px 0;font-size:19px;margin:10px 0;overflow-x:auto}
+.ln{display:flex;cursor:pointer;padding:2px 14px;white-space:pre;font-family:"JetBrains Mono",Consolas,monospace}
+.ln .lc{white-space:pre}
+.ln:hover{background:var(--blue-l)}
+.ln.sel{background:var(--violet-l);outline:2px solid var(--violet)}
+input.ans{font-size:21px;width:260px;padding:6px 12px;border:2px solid #b9cfe8;border-radius:10px}
+select.gap{font-size:18px;padding:2px 4px;border:2px solid var(--blue);border-radius:7px;background:#f3f8ff}
+.guard{position:fixed;inset:0;background:rgba(30,43,58,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.guard.hide{display:none}
+.gbox{background:#fff;border-radius:18px;padding:22px 28px;max-width:640px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;border-top:8px solid var(--blue)}
+.gbox h2{border:0;padding:0;text-align:center}
+table.res{border-collapse:collapse;width:100%;margin:8px 0}
+table.res td,table.res th{border:1.5px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+table.res th{background:var(--blue-l);color:var(--blue-d)}
+.okc{color:var(--green);font-weight:bold}.noc{color:var(--orange);font-weight:bold}
+.big{font-size:44px;font-weight:bold;color:var(--blue-d)}
+.task{border:2px solid var(--line);border-radius:16px;padding:14px 20px;margin:0 0 18px;background:#fff}
+.task.sent{border-color:var(--green);background:#f9fdfa}
+.tnum{display:inline-block;font-weight:bold;color:#fff;background:var(--blue);padding:1px 14px;border-radius:999px;font-size:18px}
+.crit{margin:6px 0;padding-left:24px}
+.crit li{margin:2px 0}
+.det{color:var(--muted);font-size:17px}
+.upl{border:3px dashed #b9cfe8;border-radius:14px;padding:12px 16px;margin:10px 0;background:#f8fbff}
+.fname{font-weight:bold;color:var(--blue-d)}
+.err{background:var(--orange-l);border:2px solid var(--orange);border-radius:10px;padding:6px 12px;white-space:pre-wrap;font-size:17px}
+.sendst{padding:10px 14px;border-radius:12px;margin:10px 0;font-size:19px}
+.sendst.wait{background:var(--blue-l);color:var(--blue-d)}
+.sendst.ok{background:var(--green-l);color:#14603a;font-weight:bold}
+.sendst.warn{background:var(--orange-l);color:#7a4300}
+.muted{color:var(--muted);font-size:18px}
+.pystat{font-size:18px}
+.pystat.ok{color:var(--green)}.pystat.wait{color:var(--muted)}.pystat.no{color:var(--orange);font-weight:bold}
+details.cr{margin:10px 0 4px;font-size:17px;color:var(--muted)}
+details.cr summary{font-weight:normal;color:var(--muted)}
+details.cr ol{margin:4px 0;padding-left:24px}
+.chip.kb{background:var(--yellow-l);color:#6b5500;border:1px solid #e6d27a}
+.chip.caps{background:var(--orange-l);color:#7a4300}
+.kbwarn{color:#7a4300;background:var(--orange-l);border-radius:8px;padding:4px 10px;margin-top:6px;display:none}
+details summary{cursor:pointer;color:var(--blue);font-weight:bold}
+@media(max-width:760px){body{font-size:19px}pre.code{font-size:16px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <div><h1>СОР · Рекурсия</h1><div class="sub">Часть 1 — теория (8 баллов) · Часть 2 — программы в IDLE (8 баллов)</div></div>
+  <div class="chipw" id="chips"></div>
+</div></header>
+<main id="app"></main>
+<div class="guard hide" id="guard"><div class="gbox" id="guardBox"></div></div>
+
+<script>
+const DATA=JSON.parse(decodeURIComponent(escape(atob('eyJ2IjogeyIxIjogeyJ0aGVvcnkiOiBbeyJ0IjogIm1jIiwgInEiOiAi0KDQtdC60YPRgNGB0LjQstC90LDRjyDRhNGD0L3QutGG0LjRjyDigJQg0Y3RgtC+INGE0YPQvdC60YbQuNGPLCDQutC+0YLQvtGA0LDRj+KApiIsICJvIjogWyLQstGL0LfRi9Cy0LDQtdGCINGB0LDQvNGDINGB0LXQsdGPIiwgItC+0LHRj9C30LDRgtC10LvRjNC90L4g0YHQvtC00LXRgNC20LjRgiDRhtC40LrQuyBmb3IiLCAi0LLRi9Cy0L7QtNC40YIg0YDQtdC30YPQu9GM0YLQsNGCINGBINC/0L7QvNC+0YnRjNGOIHByaW50IiwgItCy0YvQt9GL0LLQsNC10YIg0YLQvtC70YzQutC+INCy0YHRgtGA0L7QtdC90L3Ri9C1INGE0YPQvdC60YbQuNC4IFB5dGhvbiJdLCAiYyI6IDB9LCB7InQiOiAibGluZSIsICJxIjogItCk0YPQvdC60YbQuNGPINGB0YfQuNGC0LDQtdGCINGB0YPQvNC80YMg0YfRkdGC0L3Ri9GFINGH0LjRgdC10LsgbiArIChuIOKIkiAyKSArIOKApiArIDIuPGJyPtCSINC60LDQutC+0Lkg0YHRgtGA0L7QutC1INC30LDQv9C40YHQsNC90L4gPGI+0YPRgdC70L7QstC40LUg0L7RgdGC0LDQvdC+0LLQutC4ICjQsdCw0LfQvtCy0YvQuSDRgdC70YPRh9Cw0LkpPC9iPj8iLCAiY29kZSI6ICJkZWYgc3VtX2V2ZW4obik6XG4gICAgaWYgbiA8PSAwOlxuICAgICAgICByZXR1cm4gMFxuICAgIHJldHVybiBuICsgc3VtX2V2ZW4obiAtIDIpIiwgImMiOiAyfSwgeyJ0IjogImxpbmUiLCAicSI6ICLQn9GA0L7RhtC10LTRg9GA0LAg0LLRi9Cy0L7QtNC40YIg0L7QsdGA0LDRgtC90YvQuSDQvtGC0YHRh9GR0YIgbiwgbiDiiJIgMSwg4oCmLCAxLCDQodGC0LDRgNGCITxicj7QkiDQutCw0LrQvtC5INGB0YLRgNC+0LrQtSDQv9GA0L7RhtC10LTRg9GA0LAgPGI+0LLRi9C30YvQstCw0LXRgiDRgdCw0LzRgyDRgdC10LHRjyAo0YDQtdC60YPRgNGB0LjQstC90YvQuSDRiNCw0LMpPC9iPj8iLCAiY29kZSI6ICJkZWYgY291bnRkb3duKG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcHJpbnQoJ9Ch0YLQsNGA0YIhJylcbiAgICBlbHNlOlxuICAgICAgICBwcmludChuKVxuICAgICAgICBjb3VudGRvd24obiAtIDEpIiwgImMiOiA2fSwgeyJ0IjogIm1jIiwgInEiOiAi0J7QsdC1INGE0YPQvdC60YbQuNC4INGB0YfQuNGC0LDRjtGCINGB0YPQvNC80YMgMiArIDQgKyDigKYgKyAybi4g0KfRgtC+INC/0YDQvtC40LfQvtC50LTRkdGCINC/0YDQuCDQstGL0LfQvtCy0LDRhSA8Y29kZT50b3RhbCg3MDAwKTwvY29kZT4g0LggPGNvZGU+dG90YWxfbG9vcCg3MDAwKTwvY29kZT4/IiwgImNvZGUiOiAiZGVmIHRvdGFsKG4pOlxuICAgIGlmIG4gPT0gMTpcbiAgICAgICAgcmV0dXJuIDJcbiAgICByZXR1cm4gMiAqIG4gKyB0b3RhbChuIC0gMSlcblxuZGVmIHRvdGFsX2xvb3Aobik6XG4gICAgcyA9IDBcbiAgICBmb3IgaSBpbiByYW5nZSgxLCBuICsgMSk6XG4gICAgICAgIHMgPSBzICsgMiAqIGlcbiAgICByZXR1cm4gcyIsICJvIjogWyJ0b3RhbCg3MDAwKSDQvtGB0YLQsNC90L7QstC40YLRgdGPINGBINC+0YjQuNCx0LrQvtC5IFJlY3Vyc2lvbkVycm9yOiDRgdC70LjRiNC60L7QvCDQvNC90L7Qs9C+INCy0LvQvtC20LXQvdC90YvRhSDQstGL0LfQvtCy0L7Qsiwg0LAgdG90YWxfbG9vcCg3MDAwKSDQstC10YDQvdGR0YIg0L7RgtCy0LXRgiIsICLQvtCx0LUg0YTRg9C90LrRhtC40Lgg0LLQtdGA0L3Rg9GCINC+0LTQuNC90LDQutC+0LLRi9C5INC+0YLQstC10YIiLCAi0L7QsdC1INGE0YPQvdC60YbQuNC4INC+0YHRgtCw0L3QvtCy0Y/RgtGB0Y8g0YEg0L7RiNC40LHQutC+0LkgUmVjdXJzaW9uRXJyb3I6INGH0LjRgdC70L4gNzAwMCDRgdC70LjRiNC60L7QvCDQsdC+0LvRjNGI0L7QtSIsICJ0b3RhbCg3MDAwKSDQstC10YDQvdGR0YIg0L7RgtCy0LXRgiwg0LAgdG90YWxfbG9vcCg3MDAwKSDQvtGB0YLQsNC90L7QstC40YLRgdGPINGBINC+0YjQuNCx0LrQvtC5OiDRhtC40LrQuyDQvdC1INC80L7QttC10YIg0L/QvtCy0YLQvtGA0LjRgtGM0YHRjyA3MDAwINGA0LDQtyJdLCAiYyI6IDB9LCB7InQiOiAibWMiLCAicSI6ICLQndCw0LnQtNC40YLQtSDQvtGI0LjQsdC60YMg0LIg0YTRg9C90LrRhtC40LguINCn0YLQviDQvdC1INGC0LDQuj8iLCAiY29kZSI6ICJkZWYgc3VtbWEobik6XG4gICAgaWYgbiA9PSAxOlxuICAgICAgICByZXR1cm4gMVxuICAgIHJldHVybiBuICsgc3VtbWEobikiLCAibyI6IFsi0J3QtdGCINCx0LDQt9C+0LLQvtCz0L4g0YHQu9GD0YfQsNGPICjRg9GB0LvQvtCy0LjRjyDQvtGB0YLQsNC90L7QstC60LgpIOKAlCDRhNGD0L3QutGG0LjRjyDQsdGD0LTQtdGCINCy0YvQt9GL0LLQsNGC0Ywg0YHQtdCx0Y8g0LHQtdGB0LrQvtC90LXRh9C90L4iLCAi0J/QsNGA0LDQvNC10YLRgCBuINCyINGA0LXQutGD0YDRgdC40LLQvdC+0Lwg0LLRi9C30L7QstC1INC90LUg0YPQvNC10L3RjNGI0LDQtdGC0YHRjyDigJQg0LLRi9C30L7QstGLINC90LjQutC+0LPQtNCwINC90LUg0LTQvtC50LTRg9GCINC00L4g0LHQsNC30L7QstC+0LPQviDRgdC70YPRh9Cw0Y8iLCAi0J3QtdGCIHJldHVybiDQsiDRgNC10LrRg9GA0YHQuNCy0L3QvtC8INGI0LDQs9C1IOKAlCDRgNC10LfRg9C70YzRgtCw0YIg0L/QvtGC0LXRgNGP0LXRgtGB0Y8sINGE0YPQvdC60YbQuNGPINCy0LXRgNC90ZHRgiBOb25lIiwgItCe0YjQuNCx0L7QuiDQvdC10YIsINGE0YPQvdC60YbQuNGPINGA0LDQsdC+0YLQsNC10YIg0LLQtdGA0L3QviJdLCAiYyI6IDEsICJmaXhlZCI6IHRydWV9LCB7InQiOiAibnVtIiwgInEiOiAi0KfRgtC+INCy0YvQstC10LTQtdGCINC/0YDQvtCz0YDQsNC80LzQsD8iLCAiY29kZSI6ICJkZWYgZihuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAyXG4gICAgcmV0dXJuIGYobiAtIDEpICsgM1xuXG5wcmludChmKDUpKSIsICJjIjogIjE0In0sIHsidCI6ICJ0ZXh0IiwgInEiOiAi0KfRgtC+INCy0YvQstC10LTQtdGCINC/0YDQvtCz0YDQsNC80LzQsD8iLCAiY29kZSI6ICJkZWYgcShzKTpcbiAgICBpZiBzID09ICcnOlxuICAgICAgICByZXR1cm4gJydcbiAgICByZXR1cm4gcShzWzE6XSkgKyBzWzBdICogMlxuXG5wcmludChxKCfQu9C10YEnKSkiLCAiYyI6ICLRgdGB0LXQtdC70LsifSwgeyJ0IjogImdhcHMiLCAicSI6ICLQodC+0LHQtdGA0LjRgtC1INGE0YPQvdC60YbQuNGOOiDQstGL0LHQtdGA0LjRgtC1INCyINC60LDQttC00L7QvCDQv9GA0L7Qv9GD0YHQutC1INC/0YDQsNCy0LjQu9GM0L3Ri9C5INCy0LDRgNC40LDQvdGCLiIsICJ0aXRsZSI6ICLQpNCw0LrRgtC+0YDQuNCw0LsgbiEgPSAxIMK3IDIgwrcg4oCmIMK3IG4iLCAiY29kZSI6ICJkZWYgZmFjdChuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiB7MH1cbiAgICByZXR1cm4gbiB7MX0gZmFjdCh7Mn0pIiwgImciOiBbWyIxIiwgIjAiLCAibiJdLCBbIioiLCAiKyIsICItIl0sIFsibiAtIDEiLCAibiIsICJuICsgMSJdXX1dLCAidGFza3MiOiBbeyJmbiI6ICJjYXBzIiwgImtpbmQiOiAicmVjIiwgInRpdGxlIjogItCX0LDQs9C70LDQstC90YvQtSDQsdGD0LrQstGLIiwgInRleHQiOiAi0J3QsNC/0LjRiNC40YLQtSDRgNC10LrRg9GA0YHQuNCy0L3Rg9GOINGE0YPQvdC60YbQuNGOIDxjb2RlPmNhcHMocyk8L2NvZGU+LCDQutC+0YLQvtGA0LDRjyDQstC+0LfQstGA0LDRidCw0LXRgiDRgdGC0YDQvtC60YMgcywg0LfQsNC/0LjRgdCw0L3QvdGD0Y4g0LfQsNCz0LvQsNCy0L3Ri9C80Lgg0LHRg9C60LLQsNC80LguINCc0LXRgtC+0LQgPGNvZGU+dXBwZXIoKTwvY29kZT4g0L/RgNC40LzQtdC90Y/QudGC0LUg0YLQvtC70YzQutC+INC6INC+0LTQvdC+0LzRgyDRgdC40LzQstC+0LvRgyA8Y29kZT5zWzBdPC9jb2RlPi4iLCAiaGludCI6ICLQkdCw0LfQvtCy0YvQuSDRgdC70YPRh9Cw0Lk6INC/0YPRgdGC0LDRjyDRgdGC0YDQvtC60LAgKDxjb2RlPnMgPT0gJyc8L2NvZGU+KSDigJQg0LLQtdGA0L3Rg9GC0Ywg0L/Rg9GB0YLRg9GOINGB0YLRgNC+0LrRgy4g0J7RgtCy0LXRgiA9IDxjb2RlPnNbMF0udXBwZXIoKTwvY29kZT4gKyDRgNC10LfRg9C70YzRgtCw0YIg0LTQu9GPINGB0YLRgNC+0LrQuCA8Y29kZT5zWzE6XTwvY29kZT4uIiwgImV4YW1wbGUiOiAicHJpbnQoY2Fwcygn0LrQvtGCJykpICAgIyDQmtCe0KIiLCAiaW5wIjogItC60L7RgiIsICJyZWYiOiAiZGVmIGNhcHMocyk6XG4gICAgaWYgcyA9PSAnJzpcbiAgICAgICAgcmV0dXJuICcnXG4gICAgcmV0dXJuIHNbMF0udXBwZXIoKSArIGNhcHMoc1sxOl0pIiwgInRlc3RzIjogW1siIl0sIFsi0LAiXSwgWyLQutC+0YIiXSwgWyJQeXRob24gMyJdXX0sIHsiZm4iOiAic3VtX3NxdWFyZXNfbG9vcCIsICJhbHNvIjogInN1bV9zcXVhcmVzIiwgImtpbmQiOiAibG9vcCIsICJ0aXRsZSI6ICLQoNC10LrRg9GA0YHQuNGPINC4INGG0LjQutC7OiDRgdGD0LzQvNCwINC60LLQsNC00YDQsNGC0L7QsiIsICJnaXZlbiI6ICJkZWYgc3VtX3NxdWFyZXMobik6XG4gICAgaWYgbiA9PSAxOlxuICAgICAgICByZXR1cm4gMVxuICAgIHJldHVybiBuICogbiArIHN1bV9zcXVhcmVzKG4gLSAxKSIsICJ3aGF0IjogItGB0YPQvNC80YMg0LrQstCw0LTRgNCw0YLQvtCyIDHCsiArIDLCsiArIOKApiArIG7CsiIsICJjaGVjazEwIjogIjM4NSIsICJyZWYiOiAiZGVmIHN1bV9zcXVhcmVzX2xvb3Aobik6XG4gICAgcyA9IDBcbiAgICBmb3IgaSBpbiByYW5nZSgxLCBuICsgMSk6XG4gICAgICAgIHMgPSBzICsgaSAqIGlcbiAgICByZXR1cm4gcyIsICJ0ZXN0cyI6IFtbMV0sIFsxMF0sIFs1MF1dfV19LCAiMiI6IHsidGhlb3J5IjogW3sidCI6ICJtYyIsICJxIjogItCR0LDQt9C+0LLRi9C5INGB0LvRg9GH0LDQuSDQsiDRgNC10LrRg9GA0YHQuNCy0L3QvtC5INGE0YPQvdC60YbQuNC4IOKAlCDRjdGC0L7igKYiLCAibyI6IFsi0YPRgdC70L7QstC40LUsINC/0YDQuCDQutC+0YLQvtGA0L7QvCDQvtGC0LLQtdGCINC40LfQstC10YHRgtC10L0g0YHRgNCw0LfRgyDQuCDQvdC+0LLRi9GFINCy0YvQt9C+0LLQvtCyINC90LXRgiIsICLQv9C10YDQstGL0Lkg0LLRi9C30L7QsiDRhNGD0L3QutGG0LjQuCDQuNC3INC+0YHQvdC+0LLQvdC+0Lkg0L/RgNC+0LPRgNCw0LzQvNGLIiwgItGB0YLRgNC+0LrQsCwg0LIg0LrQvtGC0L7RgNC+0Lkg0YTRg9C90LrRhtC40Y8g0LLRi9C30YvQstCw0LXRgiDRgdCw0LzRgyDRgdC10LHRjyIsICLRgdCw0LzQvtC1INCx0L7Qu9GM0YjQvtC1INC30L3QsNGH0LXQvdC40LUgbiwg0LrQvtGC0L7RgNC+0LUg0LzQvtC20L3QviDQv9C10YDQtdC00LDRgtGMINGE0YPQvdC60YbQuNC4Il0sICJjIjogMH0sIHsidCI6ICJsaW5lIiwgInEiOiAi0KTRg9C90LrRhtC40Y8g0YHRh9C40YLQsNC10YIg0LrQvtC70LjRh9C10YHRgtCy0L4g0YbQuNGE0YAg0YfQuNGB0LvQsCBuLjxicj7QkiDQutCw0LrQvtC5INGB0YLRgNC+0LrQtSDQt9Cw0L/QuNGB0LDQvdC+IDxiPtGD0YHQu9C+0LLQuNC1INC+0YHRgtCw0L3QvtCy0LrQuCAo0LHQsNC30L7QstGL0Lkg0YHQu9GD0YfQsNC5KTwvYj4/IiwgImNvZGUiOiAiZGVmIGNvdW50X2RpZ2l0cyhuKTpcbiAgICBpZiBuIDwgMTA6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIDEgKyBjb3VudF9kaWdpdHMobiAvLyAxMCkiLCAiYyI6IDJ9LCB7InQiOiAibGluZSIsICJxIjogItCk0YPQvdC60YbQuNGPINCy0YvRh9C40YHQu9GP0LXRgiBuISA9IDEgwrcgMiDCtyDigKYgwrcgbi48YnI+0JIg0LrQsNC60L7QuSDRgdGC0YDQvtC60LUg0YTRg9C90LrRhtC40Y8gPGI+0LLRi9C30YvQstCw0LXRgiDRgdCw0LzRgyDRgdC10LHRjyAo0YDQtdC60YPRgNGB0LjQstC90YvQuSDRiNCw0LMpPC9iPj8iLCAiY29kZSI6ICJkZWYgZmFjdChuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAxXG4gICAgZWxzZTpcbiAgICAgICAgcmV0dXJuIG4gKiBmYWN0KG4gLSAxKSIsICJjIjogNX0sIHsidCI6ICJtYyIsICJxIjogItCe0LHQtSDRhNGD0L3QutGG0LjQuCDRgdGH0LjRgtCw0Y7RgiDRgdGD0LzQvNGDIDMgKyA2ICsg4oCmICsgM24uINCn0YLQviDQv9GA0L7QuNC30L7QudC00ZHRgiDQv9GA0Lgg0LLRi9C30L7QstCw0YUgPGNvZGU+c3VtMyg0MDAwKTwvY29kZT4g0LggPGNvZGU+c3VtM19sb29wKDQwMDApPC9jb2RlPj8iLCAiY29kZSI6ICJkZWYgc3VtMyhuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAzXG4gICAgcmV0dXJuIDMgKiBuICsgc3VtMyhuIC0gMSlcblxuZGVmIHN1bTNfbG9vcChuKTpcbiAgICBzID0gMFxuICAgIGZvciBpIGluIHJhbmdlKDEsIG4gKyAxKTpcbiAgICAgICAgcyA9IHMgKyAzICogaVxuICAgIHJldHVybiBzIiwgIm8iOiBbInN1bTMoNDAwMCkg0L7RgdGC0LDQvdC+0LLQuNGC0YHRjyDRgSDQvtGI0LjQsdC60L7QuSBSZWN1cnNpb25FcnJvcjog0YHQu9C40YjQutC+0Lwg0LzQvdC+0LPQviDQstC70L7QttC10L3QvdGL0YUg0LLRi9C30L7QstC+0LIsINCwIHN1bTNfbG9vcCg0MDAwKSDQstC10YDQvdGR0YIg0L7RgtCy0LXRgiIsICLQvtCx0LUg0YTRg9C90LrRhtC40Lgg0LLQtdGA0L3Rg9GCINC+0LTQuNC90LDQutC+0LLRi9C5INC+0YLQstC10YIiLCAi0L7QsdC1INGE0YPQvdC60YbQuNC4INC+0YHRgtCw0L3QvtCy0Y/RgtGB0Y8g0YEg0L7RiNC40LHQutC+0LkgUmVjdXJzaW9uRXJyb3I6INGH0LjRgdC70L4gNDAwMCDRgdC70LjRiNC60L7QvCDQsdC+0LvRjNGI0L7QtSIsICJzdW0zKDQwMDApINCy0LXRgNC90ZHRgiDQvtGC0LLQtdGCLCDQsCBzdW0zX2xvb3AoNDAwMCkg0L7RgdGC0LDQvdC+0LLQuNGC0YHRjyDRgSDQvtGI0LjQsdC60L7QuTog0YbQuNC60Lsg0L3QtSDQvNC+0LbQtdGCINC/0L7QstGC0L7RgNC40YLRjNGB0Y8gNDAwMCDRgNCw0LciXSwgImMiOiAwfSwgeyJ0IjogIm1jIiwgInEiOiAi0J3QsNC50LTQuNGC0LUg0L7RiNC40LHQutGDINCyINGE0YPQvdC60YbQuNC4LiDQp9GC0L4g0L3QtSDRgtCw0Lo/IiwgImNvZGUiOiAiZGVmIGZhY3Qobik6XG4gICAgcmV0dXJuIG4gKiBmYWN0KG4gLSAxKSIsICJvIjogWyLQndC10YIg0LHQsNC30L7QstC+0LPQviDRgdC70YPRh9Cw0Y8gKNGD0YHQu9C+0LLQuNGPINC+0YHRgtCw0L3QvtCy0LrQuCkg4oCUINGE0YPQvdC60YbQuNGPINCx0YPQtNC10YIg0LLRi9C30YvQstCw0YLRjCDRgdC10LHRjyDQsdC10YHQutC+0L3QtdGH0L3QviIsICLQn9Cw0YDQsNC80LXRgtGAIG4g0LIg0YDQtdC60YPRgNGB0LjQstC90L7QvCDQstGL0LfQvtCy0LUg0L3QtSDRg9C80LXQvdGM0YjQsNC10YLRgdGPIOKAlCDQstGL0LfQvtCy0Ysg0L3QuNC60L7Qs9C00LAg0L3QtSDQtNC+0LnQtNGD0YIg0LTQviDQsdCw0LfQvtCy0L7Qs9C+INGB0LvRg9GH0LDRjyIsICLQndC10YIgcmV0dXJuINCyINGA0LXQutGD0YDRgdC40LLQvdC+0Lwg0YjQsNCz0LUg4oCUINGA0LXQt9GD0LvRjNGC0LDRgiDQv9C+0YLQtdGA0Y/QtdGC0YHRjywg0YTRg9C90LrRhtC40Y8g0LLQtdGA0L3RkdGCIE5vbmUiLCAi0J7RiNC40LHQvtC6INC90LXRgiwg0YTRg9C90LrRhtC40Y8g0YDQsNCx0L7RgtCw0LXRgiDQstC10YDQvdC+Il0sICJjIjogMCwgImZpeGVkIjogdHJ1ZX0sIHsidCI6ICJudW0iLCAicSI6ICLQp9GC0L4g0LLRi9Cy0LXQtNC10YIg0L/RgNC+0LPRgNCw0LzQvNCwPyIsICJjb2RlIjogImRlZiBnKG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gMiAqIGcobiAtIDEpXG5cbnByaW50KGcoNSkpIiwgImMiOiAiMzIifSwgeyJ0IjogInRleHQiLCAicSI6ICLQp9GC0L4g0LLRi9Cy0LXQtNC10YIg0L/RgNC+0LPRgNCw0LzQvNCwPyIsICJjb2RlIjogImRlZiBkKHMpOlxuICAgIGlmIHMgPT0gJyc6XG4gICAgICAgIHJldHVybiAnJ1xuICAgIHJldHVybiBkKHNbMTpdKSArICctJyArIHNbMF1cblxucHJpbnQoZCgn0LrQvtGCJykpIiwgImMiOiAiLdGCLdC+LdC6In0sIHsidCI6ICJnYXBzIiwgInEiOiAi0KHQvtCx0LXRgNC40YLQtSDRhNGD0L3QutGG0LjRjjog0LLRi9Cx0LXRgNC40YLQtSDQsiDQutCw0LbQtNC+0Lwg0L/RgNC+0L/Rg9GB0LrQtSDQv9GA0LDQstC40LvRjNC90YvQuSDQstCw0YDQuNCw0L3Rgi4iLCAidGl0bGUiOiAi0KHRg9C80LzQsCDRhtC40YTRgCDRh9C40YHQu9CwIiwgImNvZGUiOiAiZGVmIHN1bV9kaWdpdHMobik6XG4gICAgaWYgezB9OlxuICAgICAgICByZXR1cm4gblxuICAgIHJldHVybiB7MX0gKyBzdW1fZGlnaXRzKHsyfSkiLCAiZyI6IFtbIm4gPCAxMCIsICJuID4gMTAiLCAibiA9PSAxMCJdLCBbIm4gJSAxMCIsICJuIC8vIDEwIiwgIm4iXSwgWyJuIC8vIDEwIiwgIm4gJSAxMCIsICJuIC0gMSJdXX1dLCAidGFza3MiOiBbeyJmbiI6ICJkaWdpdF9zdW0iLCAia2luZCI6ICJyZWMiLCAidGl0bGUiOiAi0KHRg9C80LzQsCDRhtC40YTRgCDQsiDRgdGC0YDQvtC60LUiLCAidGV4dCI6ICLQndCw0L/QuNGI0LjRgtC1INGA0LXQutGD0YDRgdC40LLQvdGD0Y4g0YTRg9C90LrRhtC40Y4gPGNvZGU+ZGlnaXRfc3VtKHMpPC9jb2RlPiwg0LrQvtGC0L7RgNCw0Y8g0L/QvtC70YPRh9Cw0LXRgiDRgdGC0YDQvtC60YMg0LjQtyDRhtC40YTRgCDQuCDQstC+0LfQstGA0LDRidCw0LXRgiDRgdGD0LzQvNGDINGN0YLQuNGFINGG0LjRhNGAICjRh9C40YHQu9C+KS4iLCAiaGludCI6ICLQkdCw0LfQvtCy0YvQuSDRgdC70YPRh9Cw0Lk6INC/0YPRgdGC0LDRjyDRgdGC0YDQvtC60LAgKDxjb2RlPnMgPT0gJyc8L2NvZGU+KSDigJQg0YHRg9C80LzQsCAwLiDQodGD0LzQvNCwID0g0L/QtdGA0LLQsNGPINGG0LjRhNGA0LAgPGNvZGU+aW50KHNbMF0pPC9jb2RlPiArINGB0YPQvNC80LAg0YbQuNGE0YAg0YHRgtGA0L7QutC4IDxjb2RlPnNbMTpdPC9jb2RlPi4iLCAiZXhhbXBsZSI6ICJwcmludChkaWdpdF9zdW0oJzUyNycpKSAgICMgMTQiLCAiaW5wIjogIjUyNyIsICJyZWYiOiAiZGVmIGRpZ2l0X3N1bShzKTpcbiAgICBpZiBzID09ICcnOlxuICAgICAgICByZXR1cm4gMFxuICAgIHJldHVybiBpbnQoc1swXSkgKyBkaWdpdF9zdW0oc1sxOl0pIiwgInRlc3RzIjogW1siIl0sIFsiNyJdLCBbIjUyNyJdLCBbIjkwODAxIl1dfSwgeyJmbiI6ICJzdW1fb2RkX2xvb3AiLCAiYWxzbyI6ICJzdW1fb2RkIiwgImtpbmQiOiAibG9vcCIsICJ0aXRsZSI6ICLQoNC10LrRg9GA0YHQuNGPINC4INGG0LjQutC7OiDRgdGD0LzQvNCwINC90LXRh9GR0YLQvdGL0YUg0YfQuNGB0LXQuyIsICJnaXZlbiI6ICJkZWYgc3VtX29kZChuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuICgyICogbiAtIDEpICsgc3VtX29kZChuIC0gMSkiLCAid2hhdCI6ICLRgdGD0LzQvNGDINC/0LXRgNCy0YvRhSBuINC90LXRh9GR0YLQvdGL0YUg0YfQuNGB0LXQuyAxICsgMyArIDUgKyDigKYgKyAoMm4g4oiSIDEpIiwgImNoZWNrMTAiOiAiMTAwIiwgInJlZiI6ICJkZWYgc3VtX29kZF9sb29wKG4pOlxuICAgIHMgPSAwXG4gICAgZm9yIGkgaW4gcmFuZ2UoMSwgbiArIDEpOlxuICAgICAgICBzID0gcyArIDIgKiBpIC0gMVxuICAgIHJldHVybiBzIiwgInRlc3RzIjogW1sxXSwgWzEwXSwgWzUwXV19XX0sICIzIjogeyJ0aGVvcnkiOiBbeyJ0IjogIm1jIiwgInEiOiAi0KDQtdC60YPRgNGB0LjQstC90YvQuSDRiNCw0LMg4oCUINGN0YLQvuKApiIsICJvIjogWyLQstGL0LfQvtCyINGE0YPQvdC60YbQuNC10Lkg0YHQsNC80L7QuSDRgdC10LHRjyDQtNC70Y8g0LzQtdC90YzRiNC10LPQviDQt9C90LDRh9C10L3QuNGPINC4INC/0L7RgdGC0YDQvtC10L3QuNC1INC+0YLQstC10YLQsCDQuNC3INC/0L7Qu9GD0YfQtdC90L3QvtCz0L4g0YDQtdC30YPQu9GM0YLQsNGC0LAiLCAi0L/RgNC+0LLQtdGA0LrQsCDRg9GB0LvQvtCy0LjRjyDQvtGB0YLQsNC90L7QstC60LgiLCAi0LLRi9Cy0L7QtCDRgNC10LfRg9C70YzRgtCw0YLQsCDQvdCwINGN0LrRgNCw0L0iLCAi0YPQstC10LvQuNGH0LXQvdC40LUgbiDQvdCwIDEg0L/RgNC4INC60LDQttC00L7QvCDQstGL0LfQvtCy0LUiXSwgImMiOiAwfSwgeyJ0IjogImxpbmUiLCAicSI6ICLQpNGD0L3QutGG0LjRjyDQstGL0YfQuNGB0LvRj9C10YIg0L/RgNC+0LjQt9Cy0LXQtNC10L3QuNC1INGG0LjRhNGAINGH0LjRgdC70LAgbi48YnI+0JIg0LrQsNC60L7QuSDRgdGC0YDQvtC60LUg0LfQsNC/0LjRgdCw0L3QviA8Yj7Rg9GB0LvQvtCy0LjQtSDQvtGB0YLQsNC90L7QstC60LggKNCx0LDQt9C+0LLRi9C5INGB0LvRg9GH0LDQuSk8L2I+PyIsICJjb2RlIjogImRlZiBwcm9kdWN0X2RpZ2l0cyhuKTpcbiAgICBpZiBuIDwgMTA6XG4gICAgICAgIHJldHVybiBuXG4gICAgcmV0dXJuIG4gJSAxMCAqIHByb2R1Y3RfZGlnaXRzKG4gLy8gMTApIiwgImMiOiAyfSwgeyJ0IjogImxpbmUiLCAicSI6ICLQpNGD0L3QutGG0LjRjyDQstGL0YfQuNGB0LvRj9C10YIg0YHRg9C80LzRgyDRhtC40YTRgCDRh9C40YHQu9CwIG4uPGJyPtCSINC60LDQutC+0Lkg0YHRgtGA0L7QutC1INGE0YPQvdC60YbQuNGPIDxiPtCy0YvQt9GL0LLQsNC10YIg0YHQsNC80YMg0YHQtdCx0Y8gKNGA0LXQutGD0YDRgdC40LLQvdGL0Lkg0YjQsNCzKTwvYj4/IiwgImNvZGUiOiAiZGVmIHN1bV9kaWdpdHMobik6XG4gICAgaWYgbiA8IDEwOlxuICAgICAgICByZXR1cm4gblxuICAgIHJldHVybiBuICUgMTAgKyBzdW1fZGlnaXRzKG4gLy8gMTApIiwgImMiOiA0fSwgeyJ0IjogIm1jIiwgInEiOiAi0J7QsdC1INGE0YPQvdC60YbQuNC4INGB0YfQuNGC0LDRjtGCIDPigb8gKDMg0LIg0YHRgtC10L/QtdC90LggbikuINCn0YLQviDQv9GA0L7QuNC30L7QudC00ZHRgiDQv9GA0Lgg0LLRi9C30L7QstCw0YUgPGNvZGU+cG93ZXIzKDYwMDApPC9jb2RlPiDQuCA8Y29kZT5wb3dlcjNfbG9vcCg2MDAwKTwvY29kZT4/IiwgImNvZGUiOiAiZGVmIHBvd2VyMyhuKTpcbiAgICBpZiBuID09IDA6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIDMgKiBwb3dlcjMobiAtIDEpXG5cbmRlZiBwb3dlcjNfbG9vcChuKTpcbiAgICBwID0gMVxuICAgIGZvciBpIGluIHJhbmdlKG4pOlxuICAgICAgICBwID0gcCAqIDNcbiAgICByZXR1cm4gcCIsICJvIjogWyJwb3dlcjMoNjAwMCkg0L7RgdGC0LDQvdC+0LLQuNGC0YHRjyDRgSDQvtGI0LjQsdC60L7QuSBSZWN1cnNpb25FcnJvcjog0YHQu9C40YjQutC+0Lwg0LzQvdC+0LPQviDQstC70L7QttC10L3QvdGL0YUg0LLRi9C30L7QstC+0LIsINCwIHBvd2VyM19sb29wKDYwMDApINCy0LXRgNC90ZHRgiDQvtGC0LLQtdGCIiwgItC+0LHQtSDRhNGD0L3QutGG0LjQuCDQstC10YDQvdGD0YIg0L7QtNC40L3QsNC60L7QstGL0Lkg0L7RgtCy0LXRgiIsICLQvtCx0LUg0YTRg9C90LrRhtC40Lgg0L7RgdGC0LDQvdC+0LLRj9GC0YHRjyDRgSDQvtGI0LjQsdC60L7QuSBSZWN1cnNpb25FcnJvcjog0YfQuNGB0LvQviA2MDAwINGB0LvQuNGI0LrQvtC8INCx0L7Qu9GM0YjQvtC1IiwgInBvd2VyMyg2MDAwKSDQstC10YDQvdGR0YIg0L7RgtCy0LXRgiwg0LAgcG93ZXIzX2xvb3AoNjAwMCkg0L7RgdGC0LDQvdC+0LLQuNGC0YHRjyDRgSDQvtGI0LjQsdC60L7QuTog0YbQuNC60Lsg0L3QtSDQvNC+0LbQtdGCINC/0L7QstGC0L7RgNC40YLRjNGB0Y8gNjAwMCDRgNCw0LciXSwgImMiOiAwfSwgeyJ0IjogIm1jIiwgInEiOiAi0J3QsNC50LTQuNGC0LUg0L7RiNC40LHQutGDINCyINGE0YPQvdC60YbQuNC4LiDQp9GC0L4g0L3QtSDRgtCw0Lo/IiwgImNvZGUiOiAiZGVmIHN1bV9kaWdpdHMobik6XG4gICAgaWYgbiA8IDEwOlxuICAgICAgICByZXR1cm4gblxuICAgIG4gJSAxMCArIHN1bV9kaWdpdHMobiAvLyAxMCkiLCAibyI6IFsi0J3QtdGCINCx0LDQt9C+0LLQvtCz0L4g0YHQu9GD0YfQsNGPICjRg9GB0LvQvtCy0LjRjyDQvtGB0YLQsNC90L7QstC60LgpIOKAlCDRhNGD0L3QutGG0LjRjyDQsdGD0LTQtdGCINCy0YvQt9GL0LLQsNGC0Ywg0YHQtdCx0Y8g0LHQtdGB0LrQvtC90LXRh9C90L4iLCAi0J/QsNGA0LDQvNC10YLRgCBuINCyINGA0LXQutGD0YDRgdC40LLQvdC+0Lwg0LLRi9C30L7QstC1INC90LUg0YPQvNC10L3RjNGI0LDQtdGC0YHRjyDigJQg0LLRi9C30L7QstGLINC90LjQutC+0LPQtNCwINC90LUg0LTQvtC50LTRg9GCINC00L4g0LHQsNC30L7QstC+0LPQviDRgdC70YPRh9Cw0Y8iLCAi0J3QtdGCIHJldHVybiDQsiDRgNC10LrRg9GA0YHQuNCy0L3QvtC8INGI0LDQs9C1IOKAlCDRgNC10LfRg9C70YzRgtCw0YIg0L/QvtGC0LXRgNGP0LXRgtGB0Y8sINGE0YPQvdC60YbQuNGPINCy0LXRgNC90ZHRgiBOb25lIiwgItCe0YjQuNCx0L7QuiDQvdC10YIsINGE0YPQvdC60YbQuNGPINGA0LDQsdC+0YLQsNC10YIg0LLQtdGA0L3QviJdLCAiYyI6IDIsICJmaXhlZCI6IHRydWV9LCB7InQiOiAibnVtIiwgInEiOiAi0KfRgtC+INCy0YvQstC10LTQtdGCINC/0YDQvtCz0YDQsNC80LzQsD8iLCAiY29kZSI6ICJkZWYgcyhuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIG4gKiBuICsgcyhuIC0gMSlcblxucHJpbnQocyg0KSkiLCAiYyI6ICIzMCJ9LCB7InQiOiAidGV4dCIsICJxIjogItCn0YLQviDQstGL0LLQtdC00LXRgiDQv9GA0L7Qs9GA0LDQvNC80LA/IiwgImNvZGUiOiAiZGVmIHoocyk6XG4gICAgaWYgcyA9PSAnJzpcbiAgICAgICAgcmV0dXJuICcnXG4gICAgcmV0dXJuIHooc1sxOl0pICsgc1swXSArICchJ1xuXG5wcmludCh6KCfQutC+0YInKSkiLCAiYyI6ICLRgiHQviHQuiEifSwgeyJ0IjogImdhcHMiLCAicSI6ICLQodC+0LHQtdGA0LjRgtC1INGE0YPQvdC60YbQuNGOOiDQstGL0LHQtdGA0LjRgtC1INCyINC60LDQttC00L7QvCDQv9GA0L7Qv9GD0YHQutC1INC/0YDQsNCy0LjQu9GM0L3Ri9C5INCy0LDRgNC40LDQvdGCLiIsICJ0aXRsZSI6ICLQmtC+0LvQuNGH0LXRgdGC0LLQviDRhtC40YTRgCDRh9C40YHQu9CwIiwgImNvZGUiOiAiZGVmIGNvdW50X2RpZ2l0cyhuKTpcbiAgICBpZiBuIDwgMTA6XG4gICAgICAgIHJldHVybiB7MH1cbiAgICByZXR1cm4gezF9ICsgY291bnRfZGlnaXRzKHsyfSkiLCAiZyI6IFtbIjEiLCAiMCIsICIxMCJdLCBbIjEiLCAibiAlIDEwIiwgIm4iXSwgWyJuIC8vIDEwIiwgIm4gJSAxMCIsICJuIl1dfV0sICJ0YXNrcyI6IFt7ImZuIjogImRvdWJsZSIsICJraW5kIjogInJlYyIsICJ0aXRsZSI6ICLQo9C00LLQvtC10L3QuNC1INGB0LjQvNCy0L7Qu9C+0LIiLCAidGV4dCI6ICLQndCw0L/QuNGI0LjRgtC1INGA0LXQutGD0YDRgdC40LLQvdGD0Y4g0YTRg9C90LrRhtC40Y4gPGNvZGU+ZG91YmxlKHMpPC9jb2RlPiwg0LrQvtGC0L7RgNCw0Y8g0LLQvtC30LLRgNCw0YnQsNC10YIg0YHRgtGA0L7QutGDLCDQsiDQutC+0YLQvtGA0L7QuSDQutCw0LbQtNGL0Lkg0YHQuNC80LLQvtC7INGB0YLRgNC+0LrQuCBzINC/0L7QstGC0L7RgNGR0L0g0LTQstCwINGA0LDQt9CwLiIsICJoaW50IjogItCR0LDQt9C+0LLRi9C5INGB0LvRg9GH0LDQuTog0L/Rg9GB0YLQsNGPINGB0YLRgNC+0LrQsCAoPGNvZGU+cyA9PSAnJzwvY29kZT4pIOKAlCDQstC10YDQvdGD0YLRjCDQv9GD0YHRgtGD0Y4g0YHRgtGA0L7QutGDLiDQntGC0LLQtdGCID0gPGNvZGU+c1swXTwvY29kZT4sINC/0L7QstGC0L7RgNGR0L3QvdGL0LkgMiDRgNCw0LfQsCwgKyDRgNC10LfRg9C70YzRgtCw0YIg0LTQu9GPINGB0YLRgNC+0LrQuCA8Y29kZT5zWzE6XTwvY29kZT4uIiwgImV4YW1wbGUiOiAicHJpbnQoZG91YmxlKCfQutC+0YInKSkgICAjINC60LrQvtC+0YLRgiIsICJpbnAiOiAi0LrQvtGCIiwgInJlZiI6ICJkZWYgZG91YmxlKHMpOlxuICAgIGlmIHMgPT0gJyc6XG4gICAgICAgIHJldHVybiAnJ1xuICAgIHJldHVybiBzWzBdICogMiArIGRvdWJsZShzWzE6XSkiLCAidGVzdHMiOiBbWyIiXSwgWyLQsCJdLCBbItC60L7RgiJdLCBbIlB5dGhvbiJdXX0sIHsiZm4iOiAicG93Ml9sb29wIiwgImFsc28iOiAicG93MiIsICJraW5kIjogImxvb3AiLCAidGl0bGUiOiAi0KDQtdC60YPRgNGB0LjRjyDQuCDRhtC40LrQuzog0YHRgtC10L/QtdC90Ywg0LTQstC+0LnQutC4IiwgImdpdmVuIjogImRlZiBwb3cyKG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gMiAqIHBvdzIobiAtIDEpIiwgIndoYXQiOiAiMuKBvyAoMiDQsiDRgdGC0LXQv9C10L3QuCBuKSIsICJjaGVjazEwIjogIjEwMjQiLCAicmVmIjogImRlZiBwb3cyX2xvb3Aobik6XG4gICAgcCA9IDFcbiAgICBmb3IgaSBpbiByYW5nZShuKTpcbiAgICAgICAgcCA9IHAgKiAyXG4gICAgcmV0dXJuIHAiLCAidGVzdHMiOiBbWzBdLCBbMTBdLCBbNTBdXX1dfSwgIjQiOiB7InRoZW9yeSI6IFt7InQiOiAibWMiLCAicSI6ICLQp9GC0L4g0L/RgNC+0LjQt9C+0LnQtNGR0YIsINC10YHQu9C4INCyINGA0LXQutGD0YDRgdC40LLQvdC+0Lkg0YTRg9C90LrRhtC40Lgg0L3QtdGCINCx0LDQt9C+0LLQvtCz0L4g0YHQu9GD0YfQsNGPPyIsICJvIjogWyLQv9GA0L7Qs9GA0LDQvNC80LAg0L7RgdGC0LDQvdC+0LLQuNGC0YHRjyDRgSDQvtGI0LjQsdC60L7QuSBSZWN1cnNpb25FcnJvciIsICLRhNGD0L3QutGG0LjRjyDQstC10YDQvdGR0YIgMCIsICLRhNGD0L3QutGG0LjRjyDQstGL0L/QvtC70L3QuNGC0YHRjyDQvtC00LjQvSDRgNCw0LciLCAi0YTRg9C90LrRhtC40Y8g0LLQtdGA0L3RkdGCIE5vbmUiXSwgImMiOiAwfSwgeyJ0IjogImxpbmUiLCAicSI6ICLQpNGD0L3QutGG0LjRjyDQstGL0YfQuNGB0LvRj9C10YIgM+KBvy48YnI+0JIg0LrQsNC60L7QuSDRgdGC0YDQvtC60LUg0LfQsNC/0LjRgdCw0L3QviA8Yj7Rg9GB0LvQvtCy0LjQtSDQvtGB0YLQsNC90L7QstC60LggKNCx0LDQt9C+0LLRi9C5INGB0LvRg9GH0LDQuSk8L2I+PyIsICJjb2RlIjogImRlZiBoKG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gMyAqIGgobiAtIDEpIiwgImMiOiAyfSwgeyJ0IjogImxpbmUiLCAicSI6ICLQpNGD0L3QutGG0LjRjyDQv9C10YDQtdCy0L7RgNCw0YfQuNCy0LDQtdGCINGB0YLRgNC+0LrRgyBzLjxicj7QkiDQutCw0LrQvtC5INGB0YLRgNC+0LrQtSDRhNGD0L3QutGG0LjRjyA8Yj7QstGL0LfRi9Cy0LDQtdGCINGB0LDQvNGDINGB0LXQsdGPICjRgNC10LrRg9GA0YHQuNCy0L3Ri9C5INGI0LDQsyk8L2I+PyIsICJjb2RlIjogImRlZiByZXZlcnNlKHMpOlxuICAgIGlmIGxlbihzKSA8PSAxOlxuICAgICAgICByZXR1cm4gc1xuICAgIHJldHVybiByZXZlcnNlKHNbMTpdKSArIHNbMF0iLCAiYyI6IDR9LCB7InQiOiAibWMiLCAicSI6ICLQntCx0LUg0YTRg9C90LrRhtC40Lgg0YHRh9C40YLQsNGO0YIg0YHRg9C80LzRgyDQutGD0LHQvtCyIDHCsyArIDLCsyArIOKApiArIG7Csy4g0KfRgtC+INC/0YDQvtC40LfQvtC50LTRkdGCINC/0YDQuCDQstGL0LfQvtCy0LDRhSA8Y29kZT5jdWJlcygzMDAwKTwvY29kZT4g0LggPGNvZGU+Y3ViZXNfbG9vcCgzMDAwKTwvY29kZT4/IiwgImNvZGUiOiAiZGVmIGN1YmVzKG4pOlxuICAgIGlmIG4gPT0gMTpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gbiAqKiAzICsgY3ViZXMobiAtIDEpXG5cbmRlZiBjdWJlc19sb29wKG4pOlxuICAgIHMgPSAwXG4gICAgZm9yIGkgaW4gcmFuZ2UoMSwgbiArIDEpOlxuICAgICAgICBzID0gcyArIGkgKiogM1xuICAgIHJldHVybiBzIiwgIm8iOiBbImN1YmVzKDMwMDApINC+0YHRgtCw0L3QvtCy0LjRgtGB0Y8g0YEg0L7RiNC40LHQutC+0LkgUmVjdXJzaW9uRXJyb3I6INGB0LvQuNGI0LrQvtC8INC80L3QvtCz0L4g0LLQu9C+0LbQtdC90L3Ri9GFINCy0YvQt9C+0LLQvtCyLCDQsCBjdWJlc19sb29wKDMwMDApINCy0LXRgNC90ZHRgiDQvtGC0LLQtdGCIiwgItC+0LHQtSDRhNGD0L3QutGG0LjQuCDQstC10YDQvdGD0YIg0L7QtNC40L3QsNC60L7QstGL0Lkg0L7RgtCy0LXRgiIsICLQvtCx0LUg0YTRg9C90LrRhtC40Lgg0L7RgdGC0LDQvdC+0LLRj9GC0YHRjyDRgSDQvtGI0LjQsdC60L7QuSBSZWN1cnNpb25FcnJvcjog0YfQuNGB0LvQviAzMDAwINGB0LvQuNGI0LrQvtC8INCx0L7Qu9GM0YjQvtC1IiwgImN1YmVzKDMwMDApINCy0LXRgNC90ZHRgiDQvtGC0LLQtdGCLCDQsCBjdWJlc19sb29wKDMwMDApINC+0YHRgtCw0L3QvtCy0LjRgtGB0Y8g0YEg0L7RiNC40LHQutC+0Lk6INGG0LjQutC7INC90LUg0LzQvtC20LXRgiDQv9C+0LLRgtC+0YDQuNGC0YzRgdGPIDMwMDAg0YDQsNC3Il0sICJjIjogMH0sIHsidCI6ICJtYyIsICJxIjogItCd0LDQudC00LjRgtC1INC+0YjQuNCx0LrRgyDQsiDRhNGD0L3QutGG0LjQuC4g0KfRgtC+INC90LUg0YLQsNC6PyIsICJjb2RlIjogImRlZiBzdW1fc3F1YXJlcyhuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIG4gKiBuICsgc3VtX3NxdWFyZXMobiArIDEpIiwgIm8iOiBbItCd0LXRgiDQsdCw0LfQvtCy0L7Qs9C+INGB0LvRg9GH0LDRjyAo0YPRgdC70L7QstC40Y8g0L7RgdGC0LDQvdC+0LLQutC4KSDigJQg0YTRg9C90LrRhtC40Y8g0LHRg9C00LXRgiDQstGL0LfRi9Cy0LDRgtGMINGB0LXQsdGPINCx0LXRgdC60L7QvdC10YfQvdC+IiwgItCf0LDRgNCw0LzQtdGC0YAgbiDQsiDRgNC10LrRg9GA0YHQuNCy0L3QvtC8INCy0YvQt9C+0LLQtSDQvdC1INGD0LzQtdC90YzRiNCw0LXRgtGB0Y8g4oCUINCy0YvQt9C+0LLRiyDQvdC40LrQvtCz0LTQsCDQvdC1INC00L7QudC00YPRgiDQtNC+INCx0LDQt9C+0LLQvtCz0L4g0YHQu9GD0YfQsNGPIiwgItCd0LXRgiByZXR1cm4g0LIg0YDQtdC60YPRgNGB0LjQstC90L7QvCDRiNCw0LPQtSDigJQg0YDQtdC30YPQu9GM0YLQsNGCINC/0L7RgtC10YDRj9C10YLRgdGPLCDRhNGD0L3QutGG0LjRjyDQstC10YDQvdGR0YIgTm9uZSIsICLQntGI0LjQsdC+0Log0L3QtdGCLCDRhNGD0L3QutGG0LjRjyDRgNCw0LHQvtGC0LDQtdGCINCy0LXRgNC90L4iXSwgImMiOiAxLCAiZml4ZWQiOiB0cnVlfSwgeyJ0IjogIm51bSIsICJxIjogItCn0YLQviDQstGL0LLQtdC00LXRgiDQv9GA0L7Qs9GA0LDQvNC80LA/IiwgImNvZGUiOiAiZGVmIHAobik6XG4gICAgaWYgbiA8IDEwOlxuICAgICAgICByZXR1cm4gblxuICAgIHJldHVybiBuICUgMTAgKiBwKG4gLy8gMTApXG5cbnByaW50KHAoMzQyKSkiLCAiYyI6ICIyNCJ9LCB7InQiOiAidGV4dCIsICJxIjogItCn0YLQviDQstGL0LLQtdC00LXRgiDQv9GA0L7Qs9GA0LDQvNC80LA/IiwgImNvZGUiOiAiZGVmIHQocyk6XG4gICAgaWYgcyA9PSAnJzpcbiAgICAgICAgcmV0dXJuICcnXG4gICAgcmV0dXJuIHQoc1sxOl0pICsgc1swXS51cHBlcigpXG5cbnByaW50KHQoJ9C60L7RgicpKSIsICJjIjogItCi0J7QmiJ9LCB7InQiOiAiZ2FwcyIsICJxIjogItCh0L7QsdC10YDQuNGC0LUg0YTRg9C90LrRhtC40Y46INCy0YvQsdC10YDQuNGC0LUg0LIg0LrQsNC20LTQvtC8INC/0YDQvtC/0YPRgdC60LUg0L/RgNCw0LLQuNC70YzQvdGL0Lkg0LLQsNGA0LjQsNC90YIuIiwgInRpdGxlIjogItCh0YPQvNC80LAg0YfQuNGB0LXQuyDQvtGCIDEg0LTQviBuOiAxICsgMiArIOKApiArIG4iLCAiY29kZSI6ICJkZWYgc3VtbWEobik6XG4gICAgaWYgbiA9PSB7MH06XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIG4gezF9IHN1bW1hKHsyfSkiLCAiZyI6IFtbIjEiLCAiMCIsICJuIl0sIFsiKyIsICIqIiwgIi0iXSwgWyJuIC0gMSIsICJuIiwgIm4gKyAxIl1dfV0sICJ0YXNrcyI6IFt7ImZuIjogInN0YXJzIiwgImtpbmQiOiAicmVjIiwgInRpdGxlIjogItCX0LLRkdC30LTQvtGH0LrQuCDQv9C+0YHQu9C1INGB0LjQvNCy0L7Qu9C+0LIiLCAidGV4dCI6ICLQndCw0L/QuNGI0LjRgtC1INGA0LXQutGD0YDRgdC40LLQvdGD0Y4g0YTRg9C90LrRhtC40Y4gPGNvZGU+c3RhcnMocyk8L2NvZGU+LCDQutC+0YLQvtGA0LDRjyDQstC+0LfQstGA0LDRidCw0LXRgiDRgdGC0YDQvtC60YMsINCyINC60L7RgtC+0YDQvtC5INC/0L7RgdC70LUg0LrQsNC20LTQvtCz0L4g0YHQuNC80LLQvtC70LAg0YHRgtGA0L7QutC4IHMg0YHRgtC+0LjRgiDQt9Cy0ZHQt9C00L7Rh9C60LAgPGNvZGU+KjwvY29kZT4uIiwgImhpbnQiOiAi0JHQsNC30L7QstGL0Lkg0YHQu9GD0YfQsNC5OiDQv9GD0YHRgtCw0Y8g0YHRgtGA0L7QutCwICg8Y29kZT5zID09ICcnPC9jb2RlPikg4oCUINCy0LXRgNC90YPRgtGMINC/0YPRgdGC0YPRjiDRgdGC0YDQvtC60YMuINCe0YLQstC10YIgPSA8Y29kZT5zWzBdPC9jb2RlPiArIDxjb2RlPicqJzwvY29kZT4gKyDRgNC10LfRg9C70YzRgtCw0YIg0LTQu9GPINGB0YLRgNC+0LrQuCA8Y29kZT5zWzE6XTwvY29kZT4uIiwgImV4YW1wbGUiOiAicHJpbnQoc3RhcnMoJ9C60L7RgicpKSAgICMg0Loq0L4q0YIqIiwgImlucCI6ICLQutC+0YIiLCAicmVmIjogImRlZiBzdGFycyhzKTpcbiAgICBpZiBzID09ICcnOlxuICAgICAgICByZXR1cm4gJydcbiAgICByZXR1cm4gc1swXSArICcqJyArIHN0YXJzKHNbMTpdKSIsICJ0ZXN0cyI6IFtbIiJdLCBbItCwIl0sIFsi0LrQvtGCIl0sIFsiUHl0aG9uIl1dfSwgeyJmbiI6ICJzdW01X2xvb3AiLCAiYWxzbyI6ICJzdW01IiwgImtpbmQiOiAibG9vcCIsICJ0aXRsZSI6ICLQoNC10LrRg9GA0YHQuNGPINC4INGG0LjQutC7OiDRgdGD0LzQvNCwINGH0LjRgdC10LssINC60YDQsNGC0L3Ri9GFIDUiLCAiZ2l2ZW4iOiAiZGVmIHN1bTUobik6XG4gICAgaWYgbiA9PSAxOlxuICAgICAgICByZXR1cm4gNVxuICAgIHJldHVybiA1ICogbiArIHN1bTUobiAtIDEpIiwgIndoYXQiOiAi0YHRg9C80LzRgyA1ICsgMTAgKyAxNSArIOKApiArIDVuIiwgImNoZWNrMTAiOiAiMjc1IiwgInJlZiI6ICJkZWYgc3VtNV9sb29wKG4pOlxuICAgIHMgPSAwXG4gICAgZm9yIGkgaW4gcmFuZ2UoMSwgbiArIDEpOlxuICAgICAgICBzID0gcyArIDUgKiBpXG4gICAgcmV0dXJuIHMiLCAidGVzdHMiOiBbWzFdLCBbMTBdLCBbNTBdXX1dfX0sICJzYW1wbGUiOiAiZGVmIHJldmVyc2Uocyk6XG4gICAgaWYgbGVuKHMpIDw9IDE6XG4gICAgICAgIHJldHVybiBzXG4gICAgcmV0dXJuIHJldmVyc2Uoc1sxOl0pICsgc1swXVxuXG5wcmludChyZXZlcnNlKCfRgtC+0YDQsycpKSAgICMg0LPRgNC+0YIifQ=='))));
+const CHECKER_PY="import sys, io, ast, builtins, traceback, json, re\n\ndef _find_func(tree, name):\n    if tree is None: return None\n    for node in ast.walk(tree):\n        if isinstance(node, ast.FunctionDef) and node.name == name:\n            return node\n    return None\n\ndef _calls_itself(fnode):\n    for n in ast.walk(fnode):\n        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == fnode.name:\n            return True\n    return False\n\ndef _has_loop(fnode):\n    return any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(fnode))\n\ndef _has_base(fnode):\n    for n in ast.walk(fnode):\n        if isinstance(n, ast.If):\n            if any(isinstance(m, ast.Return) for b in n.body for m in ast.walk(b)):\n                return True\n    return False\n\n# ---------- разбор по тексту (если в функции синтаксическая ошибка) ----------\ndef _fn_text(code, name):\n    lines = code.split('\\n')\n    for i, l in enumerate(lines):\n        if re.match(r'\\s*def\\s+' + re.escape(name) + r'\\b', l):\n            ind = len(l) - len(l.lstrip())\n            body = []\n            for l2 in lines[i+1:]:\n                if l2.strip() and (len(l2) - len(l2.lstrip())) <= ind and not l2.lstrip().startswith('#'):\n                    break\n                body.append(l2)\n            return l, '\\n'.join(body)\n    return None, None\n\ndef _t_base(body):\n    return re.search(r'^\\s*if\\b[^\\n]*:\\s*(return\\b|\\n\\s*return\\b)', body, re.M) is not None\n\ndef _t_calls(body, name):\n    return re.search(r'\\b' + re.escape(name) + r'\\s*\\(', body) is not None\n\ndef _t_loop(body):\n    return re.search(r'^\\s*(for|while)\\b', body, re.M) is not None\n\ndef _blocks(code):\n    \"\"\"Делит программу на части верхнего уровня (функции, команды).\"\"\"\n    blocks, cur = [], []\n    for ln in code.split('\\n'):\n        top = ln.strip() and not ln[0].isspace() and not ln.lstrip().startswith('#')\n        if top and cur and not re.match(r'(else|elif|except|finally)\\b', ln):\n            blocks.append('\\n'.join(cur)); cur = []\n        cur.append(ln)\n    if cur: blocks.append('\\n'.join(cur))\n    return blocks\n\ndef _comments(code):\n    out = []\n    for i, s in enumerate(code.splitlines(), 1):\n        q = None; j = 0; pos = -1\n        while j < len(s):\n            c = s[j]\n            if q:\n                if c == q: q = None\n            elif c in '\\'\"': q = c\n            elif c == '#': pos = j; break\n            j += 1\n        if pos >= 0:\n            out.append((i, s[pos+1:].strip()))\n    return out\n\ndef _short(v):\n    r = repr(v)\n    return r if len(r) <= 50 else r[:47] + '...'\n\ndef check(code, spec_json):\n    sp = json.loads(spec_json)\n    fn = sp['fn']; also = sp.get('also', '')\n    loop = sp['kind'] == 'loop'\n    res = {'crit': [], 'error': '', 'output': '', 'comment': '', 'partial': False}\n    def add(label, ok, detail=''):\n        res['crit'].append({'label': label, 'ok': bool(ok), 'detail': detail})\n    code = code.replace('\\r\\n', '\\n').replace('\\r', '\\n').replace('\\t', '    ')\n    if code.startswith('﻿'): code = code[1:]\n\n    # 1. разбор: целиком или по частям\n    syntax_err = ''\n    try:\n        tree = ast.parse(code)\n        parts = [code]\n    except SyntaxError as e:\n        syntax_err = 'Строка %s: SyntaxError: %s' % (e.lineno, e.msg)\n        res['error'] = syntax_err\n        res['partial'] = True\n        parts = []\n        for b in _blocks(code):\n            try:\n                ast.parse(b); parts.append(b)\n            except SyntaxError:\n                pass\n        try:\n            tree = ast.parse('\\n\\n'.join(parts)) if parts else None\n        except SyntaxError:\n            tree = None\n\n    # 2. запуск (если была синтаксическая ошибка — запускаем исправные части)\n    old = (sys.stdout, sys.stdin, builtins.input)\n    out = io.StringIO()\n    sys.stdout = out\n    sys.stdin = io.StringIO((sp.get('inp', '') + '\\n') * 5)\n    def _inp(prompt=''):\n        l = sys.stdin.readline()\n        if l == '': raise EOFError('программа ждёт ввода с клавиатуры')\n        return l.rstrip('\\n')\n    builtins.input = _inp\n    ns = {'__name__': '__main__'}\n    err_type = ''\n    try:\n        sys.setrecursionlimit(1000)\n        for part in parts:\n            try:\n                exec(compile(part, 'program', 'exec'), ns)\n            except BaseException as e:\n                if not syntax_err:\n                    ln = None\n                    for fr in traceback.extract_tb(e.__traceback__):\n                        if fr.filename == 'program': ln = fr.lineno\n                    err_type = type(e).__name__\n                    msg = str(e)\n                    if len(msg) > 120: msg = msg[:117] + '...'\n                    res['error'] = ('Строка %s: ' % ln if ln else '') + err_type + ': ' + msg\n                    break\n    finally:\n        sys.stdout, sys.stdin, builtins.input = old\n    res['output'] = out.getvalue()[-1500:]\n\n    fnode = _find_func(tree, fn)\n    fobj = ns.get(fn)\n    have = fnode is not None and callable(fobj)\n    head, body = _fn_text(code, fn)          # текст функции (даже с ошибкой)\n    by_text = (not have) and head is not None  # функция есть, но с ошибкой\n    if by_text: res['partial'] = True\n\n    L1 = ('Программа запускается, есть функция %s' if loop else 'Программа запускается без ошибки, есть функция %s') % fn\n    if syntax_err:\n        add(L1, False, syntax_err + ' — остальные критерии проверены по тексту программы')\n    elif not have:\n        names = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)] if tree else []\n        add(L1, False, 'функции в файле: ' + (', '.join(names) if names else 'нет ни одной'))\n    elif res['error'] and not (loop and err_type == 'RecursionError'):\n        add(L1, False, res['error'])\n    elif res['error']:\n        add(L1, True, 'RecursionError при запуске рекурсивной функции с большим n — функцию с циклом это не касается')\n    else:\n        add(L1, True)\n\n    # эталон и тесты\n    rns = {}\n    exec(sp['ref'], rns)\n    ref = rns[fn]\n    passed = 0; dets = []\n    if have:\n        sys.setrecursionlimit(1000)\n        for args in sp['tests']:\n            call = '%s(%s)' % (fn, ', '.join(repr(a) for a in args))\n            exp = ref(*args)\n            sys.stdout = io.StringIO()\n            try:\n                got = fobj(*args)\n                ok = (got == exp)\n                dets.append(call + ' → ' + _short(got) + ('' if ok else ' (нужно ' + _short(exp) + ')'))\n            except BaseException as e:\n                ok = False\n                dets.append(call + ' → ошибка ' + type(e).__name__)\n            finally:\n                sys.stdout = old[0]\n            passed += ok\n    allpass = have and passed == len(sp['tests'])\n    txt = ' (по тексту программы)' if by_text else ''\n\n    if loop:\n        if have: isloop = _has_loop(fnode) and not _calls_itself(fnode)\n        elif by_text: isloop = _t_loop(body) and not _t_calls(body, fn)\n        else: isloop = False\n        add('В функции %s есть цикл, и она не вызывает сама себя' % fn, isloop, txt if isloop else '')\n        add('%s даёт верные ответы (n = %s)' % (fn, ', '.join(str(a[0]) for a in sp['tests'])) + ('' if isloop or not have else ' (засчитывается только для функции с циклом)'),\n            allpass and isloop, '; '.join(dets) if have else ('функцию нельзя запустить — в ней ошибка' if by_text else ''))\n        g = ns.get(also); gnode = _find_func(tree, also)\n        if callable(g) and gnode is not None:\n            ok = _calls_itself(gnode)\n            try:\n                v = g(10); e10 = ref(10); ok = ok and v == e10\n                detail = '%s(10) → %s' % (also, _short(v)) + ('' if v == e10 else ' (нужно %s)' % _short(e10))\n            except BaseException as e:\n                ok = False; detail = '%s(10) → ошибка %s' % (also, type(e).__name__)\n        else:\n            ok = False\n            detail = 'в функции %s есть ошибка' % also if _fn_text(code, also)[0] else 'функции %s в файле нет' % also\n        add('Есть рекурсивная функция %s из условия, и она работает верно' % also, ok, detail)\n    else:\n        if have:\n            rec = _calls_itself(fnode); base = rec and _has_base(fnode)\n        elif by_text:\n            rec = _t_calls(body, fn); base = rec and _t_base(body)\n        else:\n            rec = base = False\n        add('Есть базовый случай (if … return)', base, txt if base else '')\n        add('Функция рекурсивная (вызывает сама себя)', rec, txt if rec else '')\n        add('Все контрольные проверки пройдены' + ('' if rec or not have else ' (засчитывается только для рекурсивной функции)'),\n            allpass and rec, '; '.join(dets) if have else ('функцию нельзя запустить — в ней ошибка' if by_text else ''))\n    return res\n\ndef run_check(code, spec_json):\n    try:\n        r = check(code, spec_json)\n    except BaseException as e:\n        r = {'crit': [{'label': 'Проверка не выполнена', 'ok': False, 'detail': repr(e)}], 'error': repr(e), 'output': '', 'comment': '', 'partial': True}\n    r['score'] = sum(1 for c in r['crit'] if c['ok'])\n    return json.dumps(r, ensure_ascii=False)\n";
+const PYODIDE_URL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const LS='SOR_RECURSION_10_STATE';
+const TH_MAX=8, PR_MAX=8, MAX=16;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtT=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const nowStr=()=>new Date().toLocaleString('ru-RU');
+
+/* ---------- подсветка в стиле IDLE ---------- */
+const KW=new Set(['def','if','elif','else','return','for','in','while','and','or','not','True','False','None','import','from','break','continue']);
+const BI=new Set(['print','range','len','input','int','str','abs']);
+function hlLine(line){
+  let out='',prevDef=false,m;const re=/(#.*$)|("[^"]*"?|'[^']*'?)|([A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё_0-9]*)|(\s+)|(.)/gy;
+  while(line.length&&(m=re.exec(line))!==null){
+    if(m[1])out+='<span class="cm">'+esc(m[1])+'</span>';
+    else if(m[2])out+='<span class="st">'+esc(m[2])+'</span>';
+    else if(m[3]){const w=m[3];
+      if(prevDef){out+='<span class="df">'+w+'</span>';prevDef=false}
+      else if(KW.has(w)){out+='<span class="kw">'+w+'</span>';if(w==='def')prevDef=true}
+      else if(BI.has(w))out+='<span class="bi">'+w+'</span>';else out+=w;}
+    else out+=esc(m[0]);
+    if(re.lastIndex>=line.length)break;}
+  return out;
+}
+const pre=(code,nums)=>'<pre class="code">'+code.split('\n').map((l,i)=>(nums?'<span class="lnum">'+(i+1)+'</span>':'')+hlLine(l)).join('\n')+'</pre>';
+
+/* ---------- состояние (автосохранение) ---------- */
+let S=null;
+function save(){if(!S)return;S.lastSeen=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
+const V=()=>DATA.v[S.v];
+const inTheory=()=>S&&S.phase==='theory';
+
+/* ---------- окно-сообщение ---------- */
+function askBox(msg,yes='Да',no='Отмена'){return new Promise(res=>{
+  $('#guardBox').innerHTML=`<p style="white-space:pre-line">${msg}</p><div class="row" style="justify-content:center"><button class="btn" id="gY">${yes}</button>${no?`<button class="btn sec" id="gN">${no}</button>`:''}</div>`;
+  $('#guard').classList.remove('hide');
+  $('#gY').onclick=()=>{$('#guard').classList.add('hide');res(true)};
+  if(no)$('#gN').onclick=()=>{$('#guard').classList.add('hide');res(false)};
+});}
+
+/* ---------- шапка ---------- */
+function chips(){
+  if(!S){$('#chips').innerHTML='';return}
+  const t=S.phase==='done'?(S.end-S.start)/1000:(Date.now()-S.start)/1000;
+  $('#chips').innerHTML=`<span class="chip">${esc(S.fio)}, ${esc(S.cls)}</span><span class="chip">Вариант ${S.v}</span><span class="chip t" id="timer">${fmtT(t)}</span>`+(S.phase==='theory'?`<span class="chip kb" id="kb">${kbText()}</span><span class="chip caps" id="caps" style="display:${KB.caps?'inline':'none'}">CAPS LOCK включён</span>`:'');
+}
+setInterval(()=>{if(S&&S.phase!=='done'){const e=$('#timer');if(e)e.textContent=fmtT((Date.now()-S.start)/1000);if(inTheory())save()}},1000);
+
+/* ---------- раскладка клавиатуры (в полноэкранном режиме её не видно) ---------- */
+const KB={lay:'',caps:false};
+function kbText(){return KB.lay==='ru'?'⌨ Раскладка: РУССКАЯ':KB.lay==='kz'?'⌨ Раскладка: КАЗАХСКАЯ':KB.lay==='en'?'⌨ Раскладка: АНГЛИЙСКАЯ':KB.lay==='sw'?'⌨ Раскладка переключена — нажмите любую букву':'⌨ Раскладка: нажмите любую букву'}
+function kbUpd(e){
+  if(e&&e.type==='keydown'){
+    // переключение раскладки: Alt+Shift, Ctrl+Shift, Win+Пробел — какая стала, браузер не сообщает
+    if((e.key==='Shift'&&(e.altKey||e.ctrlKey))||((e.key==='Alt'||e.key==='Control')&&e.shiftKey)||(e.key===' '&&e.metaKey))KB.lay='sw';
+    else if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.altKey){
+      if(/[әіңғүұқөһ]/i.test(e.key))KB.lay='kz';
+      else if(/[а-яё]/i.test(e.key))KB.lay=KB.lay==='kz'?'kz':'ru';
+      else if(/[a-z]/i.test(e.key))KB.lay='en'}}
+  if(e&&e.getModifierState)KB.caps=e.getModifierState('CapsLock');
+  const k=$('#kb');if(k)k.textContent=kbText();const c=$('#caps');if(c)c.style.display=KB.caps?'inline':'none';
+}
+document.addEventListener('keydown',kbUpd);document.addEventListener('keyup',kbUpd);
+
+/* ================= СТАРТ ================= */
+function renderStart(){
+  chips();
+  app.innerHTML=`<div class="card"><h2>Суммативное оценивание за раздел «Рекурсия»</h2>
+  <div class="who">
+    <span><label for="fio">Фамилия, имя:</label> <input id="fio" type="text" name="f${Date.now()}" autocomplete="off" spellcheck="false"></span>
+    <span><label for="cls">Класс:</label> <select id="cls"><option value="">—</option><option>10А</option><option>10Б</option></select></span>
+    <span><label for="var">Вариант:</label> <select id="var"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></span>
+  </div>
+  <div class="box def"><b>Работа состоит из двух частей. Максимум — ${MAX} баллов.</b><ul>
+    <li><b>Часть 1. Теория — 8 заданий, ${TH_MAX} баллов</b> (каждое задание — 1 балл). Окно откроется на весь экран.
+      Можно переходить между заданиями и менять ответы, пока не нажата кнопка «Завершить теорию». Задания без ответа считаются неверными.</li>
+    <li><b>Часть 2. Практика — 2 задачи в IDLE Python, ${PR_MAX} баллов</b> (по 4 балла). Условия и критерии откроются после теории.
+      Сохраните программы в файлы <b>zadacha_1.py</b> и <b>zadacha_2.py</b> и загрузите их сюда — программы проверятся автоматически.</li>
+  </ul></div>
+  <div class="box warn">⚠️ Во время теории нельзя покидать окно: каждый выход, его время и сколько секунд вы были вне окна записываются и передаются учителю.</div>
+  <button class="btn" id="go">Начать СОР</button></div>`;
+  $('#go').onclick=startSOR;
+}
+async function startSOR(){
+  const fio=$('#fio').value.trim().replace(/\s+/g,' '),cls=$('#cls').value,v=$('#var').value;
+  if(!fio||!cls||!v){await askBox('Заполните фамилию, имя, класс и выберите вариант.','Хорошо','');return}
+  if(!await askBox(`Начать СОР?\n<b>${esc(fio)}, ${cls}, вариант ${v}</b>`,'Начать'))return;
+  const th=DATA.v[v].theory;
+  S={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),fio,cls,v:+v,phase:'theory',start:Date.now(),i:0,
+     ans:th.map(()=>null),
+     ord:th.map(q=>q.t==='mc'&&!q.fixed?shuffle(q.o.map((_,k)=>k)):q.t==='mc'?q.o.map((_,k)=>k):null),
+     gord:th.map(q=>q.t==='gaps'?q.g.map(o=>shuffle(o)):null),
+     exits:[],away:null,tasks:[{},{}],sentFinal:false};
+  save();goFull();pyStart();render();
+}
+
+/* ================= ЗАЩИТА (только в теории) ================= */
+function goFull(){const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{})}
+function leave(reason){if(!inTheory()||S.away)return;S.away={t:Date.now(),reason};save()}
+function back(){
+  if(!S||!S.away)return;
+  const sec=Math.max(1,Math.round((Date.now()-S.away.t)/1000));
+  S.exits.push({at:new Date(S.away.t).toLocaleTimeString('ru-RU'),sec,reason:S.away.reason});S.away=null;save();
+  if(!inTheory())return;
+  const total=S.exits.reduce((x,y)=>x+y.sec,0);
+  $('#guardBox').innerHTML=`<h2>Вы покидали окно СОР</h2><p>Выход №${S.exits.length} в ${S.exits[S.exits.length-1].at}, вне окна: <b>${sec} с</b>.<br>Всего вне окна: ${total} с. Это передаётся учителю.</p><button class="btn" id="gOk">Вернуться к работе</button>`;
+  $('#guard').classList.remove('hide');$('#gOk').onclick=()=>{$('#guard').classList.add('hide');goFull()};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave('вкладка скрыта');else back()});
+window.addEventListener('blur',()=>leave('окно потеряло фокус'));
+window.addEventListener('focus',()=>back());
+document.addEventListener('fullscreenchange',()=>{if(inTheory()&&!document.fullscreenElement&&$('#guard').classList.contains('hide')){
+  S.exits.push({at:new Date().toLocaleTimeString('ru-RU'),sec:0,reason:'выход из полноэкранного режима'});save();
+  $('#guardBox').innerHTML=`<h2>Полноэкранный режим выключен</h2><p>Это записано. Вернитесь в полноэкранный режим, чтобы продолжить.</p><button class="btn" id="gOk">Продолжить</button>`;
+  $('#guard').classList.remove('hide');$('#gOk').onclick=()=>{$('#guard').classList.add('hide');goFull()};}});
+document.addEventListener('keydown',e=>{
+  const k=(e.key||'').toLowerCase();
+  if(e.ctrlKey&&e.altKey&&e.shiftKey&&k==='r'){e.preventDefault();teacherReset();return}
+  if(!inTheory())return;
+  if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(k))||(e.ctrlKey&&['u','s','p','c','v','a'].includes(k))){e.preventDefault();e.stopPropagation()}
+},true);
+['contextmenu','copy','cut','paste'].forEach(ev=>document.addEventListener(ev,e=>{if(inTheory())e.preventDefault()},true));
+window.addEventListener('beforeunload',e=>{if(S&&(S.phase!=='done'||!S.sentFinal)){e.preventDefault();e.returnValue=''}});
+async function teacherReset(){
+  if(!S)return;
+  if(!await askBox('Для учителя: сбросить работу этого ученика и открыть начальный экран?\nВсе ответы на этом компьютере будут удалены.','Сбросить'))return;
+  try{localStorage.removeItem(LS)}catch(e){}S=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderStart();
+}
+
+/* ================= ЧАСТЬ 1. ТЕОРИЯ ================= */
+function answered(a){return a!==null&&a!==''&&!(Array.isArray(a)&&a.some(x=>!x))}
+function renderTheory(){
+  chips();
+  const qs=V().theory,i=S.i,q=qs[i],a=S.ans[i];
+  let h=`<div class="card"><h2>Часть 1. Теория</h2><div class="dots">`+qs.map((_,k)=>`<button class="dot ${answered(S.ans[k])?'done':''} ${k===i?'cur':''}" data-k="${k}">${k+1}</button>`).join('')+`</div>
+    <div class="muted">Задание ${i+1} из ${qs.length} · 1 балл</div><div class="q">${q.q}</div>`;
+  if(q.t==='mc'){
+    if(q.code)h+=pre(q.code);
+    h+='<div class="opts">'+S.ord[i].map((k,n)=>`<button class="opt ${a===k?'sel':''}" data-k="${k}"><span class="let">${'АБВГД'[n]})</span><span>${esc(q.o[k])}</span></button>`).join('')+'</div>';
+  }else if(q.t==='line'){
+    h+='<div class="muted">Нажмите на нужную строку.</div><div class="lines">'+q.code.split('\n').map((l,k)=>`<div class="ln ${a===k+1?'sel':''}" data-n="${k+1}"><span class="lnum">${k+1}</span><span class="lc">${hlLine(l)||' '}</span></div>`).join('')+'</div>';
+    if(a)h+=`<div>Выбрана строка <b>${a}</b>.</div>`;
+  }else if(q.t==='num'||q.t==='text'){
+    h+=pre(q.code)+`<div class="row">Ответ: <input class="ans mono" id="ansIn" autocomplete="off" spellcheck="false" ${q.t==='num'?'inputmode="numeric"':''} value="${esc(a||'')}"></div>
+      <div class="muted">${q.t==='num'?'Запишите число.':'Запишите строку, которую выведет программа (без кавычек). Раскладка видна вверху экрана; переключение — Alt+Shift или Win+Пробел.'}</div>
+      <div class="kbwarn" id="kbw"></div>`;
+  }else if(q.t==='gaps'){
+    const cur=a||q.g.map(()=>'');
+    h+=`<div><b>${esc(q.title)}</b></div><pre class="code">`+q.code.split('\n').map(l=>hlLine(l).replace(/\{(\d)\}/g,(_,n)=>`<select class="gap" data-g="${n}"><option value="">?</option>${S.gord[i][+n].map(o=>`<option value="${esc(o)}" ${cur[+n]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`)).join('\n')+'</pre>';
+  }
+  const left=qs.filter((_,k)=>!answered(S.ans[k])).length;
+  h+=`<div class="row" style="margin-top:12px"><button class="btn sec" id="prev" ${i?'':'disabled'}>← Назад</button><button class="btn sec" id="next" ${i<qs.length-1?'':'disabled'}>Дальше →</button>
+     <button class="btn gr" id="finTh" style="margin-left:auto">Завершить теорию</button></div><div class="muted" id="left">Без ответа: ${left}</div></div>`;
+  app.innerHTML=h;
+  const go=k=>{S.i=k;save();renderTheory()};
+  document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>go(+d.dataset.k));
+  $('#prev').onclick=()=>go(i-1);$('#next').onclick=()=>go(i+1);
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.k;save();renderTheory()});
+  document.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.n;save();renderTheory()});
+  const inp=$('#ansIn');
+  const warn=()=>{const w=$('#kbw');if(!w||!inp)return;const v=inp.value;let m='';
+    if(q.t==='text'&&/[A-Za-z]/.test(v))m='⚠ В ответе есть английские буквы. Проверьте раскладку клавиатуры.';
+    else if(q.t==='num'&&/[^\d\s.,\-]/.test(v))m='⚠ Нужно записать число. Проверьте раскладку клавиатуры.';
+    w.textContent=m;w.style.display=m?'block':'none'};
+  if(inp){inp.oninput=()=>{S.ans[i]=inp.value.trim()===''?null:inp.value;save();upd();warn()};inp.focus();warn()}
+  document.querySelectorAll('select.gap').forEach(s=>s.onchange=()=>{const c=S.ans[i]||q.g.map(()=>'');c[+s.dataset.g]=s.value;S.ans[i]=c;save();upd()});
+  function upd(){document.querySelector('.dot.cur').classList.toggle('done',answered(S.ans[i]));$('#left').textContent='Без ответа: '+qs.filter((_,k)=>!answered(S.ans[k])).length}
+  $('#finTh').onclick=async()=>{
+    const n=qs.filter((_,k)=>!answered(S.ans[k])).length;
+    if(!await askBox((n?`Без ответа: ${n} из ${qs.length}. Они будут засчитаны как неверные.\n`:'')+'Завершить теорию? Изменить ответы после этого будет нельзя.','Завершить'))return;
+    finishTheory();
+  };
+}
+function normText(s){return String(s).trim().replace(/^["'«»“”]+|["'«»“”]+$/g,'').trim()}
+function isRight(q,a){
+  if(!answered(a))return false;
+  if(q.t==='mc'||q.t==='line')return a===q.c;
+  if(q.t==='num'){const x=Number(String(a).trim().replace(',','.'));return !isNaN(x)&&x===Number(q.c)}
+  if(q.t==='text')return normText(a)===q.c;
+  if(q.t==='gaps')return a.every((v,j)=>v===q.g[j][0]);
+  return false;
+}
+function shownAns(q,a){
+  if(!answered(a))return 'нет ответа';
+  if(q.t==='mc')return q.o[a];if(q.t==='line')return 'строка '+a;if(q.t==='gaps')return a.join(' | ');return String(a).trim();
+}
+function finishTheory(){
+  if(S.away)back();
+  S.thRes=V().theory.map((q,k)=>isRight(q,S.ans[k]));
+  S.thEnd=Date.now();S.phase='practice';save();
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  render();window.scrollTo(0,0);
+  sendResult('теория завершена');
+}
+
+/* ================= ЧАСТЬ 2. ПРАКТИКА ================= */
+const thScore=()=>S.thRes?S.thRes.filter(Boolean).length:0;
+const tScore=k=>{const t=S.tasks[k];return t&&t.res?t.res.score:0};
+const prScore=()=>tScore(0)+tScore(1);
+const awaySec=()=>S.exits.reduce((x,y)=>x+y.sec,0);
+function critLabels(t){
+  return t.kind==='rec'
+   ?[`Программа запускается без ошибки, есть функция <code>${t.fn}</code>`,'Есть базовый случай (if … return)','Функция рекурсивная (вызывает сама себя)','Все контрольные проверки пройдены (функция возвращает верный ответ для разных строк)']
+   :[`Программа запускается, есть функция <code>${t.fn}</code>`,`В функции <code>${t.fn}</code> есть цикл, и она не вызывает сама себя`,`<code>${t.fn}</code> даёт верные ответы`,`Есть рекурсивная функция <code>${t.also}</code> из условия, и она работает верно`];
+}
+function taskCond(t,k){
+  let h='';
+  if(t.kind==='rec'){
+    h+=`<p>${t.text}</p><div><b>Образец с урока</b> — функция <code>reverse(s)</code> переворачивает строку:</div>${pre(DATA.sample)}
+      <div class="box idea">💡 ${t.hint}</div><div>Контрольный пример:</div>${pre(t.example)}`;
+  }else{
+    h+=`<p>Рекурсивная функция <code>${t.also}(n)</code> вычисляет ${t.what}.</p>${pre(t.given)}
+      <ol><li>Наберите функцию <code>${t.also}</code> в IDLE.</li>
+      <li>Ниже напишите функцию <code>${t.fn}(n)</code>, которая вычисляет то же самое <b>с помощью цикла</b> (без рекурсии).</li>
+      <li>Проверьте: <code>print(${t.also}(10))</code> и <code>print(${t.fn}(10))</code> должны вывести одно и то же число — <b>${t.check10}</b>.</li></ol>`;
+  }
+  return h;
+}
+function renderPractice(){
+  chips();
+  const tasks=V().tasks;
+  let h=`<div class="card"><h2>Часть 1 завершена</h2>
+    <div class="row"><span>Теория: <span class="big">${thScore()}</span> из ${TH_MAX}</span></div>
+    <div class="row muted">${S.thRes.map((ok,k)=>`<span>№${k+1} — <span class="${ok?'okc':'noc'}">${ok?'верно':'неверно'}</span></span>`).join(' · ')}</div>
+    <div class="muted">Выходов из окна во время теории: ${S.exits.length}${S.exits.length?`, вне окна ${awaySec()} с`:''}.</div>
+    ${sendBar()}</div>
+    <div class="card"><h2>Часть 2. Программы в IDLE Python</h2>
+    <div class="box def">Возьмите бумажную карточку с задачами <b>варианта ${S.v}</b>. Создайте на рабочем столе папку <b>СОР Рекурсия ${esc(S.fio)}</b>.
+      Решите задачи в IDLE и сохраните программы в файлы <b>zadacha_1.py</b> и <b>zadacha_2.py</b>.
+      Проверьте каждую программу в IDLE (F5), затем загрузите файл сюда и нажмите «Сдать задачу». <b>Сданную задачу заменить нельзя.</b></div>
+    <div id="pyStat" class="pystat"></div></div>`;
+  tasks.forEach((t,k)=>{
+    const st=S.tasks[k]||{};
+    h+=`<div class="task ${st.done?'sent':''}"><span class="tnum">Задача ${k+1} · 4 балла</span><h3>${esc(t.title)}</h3>
+      <div class="muted">Условие задачи — на бумажной карточке (вариант ${S.v}).</div>
+      <details class="cr"><summary>Как оценивается задача (4 критерия по 1 баллу)</summary><ol>${critLabels(t).map(c=>`<li>${c}</li>`).join('')}</ol></details>`;
+    if(!st.done){
+      h+=`<div class="upl"><button class="btn sec" data-pick="${k}">📄 Загрузить файл zadacha_${k+1}.py</button><input type="file" accept=".py,.txt" hidden id="file${k}">`;
+      if(st.code!=null) h+=`<div>Загружен файл: <span class="fname">${esc(st.fname)}</span>. Проверьте, что это ваша программа:</div>${pre(st.code,true)}
+        <button class="btn gr" data-sub="${k}">✔ Сдать задачу ${k+1}</button>`;
+      else h+=`<span class="muted">Файл ещё не загружен.</span>`;
+      h+='</div>';
+    }else h+=resultHTML(k);
+    h+='</div>';
+  });
+  h+=`<div class="card"><div class="row"><button class="btn gr" id="finAll">Завершить СОР</button><span class="muted">Нажмите, когда сдадите обе задачи. Несданная задача — 0 баллов.</span></div></div>`;
+  app.innerHTML=h;
+  pyStatus();bindSend();
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>$('#file'+b.dataset.pick).click());
+  tasks.forEach((t,k)=>{const f=$('#file'+k);if(f)f.onchange=async()=>{const fl=f.files[0];if(!fl)return;
+    if(!/\.(py|txt)$/i.test(fl.name)){await askBox('Нужен файл программы с расширением .py','Хорошо','');return}
+    let txt=await fl.text();txt=txt.replace(/^﻿/,'');
+    S.tasks[k]={code:txt,fname:fl.name};save();renderPractice();
+    const el=document.querySelectorAll('.task')[k];if(el)el.scrollIntoView({block:'start'});}});
+  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.sub;
+    if(!await askBox(`Сдать задачу ${k+1}? Файл «${esc(S.tasks[k].fname)}» будет проверен, заменить его будет нельзя.`,'Сдать'))return;
+    b.disabled=true;b.textContent='Проверяю…';await submitTask(k);renderPractice();
+    const el=document.querySelectorAll('.task')[k];if(el)el.scrollIntoView({block:'start'});});
+  $('#finAll').onclick=finishAll;
+}
+function resultHTML(k){
+  const st=S.tasks[k],t=V().tasks[k];
+  if(st.manual)return `<div class="box warn">Файл <b>${esc(st.fname||'')}</b> сдан. Автоматическая проверка недоступна (Python не загрузился) — программу проверит учитель.</div>`;
+  if(!st.res)return `<div class="box warn">Задача не сдана — 0 баллов.</div>`;
+  const r=st.res;
+  return `<div class="box ${r.score===4?'ok':'idea'}"><b>Задача сдана (${esc(st.fname)}). Баллы: ${r.score} из 4</b><ul class="crit" style="list-style:none;padding-left:4px">`+
+    (r.partial?'</ul><div class="muted">В программе есть ошибка, поэтому часть критериев проверена по тексту программы. Учитель посмотрит вашу программу.</div><ul class="crit" style="list-style:none;padding-left:4px">':'')+
+    r.crit.map(c=>`<li><span class="${c.ok?'okc':'noc'}">${c.ok?'✓':'✗'}</span> ${esc(c.label)}${c.detail?` <span class="det">— ${esc(c.detail)}</span>`:''}</li>`).join('')+`</ul>
+    <details><summary>Моя программа</summary>${pre(st.code,true)}</details></div>`;
+}
+function specOf(t){return JSON.stringify({fn:t.fn,kind:t.kind,ref:t.ref,tests:t.tests,inp:t.inp||'',also:t.also||''})}
+async function submitTask(k){
+  const st=S.tasks[k],t=V().tasks[k];
+  const ok=await pyStart();
+  if(!ok){st.done=true;st.manual=true;save();return}
+  st.res=await runCheck(st.code,specOf(t));st.done=true;save();
+}
+async function finishAll(){
+  const pend=V().tasks.map((_,k)=>k).filter(k=>!S.tasks[k].done);
+  const withFile=pend.filter(k=>S.tasks[k].code!=null), noFile=pend.filter(k=>S.tasks[k].code==null);
+  let msg='Завершить СОР?';
+  if(withFile.length)msg=`Загруженные, но не сданные задачи (${withFile.map(k=>k+1).join(', ')}) будут сданы и проверены сейчас.\n`+msg;
+  if(noFile.length)msg=`Не загружены задачи: ${noFile.map(k=>k+1).join(', ')} — за них 0 баллов.\n`+msg;
+  if(!await askBox(msg,'Завершить'))return;
+  app.innerHTML='<div class="card"><h2>Проверяю программы…</h2></div>';
+  for(const k of withFile)await submitTask(k);
+  noFile.forEach(k=>{S.tasks[k]={done:true,res:null}});
+  S.phase='done';S.end=Date.now();save();
+  render();window.scrollTo(0,0);
+  try{download(fileName(),report())}catch(e){}
+  sendResult('завершено');
+}
+
+/* ================= ИТОГ ================= */
+function renderDone(){
+  chips();
+  const tasks=V().tasks,manual=S.tasks.some(t=>t.manual);
+  let h=`<div class="card"><h2>СОР завершён</h2>
+   <table class="res"><tr><th>Часть</th><th>Баллы</th></tr>
+   <tr><td>Часть 1. Теория</td><td>${thScore()} из ${TH_MAX}</td></tr>
+   ${tasks.map((t,k)=>`<tr><td>Задача ${k+1}. ${esc(t.title)}</td><td>${S.tasks[k].manual?'проверит учитель':tScore(k)+' из 4'}</td></tr>`).join('')}
+   <tr><th>Итого</th><th><span class="big">${thScore()+prScore()}</span> из ${MAX}${manual?' (без задач, которые проверит учитель)':''}</th></tr></table>
+   <div class="muted">Выходов из окна во время теории: ${S.exits.length}${S.exits.length?`, вне окна ${awaySec()} с`:''}. Время работы: ${fmtT((S.end-S.start)/1000)}.</div>
+   ${sendBar()}
+   <div class="row"><button class="btn sec" id="txt">💾 Сохранить результат (.txt)</button><button class="btn" id="nextSt">➡ Следующий ученик</button></div></div>
+   <div class="card"><h3>Разбор</h3>${tasks.map((t,k)=>`<div><b>Задача ${k+1}</b></div>${resultHTML(k)}`).join('')}</div>`;
+  app.innerHTML=h;bindSend();
+  $('#txt').onclick=()=>download(fileName(),report());
+  $('#nextSt').onclick=async()=>{
+    if(!S.sentFinal&&GOOGLE_SHEET_URL&&!await askBox('Результат ещё не сохранён в таблице учителя.\nВсё равно перейти к следующему ученику? (Файл .txt уже сохранён.)','Перейти'))return;
+    if(S.sentFinal&&!await askBox('Перейти к следующему ученику? Этот экран будет очищен.','Перейти'))return;
+    try{localStorage.removeItem(LS)}catch(e){}S=null;renderStart();window.scrollTo(0,0);
+  };
+}
+function render(){if(!S)return renderStart();if(S.phase==='theory')return renderTheory();if(S.phase==='practice')return renderPractice();renderDone()}
+
+/* ================= ОТЧЁТ .txt ================= */
+function fileName(){return `СОР_рекурсия_${S.fio.replace(/\s+/g,'_')}_${S.cls}_в${S.v}.txt`}
+function exitsText(){return S.exits.length?S.exits.map(e=>`${e.at} — ${e.sec} с (${e.reason})`).join('; '):'нет'}
+function report(){
+  const qs=V().theory,tasks=V().tasks;
+  let t=`СОР «Рекурсия»\r\nУченик: ${S.fio}\r\nКласс: ${S.cls}\r\nВариант: ${S.v}\r\nДата: ${nowStr()}\r\n\r\nЧАСТЬ 1. ТЕОРИЯ: ${thScore()} из ${TH_MAX}\r\n`;
+  qs.forEach((q,k)=>t+=`  ${k+1}. ${S.thRes&&S.thRes[k]?'верно':'неверно'} (ответ: ${shownAns(q,S.ans[k]).replace(/\n/g,' ')})\r\n`);
+  t+=`Выходов из окна: ${S.exits.length}; вне окна всего: ${awaySec()} с\r\n${exitsText()}\r\n\r\nЧАСТЬ 2. ПРАКТИКА: ${prScore()} из ${PR_MAX}\r\n`;
+  tasks.forEach((tk,k)=>{const st=S.tasks[k]||{};
+    t+=`Задача ${k+1}. ${tk.title}: ${st.manual?'проверит учитель':(st.res?st.res.score+' из 4':'не сдана — 0')}${st.fname?' · файл '+st.fname:''}\r\n`;
+    if(st.res)st.res.crit.forEach(c=>t+=`  ${c.ok?'+':'-'} ${c.label}${c.detail?' — '+c.detail:''}\r\n`);
+    if(st.code)t+=st.code.split('\n').map(l=>'      | '+l.replace(/\r$/,'')).join('\r\n')+'\r\n';});
+  t+=`\r\nИТОГО: ${thScore()+prScore()} из ${MAX}\r\nВремя работы: ${S.end?fmtT((S.end-S.start)/1000):'—'}\r\n`;
+  return t;
+}
+function download(name,text){const b=new Blob(['﻿'+text],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+
+/* ================= ОТПРАВКА В GOOGLE-ТАБЛИЦУ ================= */
+const SEND={busy:false,pending:null,attempt:0,timer:null,cls:'',html:''};
+const RETRY=[3,6,10,15,25];
+function sendBar(){
+  if(!GOOGLE_SHEET_URL)return `<div class="sendst warn">Адрес таблицы учителя не указан — результат сохраняется только в файл .txt.</div>`;
+  return `<div class="sendst ${SEND.cls||'wait'}" id="sendSt">${SEND.html||'Результат ещё не отправлен.'}</div>${S.phase!=='theory'?'<button class="btn sec" id="sendBtn">📤 Отправить результат учителю</button>':''}`;
+}
+function setSend(cls,html){SEND.cls=cls;SEND.html=html;const e=$('#sendSt');if(e){e.className='sendst '+cls;e.innerHTML=html}const b=$('#sendBtn');if(b)b.disabled=SEND.busy}
+function bindSend(){const b=$('#sendBtn');if(b){b.disabled=SEND.busy;b.onclick=()=>sendResult(S.phase==='done'?'завершено':'теория завершена')}}
+function cellCode(s){s=String(s||'');return /^[=+\-@]/.test(s)?"'"+s:s}
+function payload(stage){
+  const tasks=V().tasks;
+  const crit=k=>{const st=S.tasks[k]||{};if(st.manual)return 'проверит учитель';if(!st.res)return st.done?'не сдана':'';return st.res.crit.map(c=>(c.ok?'+ ':'- ')+c.label).join('\n')};
+  return {id:S.id,fio:S.fio,cls:S.cls,variant:S.v,stage,
+    th:V().theory.map((_,k)=>S.thRes?(S.thRes[k]?1:0):''),th_score:S.thRes?thScore():'',
+    t1:S.tasks[0].done?(S.tasks[0].manual?'?':tScore(0)):'',t2:S.tasks[1].done?(S.tasks[1].manual?'?':tScore(1)):'',
+    pr_score:stage==='завершено'?prScore():'',total:stage==='завершено'?thScore()+prScore():'',
+    exits:S.exits.length,away_sec:awaySec(),exits_log:exitsText(),
+    th_time:S.thEnd?fmtT((S.thEnd-S.start)/1000):'',total_time:S.end?fmtT((S.end-S.start)/1000):'',
+    crit1:crit(0),crit2:crit(1),comment2:(S.tasks[1].res&&S.tasks[1].res.comment)||'',
+    code1:cellCode(S.tasks[0].code),code2:cellCode(S.tasks[1].code),client_time:nowStr()};
+}
+function sendResult(stage){
+  if(!GOOGLE_SHEET_URL||!S)return;
+  if(SEND.busy){SEND.pending=payload(stage);return}
+  clearTimeout(SEND.timer);SEND.pending=payload(stage);SEND.attempt=0;trySend();
+}
+async function trySend(){
+  if(!SEND.pending)return;
+  SEND.busy=true;SEND.attempt++;const body=SEND.pending;
+  setSend('wait',`⏳ Отправка… (попытка ${SEND.attempt} из ${RETRY.length})`);
+  let why='net';
+  try{
+    const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d&&d.ok){
+      SEND.busy=false;if(SEND.pending===body)SEND.pending=null;
+      if(body.stage==='завершено'&&S&&S.id===body.id){S.sentFinal=true;save()}
+      setSend('ok',body.stage==='завершено'?'✅ Результат сохранён в таблице учителя.':'✅ Результат теории сохранён в таблице учителя. Переходите к задачам.');
+      if(SEND.pending){SEND.attempt=0;trySend()}
+      return;
+    }
+    why=d&&d.error==='busy'?'busy':'err';
+  }catch(e){why=navigator.onLine===false?'offline':'net'}
+  SEND.busy=false;
+  if(why==='offline'){setSend('warn','📶 Нет интернета. Результат отправится сам, когда появится связь. Не закрывайте страницу.');return}
+  if(SEND.attempt>=RETRY.length){setSend('warn','Не удалось отправить. Нажмите «Отправить результат учителю» ещё раз. Результат сохранён в файл .txt.');bindSend();return}
+  const d=RETRY[SEND.attempt-1]+Math.floor(Math.random()*4);
+  setSend('warn',(why==='busy'?'Таблица сейчас занята':'Нет ответа от таблицы')+` — повтор через ${d} с.`);
+  SEND.timer=setTimeout(trySend,d*1000);
+}
+window.addEventListener('online',()=>{if(SEND.pending&&!SEND.busy){clearTimeout(SEND.timer);SEND.attempt=Math.max(0,SEND.attempt-1);trySend()}});
+
+/* ================= PYTHON В БРАУЗЕРЕ (проверка программ) ================= */
+const py={state:'off',worker:null,waiters:[],jobs:{},seq:0};
+function workerCode(){
+  return "importScripts("+JSON.stringify(PYODIDE_URL+'pyodide.js')+");\nlet P=null;\n"+
+  "loadPyodide({indexURL:"+JSON.stringify(PYODIDE_URL)+"}).then(p=>{P=p;P.runPython("+JSON.stringify(CHECKER_PY)+");postMessage({type:'ready'})}).catch(e=>postMessage({type:'fail',msg:String(e)}));\n"+
+  "onmessage=e=>{const d=e.data;try{const f=P.globals.get('run_check');const r=f(d.code,d.spec);f.destroy();postMessage({type:'res',id:d.id,json:r})}catch(x){postMessage({type:'res',id:d.id,json:JSON.stringify({crit:[{label:'Проверка не выполнена',ok:false,detail:String(x)}],score:0})})}};";
+}
+function pyStart(){
+  if(py.state==='ready')return Promise.resolve(true);
+  if(py.state==='fail')return Promise.resolve(false);
+  const p=new Promise(r=>py.waiters.push(r));
+  if(py.state==='loading')return p;
+  py.state='loading';pyStatus();
+  try{py.worker=new Worker(URL.createObjectURL(new Blob([workerCode()],{type:'text/javascript'})))}catch(e){pyDone(false);return p}
+  const t=setTimeout(()=>{if(py.state==='loading'){try{py.worker.terminate()}catch(e){}pyDone(false)}},90000);
+  py.worker.onmessage=e=>{const d=e.data;
+    if(d.type==='ready'){clearTimeout(t);pyDone(true)}
+    else if(d.type==='fail'){clearTimeout(t);pyDone(false)}
+    else if(d.type==='res'&&py.jobs[d.id]){py.jobs[d.id](d.json);delete py.jobs[d.id]}};
+  py.worker.onerror=()=>{clearTimeout(t);if(py.state==='loading')pyDone(false)};
+  return p;
+}
+function pyDone(ok){py.state=ok?'ready':'fail';py.waiters.splice(0).forEach(f=>f(ok));pyStatus()}
+function pyStatus(){const e=$('#pyStat');if(!e)return;
+  if(py.state==='ready'){e.className='pystat ok';e.textContent='✓ Автопроверка программ готова.'}
+  else if(py.state==='fail'){e.className='pystat no';e.textContent='Автопроверка недоступна (нет интернета). Файлы всё равно можно сдать — их проверит учитель.'}
+  else{e.className='pystat wait';e.textContent='⏳ Загружается автопроверка программ… (нужен интернет)'}}
+function runCheck(code,spec){
+  return new Promise(res=>{
+    const id=++py.seq;
+    const timer=setTimeout(()=>{delete py.jobs[id];try{py.worker.terminate()}catch(e){}py.state='off';pyStart();
+      res({crit:[{label:'Программа запускается',ok:false,detail:'Программа работает слишком долго — возможно, бесконечный цикл или ожидание ввода.'}],score:0,comment:''})},20000);
+    py.jobs[id]=j=>{clearTimeout(timer);res(JSON.parse(j))};
+    py.worker.postMessage({id,code,spec});
+  });
+}
+
+/* ================= ЗАПУСК ================= */
+S=load();
+if(S&&S.phase==='theory'){
+  // страницу перезагрузили или закрыли во время теории — это тоже выход
+  const sec=Math.max(1,Math.round((Date.now()-(S.lastSeen||Date.now()))/1000));
+  S.exits.push({at:new Date(S.lastSeen||Date.now()).toLocaleTimeString('ru-RU'),sec,reason:'страница закрыта или перезагружена'});S.away=null;save();
+  render();
+  $('#guardBox').innerHTML=`<h2>Работа восстановлена</h2><p>Страница была закрыта или перезагружена — это записано как выход из окна (${sec} с).</p><button class="btn" id="gOk">Продолжить</button>`;
+  $('#guard').classList.remove('hide');$('#gOk').onclick=()=>{$('#guard').classList.add('hide');goFull()};
+  pyStart();
+}else{
+  render();
+  if(S&&S.phase==='practice')pyStart();
+}
+</script>
+</body>
+</html>
