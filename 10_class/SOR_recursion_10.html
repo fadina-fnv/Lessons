@@ -372,7 +372,7 @@ function renderPractice(){
     const el=document.querySelectorAll('.task')[k];if(el)el.scrollIntoView({block:'start'});}});
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.sub;
     if(!await askBox(`Сдать задачу ${k+1}? Файл «${esc(S.tasks[k].fname)}» будет проверен, заменить его будет нельзя.`,'Сдать'))return;
-    b.disabled=true;b.textContent='Проверяю…';await submitTask(k);renderPractice();
+    b.disabled=true;b.textContent='Проверяю…';await submitTask(k);renderPractice();sendResult('сдана задача '+(k+1));
     const el=document.querySelectorAll('.task')[k];if(el)el.scrollIntoView({block:'start'});});
   $('#finAll').onclick=finishAll;
 }
@@ -457,7 +457,7 @@ function sendBar(){
   return `<div class="sendst ${SEND.cls||'wait'}" id="sendSt">${SEND.html||'Результат ещё не отправлен.'}</div>${S.phase!=='theory'?'<button class="btn sec" id="sendBtn">📤 Отправить результат учителю</button>':''}`;
 }
 function setSend(cls,html){SEND.cls=cls;SEND.html=html;const e=$('#sendSt');if(e){e.className='sendst '+cls;e.innerHTML=html}const b=$('#sendBtn');if(b)b.disabled=SEND.busy}
-function bindSend(){const b=$('#sendBtn');if(b){b.disabled=SEND.busy;b.onclick=()=>sendResult(S.phase==='done'?'завершено':'теория завершена')}}
+function bindSend(){const b=$('#sendBtn');if(b){b.disabled=SEND.busy;b.onclick=()=>sendResult(S.phase==='done'?'завершено':(S.tasks.some(x=>x.done)?'практика (не завершено)':'теория завершена'))}}
 function cellCode(s){s=String(s||'');return /^[=+\-@]/.test(s)?"'"+s:s}
 function payload(stage){
   const tasks=V().tasks;
@@ -465,7 +465,7 @@ function payload(stage){
   return {id:S.id,fio:S.fio,cls:S.cls,variant:S.v,stage,
     th:V().theory.map((_,k)=>S.thRes?(S.thRes[k]?1:0):''),th_score:S.thRes?thScore():'',
     t1:S.tasks[0].done?(S.tasks[0].manual?'?':tScore(0)):'',t2:S.tasks[1].done?(S.tasks[1].manual?'?':tScore(1)):'',
-    pr_score:stage==='завершено'?prScore():'',total:stage==='завершено'?thScore()+prScore():'',
+    pr_score:S.thRes?prScore():'',total:S.thRes?thScore()+prScore():'',
     exits:S.exits.length,away_sec:awaySec(),exits_log:exitsText(),
     th_time:S.thEnd?fmtT((S.thEnd-S.start)/1000):'',total_time:S.end?fmtT((S.end-S.start)/1000):'',
     crit1:crit(0),crit2:crit(1),comment2:(S.tasks[1].res&&S.tasks[1].res.comment)||'',
@@ -487,7 +487,7 @@ async function trySend(){
     if(d&&d.ok){
       SEND.busy=false;if(SEND.pending===body)SEND.pending=null;
       if(body.stage==='завершено'&&S&&S.id===body.id){S.sentFinal=true;save()}
-      setSend('ok',body.stage==='завершено'?'✅ Результат сохранён в таблице учителя.':'✅ Результат теории сохранён в таблице учителя. Переходите к задачам.');
+      setSend('ok',body.stage==='завершено'?'✅ Результат сохранён в таблице учителя.':body.stage==='теория завершена'?'✅ Результат теории сохранён в таблице учителя. Переходите к задачам.':'✅ Сданная задача сохранена в таблице учителя. Не забудьте в конце нажать «Завершить СОР».');
       if(SEND.pending){SEND.attempt=0;trySend()}
       return;
     }
