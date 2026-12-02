@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алгоритмы сортировки и их эффективность</title>
+<style>
+:root{
+  --bg:#faf5f8; --card:#ffffff; --line:#e4d2de; --text:#231a33; --muted:#6b5470;
+  --accent:#5c3a5c; --accent-l:#f4e8f0; --ok:#3f6fb5; --ok-l:#e5edf9; --bad:#e08a1e; --bad-l:#fff1df;
+  --bar:#e3bccc; --cmp:#ffad4f; --swap:#8e5a8e; --done:#5f8acb; --part:#bfd2ef; --min:#231a33;
+  --pink:#c98fa8; --orange:#ffad4f; --blue:#5f8acb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.45}
+header{background:#f4e8f0;border-bottom:2px solid var(--line);padding:14px 22px}
+header h1{margin:0;font-size:30px;color:var(--accent)}
+header p{margin:2px 0 0;color:var(--muted);font-size:19px}
+.student{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.student label{font-weight:bold}
+.student input,.student select{font:inherit;padding:5px 9px;border:2px solid var(--line);border-radius:8px}
+.student input{width:300px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 22px;background:#fbf2f7;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:inherit;font-size:18px;padding:7px 14px;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--text)}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+nav button .badge{display:inline-block;margin-left:6px;font-size:15px;padding:0 7px;border-radius:9px;background:var(--accent-l);color:var(--accent)}
+nav button.active .badge{background:#fff}
+nav button .badge.full{background:var(--ok-l);color:var(--ok)}
+main{max-width:1100px;margin:0 auto;padding:18px 22px 60px}
+section.page{display:none}
+section.page.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 16px}
+h2{color:var(--accent);margin:6px 0 10px;font-size:26px}
+h3{color:var(--accent);margin:4px 0 8px;font-size:22px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:#fff;font-size:18px}
+.note{background:var(--accent-l);border-left:5px solid var(--pink);padding:10px 14px;border-radius:8px;margin:10px 0}
+.key{background:#fff1df;border-left:5px solid var(--orange);padding:10px 14px;border-radius:8px;margin:10px 0}
+pre.code{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:18px;background:#fffcfe;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;line-height:1.5;margin:8px 0}
+.out{font-family:"JetBrains Mono",Consolas,monospace;color:#1a4fd6;font-size:18px}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em;background:#f4e8f0;padding:0 4px;border-radius:4px}
+.k{color:#e07000}.b{color:#8a2be2}.s{color:#1c8a1c}.c{color:#b33}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center;vertical-align:middle}
+th{background:#f4e8f0}
+td.l,th.l{text-align:left}
+.trace td{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px}
+.btn{font:inherit;font-size:18px;padding:7px 16px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+select,input[type=number],input[type=text]{font:inherit;font-size:18px;padding:5px 8px;border:2px solid var(--line);border-radius:8px}
+/* Визуализатор */
+.bars{display:flex;align-items:flex-end;gap:10px;height:260px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fffbfd;margin:10px 0}
+.barw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar{width:100%;max-width:70px;background:var(--bar);border-radius:8px 8px 0 0;border:2px solid transparent;transition:height .25s}
+.barw .num{font-weight:bold;font-size:22px;margin-top:4px;font-family:"JetBrains Mono",Consolas,monospace}
+.bar.cmp{background:var(--cmp)}.bar.swap{background:var(--swap)}.bar.done{background:var(--done)}.bar.part{background:var(--part)}.bar.min{border-color:var(--min);border-width:4px}
+.msg{min-height:58px;font-size:21px;padding:10px 14px;background:#fff;border:2px dashed var(--line);border-radius:10px}
+.counters{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.counter{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 14px;font-size:20px}
+.counter b{font-size:24px;color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:17px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:5px;vertical-align:-2px;background:var(--c)}
+/* Задания */
+.task{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 14px}
+.task.ok{border-color:var(--ok);background:#fbfdff}
+.task.bad{border-color:var(--bad);background:#fffcf7}
+.task .tn{font-weight:bold;color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.opt{font:inherit;font-size:19px;text-align:left;padding:7px 12px;border:2px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;color:var(--text)}
+.opt.sel{border-color:var(--accent);background:var(--accent-l)}
+.opt.right{border-color:var(--ok);background:var(--ok-l)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-l)}
+.fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:19px}
+.fb.ok{background:var(--ok-l);color:#24497f}
+.fb.bad{background:var(--bad-l);color:#6e430c}
+.gap{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px;width:9ch;padding:1px 6px;border:2px solid var(--accent);border-radius:6px;background:#fffaf3;text-align:center}
+.gap.w{width:15ch}
+.gap.ok{border-color:var(--ok);background:var(--ok-l)}
+.gap.bad{border-color:var(--bad);background:var(--bad-l)}
+.cells{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cell{width:62px;height:48px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",Consolas,monospace;font-size:21px;background:#fdf8fb}
+.cell input{width:54px;height:40px;border:none;text-align:center;font:inherit;font-size:21px;background:#fffaf3;border-radius:6px}
+.cell.in{border-color:var(--accent)}
+.cell.ok{border-color:var(--ok);background:var(--ok-l)}
+.cell.bad{border-color:var(--bad);background:var(--bad-l)}
+.lbl{font-size:18px;color:var(--muted);margin-top:6px}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pbar{flex:1;min-width:200px;height:16px;background:#f0e2eb;border-radius:8px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ok);width:0}
+.grade{font-size:44px;font-weight:bold;color:var(--accent)}
+.warn{color:#a35f00;font-weight:bold}
+.pass{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding:10px 0}
+.pass .pl{font-weight:bold;color:var(--accent);min-width:90px}
+.mini{display:flex;gap:4px;align-items:stretch}
+.mc{width:46px;height:40px;border:2px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",Consolas,monospace;font-size:19px;background:#fff}
+.mc.s{background:var(--done);color:#fff;border-color:var(--done)}
+.mc.p{background:var(--part);border-color:var(--part)}
+.mc.h{outline:3px solid var(--orange);outline-offset:1px}
+.bd{width:5px;background:var(--accent);border-radius:3px;margin:0 3px}
+.arr{font-size:24px;color:var(--muted)}
+.ptxt{flex:1;min-width:300px;font-size:19px}
+.slegend{display:flex;flex-wrap:wrap;gap:16px;font-size:17px;color:var(--muted);margin:4px 0 6px}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:10px}
+@media (max-width:900px){.vgrid{grid-template-columns:1fr}}
+.vlab{font-weight:bold;color:var(--accent);margin:4px 0}
+.vcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;border:1px solid var(--line);border-radius:10px;background:#fffcfe;padding:8px 0;overflow-x:auto}
+.cl{white-space:pre;padding:3px 12px 3px 8px;border-left:6px solid transparent;line-height:1.5}
+.cl .ln{display:inline-block;width:2ch;color:#b9a5b5;margin-right:10px;text-align:right}
+.cl.ctx{background:#f7ecf3}
+.cl.cur{background:#ffe3bf;border-left-color:var(--orange);font-weight:bold}
+.bars{height:220px}
+.idxrow{display:flex;gap:10px;padding:0 10px}
+.idxrow>div{flex:1;text-align:center;min-width:0}
+.idx{font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;color:var(--muted)}
+.ptr{display:inline-block;margin:2px 1px 0;padding:0 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;font-weight:bold;color:#fff}
+.ptr.pi{background:var(--accent)}.ptr.pj{background:var(--blue)}.ptr.pm{background:#231a33}.ptr.pk{background:#e08a1e}
+.vtab{width:100%;border-collapse:collapse}
+.vtab td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:18px}
+.vtab td.vn{font-family:"JetBrains Mono",Consolas,monospace;font-weight:bold;width:70px}
+.vtab td.vv{font-family:"JetBrains Mono",Consolas,monospace;font-size:24px;font-weight:bold;width:70px;text-align:center;color:var(--accent)}
+.vtab td.vv.chg{background:#ffe3bf}
+.chips{margin-top:4px}
+.chip{display:inline-block;min-width:30px;text-align:center;margin:2px 2px 0 0;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;color:var(--muted);background:#fff}
+.chip.past{background:#efe6ec;color:#a893a3;text-decoration:line-through}
+.chip.now{background:var(--orange);border-color:var(--orange);color:#231a33;font-weight:bold}
+.msg{min-height:64px}
+.tmap{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tm{font:inherit;font-size:20px;font-weight:bold;width:46px;height:46px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+.tm.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.tm.bad{background:var(--orange);border-color:var(--orange);color:#231a33}
+.okn{color:var(--ok);font-size:22px}
+.task{scroll-margin-top:80px;border-left-width:8px}
+.tag{display:inline-block;font-size:17px;padding:0 8px;border-radius:8px;margin-left:6px}
+.tag.ok{background:var(--blue);color:#fff}.tag.bad{background:var(--orange);color:#231a33}
+#p-vis .bars{height:165px;margin:6px 0 0}
+#p-vis .barw .num{font-size:20px;margin-top:2px}
+#p-vis .legend{font-size:15px;gap:10px}
+#p-vis .legend span::before{width:13px;height:13px}
+#p-vis .counters{margin:8px 0 0}
+#p-vis .counter{padding:3px 12px;font-size:18px}
+#p-vis .counter b{font-size:21px}
+#p-vis .msg{min-height:0;padding:8px 12px;font-size:20px}
+#p-vis .row{margin:5px 0}
+#p-vis h2{margin:0 0 4px}
+.vtab td{padding:3px 8px;font-size:17px}
+.vtab td.vv{font-size:21px;width:56px}
+.vtab td.vn{width:62px}
+.vrole{color:var(--muted)}
+.chips{display:inline-block;margin:0 0 0 8px}
+.chip{font-size:15px;min-width:26px}
+.cl{padding:1px 12px 1px 8px}
+.ptr{font-size:15px}
+#p-vis .ctlbar{position:sticky;top:var(--navh,64px);z-index:4;background:#fff;padding:4px 0 6px;border-bottom:1px solid var(--line)}
+:root{--minf:#ffe066}
+.bar.minf{background:var(--minf);border:3px solid #231a33}
+.mintag{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;font-weight:bold;background:#231a33;color:#ffe066;border-radius:6px;padding:0 6px;margin-bottom:3px}
+.bar.holebar{background:transparent;border:3px dashed var(--accent)}
+.num.holenum{color:var(--accent)}
+.keyrow{min-height:62px;margin-top:4px}
+.keybox{display:inline-flex;flex-direction:column;align-items:center;background:var(--orange);color:#231a33;border-radius:10px;padding:2px 10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:22px;font-weight:bold;box-shadow:0 3px 0 #e08a1e}
+.keybox span{font-size:13px}
+#p-vis .bars{height:185px}
+#p-vis .bars{display:block;position:relative;padding:0;transition:height .3s}
+.el{position:absolute;top:0;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 5px;transition:left .55s ease, top .55s ease}
+.el .bar{width:100%;max-width:64px;border-radius:8px 8px 0 0;transition:background .2s}
+.el .num{font-weight:bold;font-size:20px;font-family:"JetBrains Mono",Consolas,monospace;margin-top:2px}
+.el .mintag,.el .ktag{display:none;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;font-weight:bold;border-radius:6px;padding:0 6px;margin-bottom:3px}
+.el.ismin .mintag{display:block;background:#231a33;color:#ffe066}
+.el.lifted .ktag{display:block;background:var(--orange);color:#231a33}
+.bar.keybar{background:var(--orange);box-shadow:0 4px 10px rgba(35,26,51,.25)}
+.holeslot{position:absolute;top:0;height:160px;display:none;padding:0 5px;transition:left .55s ease}
+.holeslot::after{content:"";position:absolute;left:5px;right:5px;bottom:28px;height:60%;max-width:64px;margin:0 auto;border:3px dashed var(--accent);border-radius:8px 8px 0 0}
+#p-vis .idxrow{padding:0;gap:0}
+#p-vis .bars{border:1px solid var(--line);background:#fffbfd}
+.sendmsg{margin:8px 0;font-size:19px}
+.sendmsg.okbox{background:var(--ok-l);color:#24497f;padding:8px 12px;border-radius:8px}
+.sendmsg.waitbox{background:var(--accent-l);color:var(--accent);padding:8px 12px;border-radius:8px}
+.sendmsg.warnbox{background:var(--bad-l);color:#6e430c;padding:8px 12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Алгоритмы сортировки и их эффективность</h1>
+  <p>Пузырьковая сортировка, сортировка выбором и вставками: как работают и какая эффективнее</p>
+</header>
+<div class="student">
+  <label for="fio">Фамилия, имя:</label>
+  <input id="fio" type="text" autocomplete="off" spellcheck="false">
+  <label for="klass">Класс:</label>
+  <select id="klass"><option value="">—</option><option>10А</option><option>10Б</option></select>
+</div>
+<nav id="nav"></nav>
+<main>
+
+<!-- ===================== УЧЕБНИК ===================== -->
+<section class="page" id="p-book">
+  <div class="card">
+    <div class="toc">
+      <a href="#t1">1. Что такое сортировка</a><a href="#t2">2. Критерии эффективности</a>
+      <a href="#t3">3. Пузырьковая</a><a href="#t4">4. Выбором</a><a href="#t5">5. Вставками</a>
+      <a href="#t6">6. Сравнение</a>
+    </div>
+  </div>
+
+  <div class="card" id="t1">
+    <h2>1. Что такое сортировка и зачем она нужна</h2>
+    <p><b>Сортировка</b> — это расположение элементов в определённом порядке: по возрастанию или по убыванию. Сортировать можно числа, слова, даты, записи таблицы.</p>
+    <p>Зачем сортировать:</p>
+    <ul>
+      <li>в упорядоченных данных <b>быстрее искать</b>: слово в словаре, фамилию в журнале, номер в списке;</li>
+      <li>можно составить <b>рейтинг</b> и найти лучшие результаты, например три самых высоких балла;</li>
+      <li>одинаковые значения оказываются рядом, поэтому <b>повторы легко найти</b>.</li>
+    </ul>
+    <div class="key"><b>Дальше везде сортируем по возрастанию: от меньшего к большему.</b> По убыванию принцип тот же — меняется только знак сравнения.</div>
+  </div>
+
+  <div class="card" id="t2">
+    <h2>2. Критерии эффективности алгоритма сортировки</h2>
+    <p>Одну и ту же задачу можно решить разными алгоритмами. Какой из них лучше? Время в секундах зависит от компьютера, поэтому алгоритмы сравнивают по <b>количеству действий</b>.</p>
+    <table>
+      <tr><th class="l">Критерий</th><th class="l">Что считаем</th></tr>
+      <tr><td class="l"><b>Число сравнений</b></td><td class="l">сколько раз сравнили два элемента: какой из них больше</td></tr>
+      <tr><td class="l"><b>Число перестановок</b></td><td class="l">сколько раз элементы переставляли: обменивали два элемента местами или сдвигали элемент</td></tr>
+      <tr><td class="l"><b>Дополнительная память</b></td><td class="l">нужен ли второй список. Все три наших алгоритма сортируют «на месте», то есть в том же списке</td></tr>
+    </table>
+    <p>Количество действий зависит от того, <b>какой список дали</b>:</p>
+    <ul>
+      <li><b>лучший случай</b> — список уже отсортирован;</li>
+      <li><b>худший случай</b> — список стоит в обратном порядке;</li>
+      <li><b>обычный случай</b> — элементы перемешаны.</li>
+    </ul>
+    <div class="key"><b>Проход</b> — один повтор внешнего цикла алгоритма. После каждого прохода часть списка становится упорядоченной.</div>
+  </div>
+
+  <div class="card" id="t3">
+    <h2>3. Пузырьковая сортировка</h2>
+    <p><b>Принцип:</b> идём по списку слева направо и сравниваем <b>соседние</b> элементы. Если левый больше правого, меняем их местами. За один проход самый большой элемент «всплывает», как пузырёк, в конец списка. Следующий проход идёт уже без последнего элемента.</p>
+    <p>Для списка из <i>n</i> элементов нужно <i>n</i> − 1 проходов.</p>
+    <div id="trace-bubble"></div>
+    <pre class="code" data-code="bubble"></pre>
+    <div class="out">Вывод: [1, 3, 4, 5, 8]</div>
+    <div class="note">Улучшение: если за проход не было ни одной перестановки, список уже отсортирован, и сортировку можно остановить досрочно. В этом модуле мы считаем по простому варианту, без досрочной остановки.</div>
+  </div>
+
+  <div class="card" id="t4">
+    <h2>4. Сортировка выбором</h2>
+    <p><b>Идея:</b> найти самое маленькое число и поставить его первым. Затем среди оставшихся найти самое маленькое и поставить вторым. И так далее.</p>
+    <p>Список делится <b>границей</b> на две части:</p>
+    <ul>
+      <li><b>слева от границы</b> — отсортированная часть: здесь стоят уже найденные минимумы, по порядку и на своих местах. Перед первым проходом она пустая;</li>
+      <li><b>справа от границы</b> — неотсортированная часть: все остальные числа. Перед первым проходом это весь список.</li>
+    </ul>
+    <p><b>Один проход:</b></p>
+    <ol>
+      <li>Ищем минимум <b>только справа от границы</b>. Ищем так же, как минимум в списке: сначала считаем минимумом первое число справа от границы, затем сравниваем его по очереди с каждым следующим. Если встретилось число меньше, теперь минимум — оно.</li>
+      <li>Меняем найденный минимум местами с <b>первым числом справа от границы</b>. Если минимум и так стоит первым, обмен не нужен.</li>
+      <li>Теперь это место занято правильным числом: все числа правее его больше. <b>Граница сдвигается на одну клетку вправо.</b></li>
+    </ol>
+    <p>Через <i>n</i> − 1 проходов справа остаётся одно число, самое большое, и оно уже на месте. За один проход делается <b>не больше одного обмена</b>.</p>
+    <p><b>Пример по шагам:</b></p>
+    <div id="steps-selection"></div>
+    <div id="trace-selection"></div>
+    <pre class="code" data-code="selection"></pre>
+    <div class="out">Вывод: [1, 3, 4, 5, 8]</div>
+  </div>
+
+  <div class="card" id="t5">
+    <h2>5. Сортировка вставками</h2>
+    <p><b>Идея:</b> представьте строй учеников, где левая часть уже выстроена по росту. Следующий ученик справа <b>делает шаг вперёд</b> из строя (это <code>key</code>). Те, кто выше его, по одному <b>сдвигаются на шаг вправо</b>. Когда рядом оказался ученик не выше его или строй закончился, он <b>встаёт на освободившееся место</b>. Новый строй не создаётся — всё происходит в том же списке.</p>
+    <p>Список тоже делится <b>границей</b> на две части:</p>
+    <ul>
+      <li><b>слева</b> — упорядоченная часть. Перед первым проходом это <b>только первый элемент</b> <code>a[0]</code>: одно число само по себе упорядочено;</li>
+      <li><b>справа</b> — ещё не разобранные числа.</li>
+    </ul>
+    <p>На проходе номер <i>i</i> упорядоченная часть — это элементы с индексами от 0 до <i>i</i> − 1, а вставляем элемент <code>a[i]</code>. Его запоминаем в переменной <code>key</code>.</p>
+    <p><b>Один проход:</b></p>
+    <ol>
+      <li>Берём <b>первое число справа от границы</b> — это <code>key</code>.</li>
+      <li>Сравниваем <code>key</code> с числами упорядоченной части <b>справа налево</b>. Каждое число, которое больше <code>key</code>, сдвигаем на одну клетку вправо.</li>
+      <li>Останавливаемся, когда встретили число не больше <code>key</code> или дошли до начала списка. В освободившуюся клетку ставим <code>key</code>.</li>
+      <li>Упорядоченная часть стала на одно число длиннее — <b>граница сдвигается вправо</b>.</li>
+    </ol>
+    <p>Проходов <i>n</i> − 1: со 2-го элемента по последний.</p>
+    <div class="note">Отличие от выбора: здесь левая часть упорядочена, но числа в ней ещё <b>не на своих окончательных местах</b>. Следующее вставленное число может встать перед ними и сдвинуть их.</div>
+    <p><b>Пример по шагам:</b></p>
+    <div id="steps-insertion"></div>
+    <div id="trace-insertion"></div>
+    <pre class="code" data-code="insertion"></pre>
+    <div class="out">Вывод: [1, 3, 4, 5, 8]</div>
+    <div class="note">Если список уже почти отсортирован, каждый новый элемент почти сразу оказывается на своём месте. Поэтому на таких данных сортировка вставками работает очень быстро.</div>
+  </div>
+
+  <div class="card" id="t6">
+    <h2>6. Сравнение алгоритмов</h2>
+    <p>Для списка из <i>n</i> элементов (в нашем простом варианте алгоритмов):</p>
+    <table>
+      <tr><th class="l"></th><th>Пузырьковая</th><th>Выбором</th><th>Вставками</th></tr>
+      <tr><td class="l">Главная идея</td><td>обмен соседних элементов</td><td>минимум — в начало</td><td>вставка в упорядоченную часть</td></tr>
+      <tr><td class="l">Сравнений, если список уже отсортирован</td><td><i>n</i>(<i>n</i>−1)/2</td><td><i>n</i>(<i>n</i>−1)/2</td><td><b><i>n</i> − 1</b></td></tr>
+      <tr><td class="l">Сравнений, если список в обратном порядке</td><td><i>n</i>(<i>n</i>−1)/2</td><td><i>n</i>(<i>n</i>−1)/2</td><td><i>n</i>(<i>n</i>−1)/2</td></tr>
+      <tr><td class="l">Перестановок, если список уже отсортирован</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td class="l">Перестановок в худшем случае</td><td><i>n</i>(<i>n</i>−1)/2</td><td><b>не больше <i>n</i> − 1</b></td><td><i>n</i>(<i>n</i>−1)/2</td></tr>
+      <tr><td class="l">Когда хорош</td><td>прост для понимания</td><td>когда перестановка — «дорогое» действие</td><td>маленькие и почти отсортированные списки</td></tr>
+    </table>
+    <p>Пример: для <i>n</i> = 5 получаем <i>n</i>(<i>n</i>−1)/2 = 5·4/2 = <b>10</b> сравнений, для <i>n</i> = 10 — <b>45</b>.</p>
+    <div class="key">У всех трёх алгоритмов число действий растёт примерно как <i>n</i>². Если список стал длиннее <b>в 10 раз</b>, работы становится больше примерно <b>в 100 раз</b>. Для 1000 элементов — около 500 000 сравнений. Поэтому на больших данных эти алгоритмы медленные.</div>
+    <p>Проверьте сами на вкладке <b>«Визуализатор»</b>: кнопка «Сравнить все три» запускает три сортировки на одном и том же списке.</p>
+  </div>
+
+</section>
+
+<!-- ===================== ВИЗУАЛИЗАТОР ===================== -->
+<section class="page" id="p-vis">
+  <div class="card">
+    <h2>Визуализатор</h2>
+    <div class="row">
+      <label>Алгоритм:</label>
+      <select id="v-alg"><option value="bubble">Пузырьковая</option><option value="selection">Выбором</option><option value="insertion">Вставками</option></select>
+      <label>Список:</label>
+      <select id="v-kind"><option value="rand">случайный</option><option value="near">почти отсортированный</option><option value="rev">в обратном порядке</option><option value="sorted">уже отсортированный</option><option value="own">свой</option></select>
+      <label>Элементов:</label>
+      <select id="v-n"><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+    </div>
+    <div class="row" id="v-ownrow" style="display:none">
+      <label>Свой список (числа через пробел, от 2 до 10 чисел, от 1 до 99):</label>
+      <input id="v-own" type="text" value="5 3 8 1 4" style="width:260px">
+    </div>
+    <div class="ctlbar">
+    <div class="row">
+      <button class="btn sec" id="v-new">Новый список</button>
+      <button class="btn sec" id="v-back">◀ Назад</button>
+      <button class="btn" id="v-step">Шаг ▶</button>
+      <button class="btn" id="v-auto">Авто ▶▶</button>
+      <button class="btn sec" id="v-reset">Сначала</button>
+      <label>Скорость:</label><input id="v-speed" type="range" min="300" max="3000" value="1400" step="100" style="direction:rtl">
+    </div>
+    <div class="msg" id="v-msg"></div>
+    </div>
+    <div class="vgrid">
+      <div>
+        <div class="vlab">Программа</div>
+        <div class="vcode" id="v-code"></div>
+        <div class="vlab" style="margin-top:10px">Переменные</div>
+        <div id="v-vars"></div>
+      </div>
+      <div>
+        <div class="vlab">Список <code>a</code></div>
+        <div class="legend">
+          <span style="--c:var(--cmp)">сравниваем</span><span style="--c:var(--swap)">изменили</span>
+          <span style="--c:var(--done)">на своём месте</span><span id="v-legpart" style="--c:var(--part)">упорядоченная часть</span><span id="v-legmin" style="--c:var(--minf)">текущий минимум</span><span id="v-leghole" style="--c:#fff;outline:2px dashed var(--accent);outline-offset:-2px">свободное место в строю</span>
+        </div>
+        <div class="bars" id="v-bars"></div>
+        <div class="counters">
+          <div class="counter">Сравнений: <b id="v-cmp">0</b></div>
+          <div class="counter">Перестановок: <b id="v-sw">0</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Сравнить все три на одном списке</h3>
+    <p>Нажмите кнопку: три алгоритма отсортируют <b>текущий список</b>. Затем выберите другой вид списка и сравните ещё раз.</p>
+    <button class="btn" id="v-all">Сравнить все три</button>
+    <div id="v-alltab"></div>
+  </div>
+</section>
+
+<!-- ===================== МОДУЛИ ===================== -->
+<section class="page" id="p-m1"></section>
+<section class="page" id="p-m2"></section>
+<section class="page" id="p-m3"></section>
+<section class="page" id="p-m4"></section>
+
+<!-- ===================== ИТОГ ===================== -->
+<section class="page" id="p-res">
+  <div class="card">
+    <h2>Итог</h2>
+    <div id="res-body"></div>
+  </div>
+</section>
+</main>
+
+<script>
+// ===== GOOGLE_SHEET_URL =====
+// Вставьте между кавычками адрес веб-приложения Google Apps Script (заканчивается на /exec)
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxNUs0njzpG3pEJKSomQIDHlAWzfsiLHqfr7hwRKtrgJCeVT09mjq0aqKd6Oa6u7p9N/exec';
+// ============================
+
+/* ================= Общие функции ================= */
+const ALG_NAME = {bubble:'Пузырьковая', selection:'Выбором', insertion:'Вставками'};
+const ALG_GEN  = {bubble:'пузырьковая сортировка', selection:'сортировка выбором', insertion:'сортировка вставками'};
+const rnd = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle = arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt = a=>'['+a.join(', ')+']';
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function randDistinct(n,max=30){const s=new Set();while(s.size<n)s.add(rnd(1,max));return [...s];}
+function nearSorted(n){const a=randDistinct(n).sort((x,y)=>x-y);const k=rnd(0,n-2);[a[k],a[k+1]]=[a[k+1],a[k]];if(n>=7){const m=rnd(0,n-2);if(Math.abs(m-k)>1)[a[m],a[m+1]]=[a[m+1],a[m]];}return a;}
+
+/* Алгоритмы: состояния после каждого прохода и счётчики */
+function runAlg(alg, arr){
+  const a=arr.slice(), n=a.length; let cmp=0, sw=0; const st=[], cpp=[], spp=[];
+  if(alg==='bubble'){
+    for(let i=0;i<n-1;i++){let c=0,s=0;
+      for(let j=0;j<n-1-i;j++){c++; if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];s++;}}
+      cmp+=c;sw+=s;cpp.push(c);spp.push(s);st.push(a.slice());}
+  } else if(alg==='selection'){
+    for(let i=0;i<n-1;i++){let c=0,s=0,m=i;
+      for(let j=i+1;j<n;j++){c++; if(a[j]<a[m]) m=j;}
+      if(m!==i){[a[i],a[m]]=[a[m],a[i]];s++;}
+      cmp+=c;sw+=s;cpp.push(c);spp.push(s);st.push(a.slice());}
+  } else {
+    for(let i=1;i<n;i++){let c=0,s=0,j=i;
+      while(j>0){c++; if(a[j-1]>a[j]){[a[j-1],a[j]]=[a[j],a[j-1]];s++;j--;} else break;}
+      cmp+=c;sw+=s;cpp.push(c);spp.push(s);st.push(a.slice());}
+  }
+  return {cmp,sw,st,cpp,spp,res:a};
+}
+
+/* Подсветка Python в стиле IDLE */
+const KW=['for','in','if','else','elif','while','and','or','not','def','return','True','False','None'];
+const BI=['range','len','print','sorted','min','max','input','int','str','list'];
+function hl(code){
+  const re=/(#[^\n]*)|('[^'\n]*'|"[^"\n]*")|(§G\d+§)|([A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g;
+  let out='';
+  code.replace(re,(m,c,s,g,w,o)=>{
+    if(c) out+='<span class="c">'+esc(c)+'</span>';
+    else if(s) out+='<span class="s">'+esc(s)+'</span>';
+    else if(g) out+=g;
+    else if(w) out+= KW.includes(w)?'<span class="k">'+w+'</span>': BI.includes(w)?'<span class="b">'+w+'</span>': w;
+    else out+=esc(o);
+    return m;
+  });
+  return out;
+}
+const CODE={
+bubble:`a = [5, 3, 8, 1, 4]
+n = len(a)
+for i in range(n - 1):              # проходы
+    for j in range(n - 1 - i):      # идём по неотсортированной части
+        if a[j] > a[j + 1]:         # сравнение соседних
+            a[j], a[j + 1] = a[j + 1], a[j]   # перестановка
+print(a)`,
+selection:`a = [5, 3, 8, 1, 4]
+n = len(a)
+for i in range(n - 1):
+    min_i = i                       # считаем минимумом первый элемент части
+    for j in range(i + 1, n):
+        if a[j] < a[min_i]:         # сравнение
+            min_i = j
+    if min_i != i:
+        a[i], a[min_i] = a[min_i], a[i]   # перестановка
+print(a)`,
+insertion:`a = [5, 3, 8, 1, 4]
+n = len(a)
+for i in range(1, n):
+    key = a[i]                      # элемент, который вставляем
+    j = i - 1
+    while j >= 0 and a[j] > key:    # сравнение
+        a[j + 1] = a[j]             # сдвиг вправо (перестановка)
+        j -= 1
+    a[j + 1] = key                  # вставили на место
+print(a)`,
+};
+document.querySelectorAll('pre.code[data-code]').forEach(p=>p.innerHTML=hl(CODE[p.dataset.code]));
+
+/* Таблицы трассировки в учебнике (строятся по самим алгоритмам) */
+function traceTable(alg, arr){
+  const r=runAlg(alg,arr);
+  let h='<table class="trace"><tr><th class="l">Состояние списка</th><th>Сравнений</th><th>Перестановок</th></tr>';
+  h+='<tr><td class="l">Исходный: '+fmt(arr)+'</td><td>—</td><td>—</td></tr>';
+  r.st.forEach((s,i)=>h+='<tr><td class="l">После '+(i+1)+'-го прохода: '+fmt(s)+'</td><td>'+r.cpp[i]+'</td><td>'+r.spp[i]+'</td></tr>');
+  h+='<tr><th class="l">Всего</th><th>'+r.cmp+'</th><th>'+r.sw+'</th></tr></table>';
+  return h;
+}
+['bubble','selection','insertion'].forEach(a=>document.getElementById('trace-'+a).innerHTML=traceTable(a,[5,3,8,1,4]));
+
+/* Пошаговые примеры в учебнике */
+function miniRow(a,cls,bnd){ // cls: массив классов для клеток; bnd: индекс, перед которым граница
+  let h='<div class="mini">';
+  a.forEach((v,i)=>{ if(i===bnd) h+='<div class="bd"></div>'; h+='<div class="mc '+(cls[i]||'')+'">'+v+'</div>'; });
+  if(bnd===a.length) h+='<div class="bd"></div>';
+  return h+'</div>';
+}
+function selSteps(arr){
+  const a=arr.slice(), n=a.length;
+  let h='<div class="slegend"><span>▌ — граница</span><span style="color:var(--done)">■ отсортировано, на своём месте</span><span style="color:#c07000">□ найденный минимум</span></div>';
+  for(let i=0;i<n-1;i++){
+    let m=i; for(let j=i+1;j<n;j++) if(a[j]<a[m]) m=j;
+    const before=a.slice(), cb=before.map((v,k)=>k<i?'s':(k===m?'h':''));
+    const right=before.slice(i);
+    let t='Справа от границы: '+right.join(', ')+'. Минимум — <b>'+a[m]+'</b>. ';
+    if(m!==i){ t+='Меняем его местами с первым числом справа от границы — '+a[i]+'.'; [a[i],a[m]]=[a[m],a[i]]; }
+    else t+='Он уже стоит первым справа от границы — обмен не нужен.';
+    t+=' Граница сдвигается вправо.';
+    const ca=a.map((v,k)=>k<=i?'s':'');
+    h+='<div class="pass"><span class="pl">Проход '+(i+1)+'</span>'+miniRow(before,cb,i)+'<span class="arr">→</span>'+miniRow(a,ca,i+1)+'<div class="ptxt">'+t+'</div></div>';
+  }
+  h+='<p>Справа от границы осталось одно число — '+a[n-1]+'. Оно самое большое и уже на месте. Список отсортирован: '+fmt(a)+'.</p>';
+  return h;
+}
+function insSteps(arr){
+  const a=arr.slice(), n=a.length;
+  let h='<div class="slegend"><span>▌ — граница</span><span style="color:#3f6fb5">■ упорядоченная часть</span><span style="color:#c07000">□ key — число, которое вставляем</span></div>';
+  for(let i=1;i<n;i++){
+    const key=a[i], before=a.slice(), cb=before.map((v,k)=>k<i?'p':(k===i?'h':''));
+    const steps=[]; let j=i-1;
+    while(j>=0 && a[j]>key){ steps.push(a[j]+' > '+key+' — сдвигаем '+a[j]+' вправо'); a[j+1]=a[j]; j--; }
+    if(j>=0) steps.push(a[j]+' < '+key+' — стоп'); else steps.push('дошли до начала списка — стоп');
+    a[j+1]=key;
+    let t='Упорядоченная часть: '+before.slice(0,i).join(', ')+'. key = <b>'+key+'</b>. Сравниваем справа налево: '+steps.join('; ')+'. Ставим '+key+' на освободившееся место.';
+    const ca=a.map((v,k)=>k<=i?(k===j+1?'p h':'p'):'');
+    h+='<div class="pass"><span class="pl">Проход '+i+'</span>'+miniRow(before,cb,i)+'<span class="arr">→</span>'+miniRow(a,ca,i+1)+'<div class="ptxt">'+t+'</div></div>';
+  }
+  h+='<p>Граница дошла до конца — упорядочен весь список: '+fmt(a)+'.</p>';
+  return h;
+}
+document.getElementById('steps-selection').innerHTML=selSteps([5,3,8,1,4]);
+document.getElementById('steps-insertion').innerHTML=insSteps([5,3,8,1,4]);
+
+
+/* ================= Визуализатор ================= */
+const VCODE={
+bubble:['a = %LIST%','n = len(a)','for i in range(n - 1):','    for j in range(n - 1 - i):','        if a[j] > a[j + 1]:','            a[j], a[j + 1] = a[j + 1], a[j]','print(a)'],
+selection:['a = %LIST%','n = len(a)','for i in range(n - 1):','    min_i = i','    for j in range(i + 1, n):','        if a[j] < a[min_i]:','            min_i = j','    if min_i != i:','        a[i], a[min_i] = a[min_i], a[i]','print(a)'],
+insertion:['a = %LIST%','n = len(a)','for i in range(1, n):','    key = a[i]','    j = i - 1','    while j >= 0 and a[j] > key:','        a[j + 1] = a[j]','        j -= 1','    a[j + 1] = key','print(a)']
+};
+const VROLE={
+bubble:{i:'номер прохода (с 0)', j:'левое из двух соседних чисел'},
+selection:{i:'место, куда ставим минимум', min_i:'где найденный минимум', j:'число, которое сравниваем с минимумом'},
+insertion:{i:'число, которое вставляем', key:'запомненное значение a[i]', j:'число упорядоченной части, которое сравниваем с key'}
+};
+const VORDER={bubble:['i','j'],selection:['i','min_i','j'],insertion:['i','key','j']};
+function framesFor(alg, arr0){
+  const a=arr0.slice(), n=a.length, F=[]; let cmp=0, sw=0; const done=new Set(); let part=-1;
+  const v={};
+  let hole=-1, keyId=-1; const ids=a.map((x,k)=>k);
+  const push=(line,ctx,hi,kind,msg,ptr=[])=>F.push({a:a.slice(),line,ctx,hi,kind,msg,cmp,sw,done:new Set(done),part,ptr,v:Object.assign({},v),hole,ids:ids.slice(),keyId});
+  push(0,[],[],'start','Список a записан в программу. Нажмите «Шаг ▶».');
+  push(1,[],[],'start','n = len(a) = '+n+' — количество чисел в списке. Индексы чисел: от 0 до '+(n-1)+'.');
+  if(alg==='bubble'){
+    for(let i=0;i<n-1;i++){
+      v.i=i; delete v.j;
+      push(2,[],[],'loop','Внешний цикл: i = '+i+' — начинается проход '+(i+1)+'. Внутренний цикл: j пробежит от 0 до '+(n-2-i)+', потому что range(n - 1 - i) = range('+(n-1-i)+').');
+      for(let j=0;j<n-1-i;j++){
+        v.j=j;
+        push(3,[2],[],'loop','Внутренний цикл: j = '+j+'. Будем сравнивать соседей a['+j+'] и a['+(j+1)+'].',[['j',j,'pj'],['j+1',j+1,'pj']]);
+        cmp++; const gt=a[j]>a[j+1];
+        push(4,[2,3],[j,j+1],'cmp','Проверяем условие: a['+j+'] > a['+(j+1)+'] → '+a[j]+' > '+a[j+1]+' → '+(gt?'Да (True). Числа стоят не по порядку — выполняется следующая строка.':'Нет (False). Числа стоят по порядку — обмен не нужен.'),[['j',j,'pj'],['j+1',j+1,'pj']]);
+        if(gt){[a[j],a[j+1]]=[a[j+1],a[j]];[ids[j],ids[j+1]]=[ids[j+1],ids[j]];sw++;
+          push(5,[2,3,4],[j,j+1],'swap','Обмен: теперь a['+j+'] = '+a[j]+', a['+(j+1)+'] = '+a[j+1]+'.',[['j',j,'pj'],['j+1',j+1,'pj']]);}
+      }
+      done.add(n-1-i);
+      push(3,[2],[],'pass','Внутренний цикл закончился. Число '+a[n-1-i]+' «всплыло» на своё место — индекс '+(n-1-i)+'.');
+    }
+    done.add(0); delete v.j;
+    push(6,[],[],'end','Внешний цикл закончился. Готово! Сравнений: '+cmp+', перестановок: '+sw+'.');
+  } else if(alg==='selection'){
+    for(let i=0;i<n-1;i++){
+      v.i=i; delete v.j; delete v.min_i;
+      push(2,[],[],'loop','Внешний цикл: i = '+i+' — проход '+(i+1)+'. Ищем число, которое должно стоять на месте a['+i+'].',[['i',i,'pi']]);
+      v.min_i=i;
+      push(3,[2],[i],'loop','min_i = i = '+i+'. Пока считаем минимумом первое число справа от границы: a['+i+'] = '+a[i]+'.',[['i',i,'pi'],['min_i',i,'pm']]);
+      for(let j=i+1;j<n;j++){
+        v.j=j;
+        push(4,[2],[],'loop','Внутренний цикл: j = '+j+' (j идёт от i + 1 = '+(i+1)+' до '+(n-1)+').',[['i',i,'pi'],['min_i',v.min_i,'pm'],['j',j,'pj']]);
+        cmp++; const less=a[j]<a[v.min_i];
+        push(5,[2,4],[j,v.min_i],'cmp','Проверяем: a['+j+'] < a['+v.min_i+'] → '+a[j]+' < '+a[v.min_i]+' → '+(less?'Да. Нашли число меньше.':'Нет. Минимум не меняется.'),[['i',i,'pi'],['min_i',v.min_i,'pm'],['j',j,'pj']]);
+        if(less){ v.min_i=j;
+          push(6,[2,4,5],[j],'cmp','min_i = j = '+j+'. Теперь минимум — a['+j+'] = '+a[j]+'.',[['i',i,'pi'],['min_i',j,'pm'],['j',j,'pj']]); }
+      }
+      delete v.j;
+      const m=v.min_i;
+      push(7,[2],[],'loop','Внутренний цикл закончился. Минимум справа от границы — a['+m+'] = '+a[m]+'. Проверяем: min_i != i → '+m+' != '+i+' → '+(m!==i?'Да, минимум стоит не на месте.':'Нет, минимум уже стоит на месте a['+i+'] — обмен не нужен.'),[['i',i,'pi'],['min_i',m,'pm']]);
+      if(m!==i){ const x=a[m],y=a[i]; [a[i],a[m]]=[a[m],a[i]]; [ids[i],ids[m]]=[ids[m],ids[i]]; sw++;
+        push(8,[2,7],[i,m],'swap','Обмен: минимум '+x+' встал на место a['+i+'], а '+y+' ушло на место a['+m+'].',[['i',i,'pi'],['min_i',m,'pm']]); }
+      done.add(i);
+      push(2,[],[],'pass','Число '+a[i]+' стоит на своём месте. Граница сдвигается вправо.');
+    }
+    done.add(n-1); delete v.min_i;
+    push(9,[],[],'end','Внешний цикл закончился. Последнее число '+a[n-1]+' — самое большое, оно уже на месте. Готово! Сравнений: '+cmp+', перестановок: '+sw+'.');
+  } else {
+    part=0;
+    for(let i=1;i<n;i++){
+      v.i=i; delete v.j; delete v.key;
+      push(2,[],[],'loop','Внешний цикл: i = '+i+' — проход '+i+'. Упорядоченная часть — индексы от 0 до '+(i-1)+'. Вставляем a['+i+'].',[['i',i,'pi']]);
+      v.key=a[i];
+      hole=i; keyId=ids[i]; ids[i]=-1;
+      push(3,[2],[],'key','key = a['+i+'] = '+v.key+'. Число '+v.key+' делает шаг вперёд из строя — в «ящик» key. Его место в строю свободно.',[['i',i,'pi']]);
+      let j=i-1; v.j=j;
+      push(4,[2],[],'loop','j = i - 1 = '+j+'. Начинаем сравнивать с последнего числа упорядоченной части.',[['i',i,'pi'],['j',j,'pj']]);
+      while(true){
+        if(j<0){
+          push(5,[2],[],'cmp','Проверяем: j >= 0 → '+j+' >= 0 → Нет. Дошли до начала списка — цикл while заканчивается.',[['i',i,'pi'],['j',j,'pj']]);
+          break;
+        }
+        cmp++; const gt=a[j]>v.key;
+        push(5,[2],[j],'cmp','Проверяем: j >= 0 и a['+j+'] > key → '+a[j]+' > '+v.key+' → '+(gt?'Да. '+a[j]+' больше key — сдвигаем его вправо, на свободное место.':'Нет. Место для key найдено — цикл while заканчивается.'),[['i',i,'pi'],['j',j,'pj']]);
+        if(!gt) break;
+        a[j+1]=a[j]; ids[j+1]=ids[j]; ids[j]=-1; sw++; hole=j;
+        push(6,[2,5],[j+1],'swap','a['+(j+1)+'] = a['+j+'] — число '+a[j+1]+' сдвинулось вправо. Теперь свободно место ['+j+'].',[['i',i,'pi'],['j',j,'pj'],['j+1',j+1,'pk']]);
+        j--; v.j=j;
+        push(7,[2,5],[],'loop','j -= 1 → j = '+j+'. Переходим к числу левее.',[['i',i,'pi'],['j',j,'pj']]);
+      }
+      a[j+1]=v.key; ids[j+1]=keyId; keyId=-1; part=i; hole=-1;
+      push(8,[2],[j+1],'swap','a[j + 1] = key → число '+v.key+' возвращается в строй на свободное место ['+(j+1)+']. Упорядоченная часть: индексы от 0 до '+i+'.',[['i',i,'pi'],['j+1',j+1,'pk']]);
+    }
+    for(let k=0;k<n;k++) done.add(k); delete v.j; delete v.key;
+    push(9,[],[],'end','Внешний цикл закончился. Готово! Сравнений: '+cmp+', перестановок: '+sw+'.');
+  }
+  return F;
+}
+const V={arr:[],frames:[],pos:0,timer:null,alg:'bubble',build:0};
+const BAR_H=120, LIFT=95;
+function vMakeList(){
+  const kind=document.getElementById('v-kind').value, n=+document.getElementById('v-n').value;
+  document.getElementById('v-ownrow').style.display = kind==='own'?'flex':'none';
+  if(kind==='rand') return randDistinct(n);
+  if(kind==='near') return nearSorted(n);
+  if(kind==='rev') return randDistinct(n).sort((x,y)=>y-x);
+  if(kind==='sorted') return randDistinct(n).sort((x,y)=>x-y);
+  const nums=(document.getElementById('v-own').value.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=99).slice(0,10);
+  return nums.length>=2?nums:[5,3,8,1,4];
+}
+function vBuild(newList){
+  vStop();
+  if(newList) V.arr=vMakeList();
+  V.alg=document.getElementById('v-alg').value;
+  document.getElementById('v-legpart').style.display= V.alg==='insertion'?'':'none';
+  document.getElementById('v-leghole').style.display= V.alg==='insertion'?'':'none';
+  document.getElementById('v-legmin').style.display= V.alg==='selection'?'':'none';
+  V.build++;
+  V.frames=framesFor(V.alg,V.arr); V.pos=0; vDraw();
+}
+function rangeVals(alg,name,f){
+  const n=f.a.length, v=f.v;
+  if(name==='i'){ const lo= alg==='insertion'?1:0, hi= alg==='insertion'?n-1:n-2; const r=[]; for(let k=lo;k<=hi;k++) r.push(k); return {r,txt: alg==='insertion'?'range(1, n)':'range(n - 1)'}; }
+  if(name==='j' && v.i!==undefined){
+    if(alg==='bubble'){const r=[];for(let k=0;k<=n-2-v.i;k++)r.push(k);return {r,txt:'range(n - 1 - i)'};}
+    if(alg==='selection'){const r=[];for(let k=v.i+1;k<n;k++)r.push(k);return {r,txt:'range(i + 1, n)'};}
+    if(alg==='insertion'){const r=[];for(let k=v.i-1;k>=-1;k--)r.push(k);return {r,txt:'от i − 1 вниз (j -= 1)',desc:true};}
+  }
+  return null;
+}
+function vDraw(){
+  const f=V.frames[V.pos], prev=V.frames[V.pos-1], alg=V.alg, mx=Math.max(...f.a), n=f.a.length;
+  // код
+  document.getElementById('v-code').innerHTML=VCODE[alg].map((l,k)=>{
+    const t=l.replace('%LIST%',fmt(V.arr));
+    return '<div class="cl'+(k===f.line?' cur':(f.ctx.includes(k)?' ctx':''))+'"><span class="ln">'+(k+1)+'</span>'+hl(t)+'</div>';
+  }).join('');
+  // столбики: каждый элемент — отдельный «предмет», который переезжает
+  const stage=document.getElementById('v-bars');
+  if(stage.dataset.build!==String(V.build)){
+    stage.innerHTML='';
+    V.arr.forEach((val,id)=>{
+      const el=document.createElement('div'); el.className='el'; el.id='el-'+id;
+      el.innerHTML='<div class="ktag">key</div><div class="mintag">min</div><div class="bar"></div><div class="num">'+val+'</div>';
+      el.querySelector('.bar').style.height=Math.max(8,Math.round(val/Math.max(...V.arr)*BAR_H))+'px';
+      stage.appendChild(el);
+    });
+    const hb=document.createElement('div'); hb.className='holeslot'; hb.id='v-hole'; stage.appendChild(hb);
+    stage.dataset.build=String(V.build);
+  }
+  const W=100/n;
+  f.ids.forEach((id,col)=>{
+    if(id<0) return;
+    const el=document.getElementById('el-'+id);
+    let c='';
+    if(f.done.has(col)) c='done'; else if(f.part>=0 && col<=f.part) c='part';
+    if(f.hi.includes(col)) c = f.kind==='swap'?'swap':'cmp';
+    const isMin = alg==='selection' && f.v.min_i===col && !f.done.has(col) && f.kind!=='swap';
+    if(isMin) c='minf';
+    el.className='el'+(isMin?' ismin':'');
+    el.querySelector('.bar').className='bar '+c;
+    el.style.left=(col*W)+'%'; el.style.width=W+'%'; el.style.top='0px';
+  });
+  if(f.keyId>=0){
+    const el=document.getElementById('el-'+f.keyId);
+    el.className='el lifted';
+    el.querySelector('.bar').className='bar keybar';
+    el.style.left=(f.hole*W)+'%'; el.style.width=W+'%'; el.style.top=LIFT+'px';
+  }
+  const hs=document.getElementById('v-hole');
+  if(f.hole>=0){ hs.style.display='block'; hs.style.left=(f.hole*W)+'%'; hs.style.width=W+'%'; }
+  else hs.style.display='none';
+  stage.style.height=(alg==='insertion'? BAR_H+40+LIFT : BAR_H+40)+'px';
+  // индексы и указатели
+  let ix='<div class="idxrow">'+f.a.map((v,i)=>'<div><div class="idx">['+i+']</div>'+f.ptr.filter(p=>p[1]===i).map(p=>'<span class="ptr '+p[2]+'">'+p[0]+'</span>').join('')+'</div>').join('')+'</div>';
+  const neg=f.ptr.filter(p=>p[1]<0);
+  if(neg.length) ix+='<div class="lbl" style="padding-left:10px">'+neg.map(p=>'<span class="ptr '+p[2]+'">'+p[0]+' = '+p[1]+'</span> — левее начала списка').join(' ')+'</div>';
+  document.getElementById('v-bars').insertAdjacentHTML('afterend','');
+  let ixBox=document.getElementById('v-idx');
+  if(!ixBox){ixBox=document.createElement('div');ixBox.id='v-idx';document.getElementById('v-bars').after(ixBox);}
+  ixBox.innerHTML=ix;
+  // переменные
+  let vt='<table class="vtab">';
+  VORDER[alg].forEach(name=>{
+    const val=f.v[name], changed= prev && prev.v[name]!==val && val!==undefined;
+    let chips='';
+    const rv=(name==='i'||name==='j')?rangeVals(alg,name,f):null;
+    if(rv){
+      chips='<div class="chips">'+rv.r.map(k=>{
+        let c='';
+        if(val!==undefined){ if(k===val) c='now'; else if(rv.desc? k>val : k<val) c='past'; }
+        else if(name==='i' && f.kind==='end') c='past';
+        return '<span class="chip '+c+'">'+k+'</span>';
+      }).join('')+'</div>';
+    }
+    vt+='<tr><td class="vn">'+name+'</td><td class="vv'+(changed?' chg':'')+'">'+(val===undefined?'—':val)+'</td><td><span class="vrole">'+VROLE[alg][name]+'</span>'+chips+'</td></tr>';
+  });
+  vt+='</table>';
+  document.getElementById('v-vars').innerHTML=vt;
+  document.getElementById('v-msg').textContent=f.msg;
+  document.getElementById('v-cmp').textContent=f.cmp;
+  document.getElementById('v-sw').textContent=f.sw;
+  document.getElementById('v-step').disabled = V.pos>=V.frames.length-1;
+  document.getElementById('v-back').disabled = V.pos===0;
+}
+function vStep(){ if(V.pos<V.frames.length-1){V.pos++;vDraw();} else vStop(); }
+function vStop(){ if(V.timer){clearInterval(V.timer);V.timer=null;} document.getElementById('v-auto').textContent='Авто ▶▶'; }
+document.getElementById('v-step').onclick=()=>{vStop();vStep();};
+document.getElementById('v-back').onclick=()=>{vStop();if(V.pos>0){V.pos--;vDraw();}};
+document.getElementById('v-auto').onclick=()=>{
+  if(V.timer){vStop();return;}
+  if(V.pos>=V.frames.length-1){V.pos=0;}
+  document.getElementById('v-auto').textContent='Пауза ❚❚';
+  V.timer=setInterval(vStep,+document.getElementById('v-speed').value);
+};
+document.getElementById('v-speed').oninput=()=>{ if(V.timer){vStop();document.getElementById('v-auto').click();} };
+document.getElementById('v-reset').onclick=()=>{vStop();V.pos=0;vDraw();};
+document.getElementById('v-new').onclick=()=>vBuild(true);
+document.getElementById('v-alg').onchange=()=>vBuild(false);
+document.getElementById('v-kind').onchange=()=>vBuild(true);
+document.getElementById('v-n').onchange=()=>vBuild(true);
+document.getElementById('v-own').onchange=()=>vBuild(true);
+document.getElementById('v-all').onclick=()=>{
+  const kinds={rand:'случайный',near:'почти отсортированный',rev:'в обратном порядке',sorted:'уже отсортированный',own:'свой'};
+  let h='<p>Список: <b>'+fmt(V.arr)+'</b> ('+kinds[document.getElementById('v-kind').value]+'), n = '+V.arr.length+', n(n−1)/2 = '+V.arr.length*(V.arr.length-1)/2+'</p>';
+  h+='<table><tr><th class="l">Алгоритм</th><th>Сравнений</th><th>Перестановок</th></tr>';
+  const rs={}; ['bubble','selection','insertion'].forEach(a=>rs[a]=runAlg(a,V.arr));
+  const minC=Math.min(...Object.values(rs).map(r=>r.cmp)), minS=Math.min(...Object.values(rs).map(r=>r.sw));
+  ['bubble','selection','insertion'].forEach(a=>{
+    h+='<tr><td class="l">'+ALG_NAME[a]+'</td><td>'+(rs[a].cmp===minC?'<b>'+rs[a].cmp+'</b> ✓':rs[a].cmp)+'</td><td>'+(rs[a].sw===minS?'<b>'+rs[a].sw+'</b> ✓':rs[a].sw)+'</td></tr>';
+  });
+  h+='</table><p class="lbl">✓ — наименьшее значение в столбце.</p>';
+  document.getElementById('v-alltab').innerHTML=h;
+};
+vBuild(true);
+
+/* ================= Задания ================= */
+const BANK1=[
+ {desc:1,q:'Что нужно изменить в пузырьковой сортировке, чтобы она сортировала по убыванию?',o:['Знак сравнения: менять соседей, если левое число меньше правого','Количество проходов','Направление прохода — идти справа налево','Ничего, она сортирует в обе стороны'],e:'Принцип тот же, меняется только условие обмена: a[j] < a[j + 1].'},
+ {q:'Чем похожи сортировка выбором и сортировка вставками?',o:['В обеих слева растёт упорядоченная часть','В обеих сравнивают только соседние числа','Обе делают одинаковое число перестановок','Обе ищут максимум'],e:'В обоих алгоритмах после каждого прохода упорядоченная левая часть становится на одно число длиннее.'},
+ {q:'Чем отличается левая часть списка в сортировке выбором и в сортировке вставками?',o:['При выборе числа слева уже на своих окончательных местах, а при вставках могут ещё сдвинуться','Ничем не отличается','При вставках числа слева уже на окончательных местах, а при выборе нет','В обоих алгоритмах левая часть не упорядочена'],e:'При выборе слева стоят найденные минимумы — они больше не двигаются. При вставках новое число может встать перед ними.'},
+ {q:'Список уже отсортирован. Будет ли пузырьковая сортировка переставлять числа?',o:['Нет: все соседние числа уже стоят по порядку, условие a[j] > a[j + 1] ни разу не выполнится','Да, каждую пару','Да, только первую пару','Да, только последнюю пару'],e:'Перестановка бывает, только если левое число больше правого. В отсортированном списке такого нет.'},
+ {q:'Где сортировка выбором ищет минимум?',o:['Только среди чисел правее границы — в неотсортированной части','Во всём списке, каждый раз с начала','Только среди двух соседних чисел','В отсортированной части'],e:'Левее границы числа уже на своих местах, поэтому минимум ищем только правее неё.'},
+ {q:'Что окажется на своём месте после первого прохода сортировки выбором?',o:['Наименьшее число — в начале списка','Наибольшее число — в конце списка','Два первых числа','Ничего'],e:'Первый проход находит минимум всего списка и ставит его на место a[0].'},
+ {q:'Сколько обменов делает сортировка выбором за один проход?',o:['Не больше одного','Столько же, сколько сравнений','Ровно два','Ни одного'],e:'За проход находим один минимум и делаем не больше одного обмена.'},
+ {q:'Сортировка вставками. Что является упорядоченной частью перед первым проходом?',o:['Только первое число a[0]','Весь список','Последнее число','Пустая часть'],e:'Одно число само по себе упорядочено, поэтому вставлять начинаем со второго.'},
+ {q:'Сортировка вставками. В каком порядке key сравнивают с числами упорядоченной части?',o:['Справа налево, от ближайшего к key числа','Слева направо, с начала списка','Только с первым числом','В случайном порядке'],e:'j начинается с i − 1 и уменьшается: идём от границы к началу списка.'},
+ {q:'Что такое сортировка?',o:['Расположение элементов в определённом порядке (по возрастанию или убыванию)','Удаление повторяющихся элементов списка','Поиск наибольшего элемента','Перемешивание элементов в случайном порядке'],e:'Сортировка упорядочивает элементы по возрастанию или по убыванию.'},
+ {q:'Какие элементы сравниваются в пузырьковой сортировке?',o:['Соседние элементы','Первый и последний элементы','Каждый элемент с минимумом','Элемент и его индекс'],e:'Пузырьковая сортировка сравнивает соседние элементы a[j] и a[j + 1].'},
+ {q:'Пузырьковая сортировка по возрастанию. Что окажется на своём месте после первого прохода?',o:['Наибольший элемент — в конце списка','Наименьший элемент — в начале списка','Средний элемент — в середине','Ничего не гарантировано'],e:'За проход наибольший элемент «всплывает» в конец списка.'},
+ {q:'Что делает сортировка выбором на каждом проходе?',o:['Находит минимум в неотсортированной части и ставит его в начало этой части','Меняет местами все соседние пары','Вставляет элемент в упорядоченную часть, сдвигая бóльшие','Делит список пополам'],e:'Сортировка выбором: «найди минимум и поставь в начало».'},
+ {q:'Как работает сортировка вставками?',o:['Берёт очередной элемент и вставляет его на нужное место в упорядоченную левую часть','Находит минимум и меняет его с первым элементом','Сравнивает только первый и последний элементы','Сортирует каждую половину отдельно'],e:'Сортировка вставками: упорядоченная часть слева растёт на одно число за проход.'},
+ {q:'Почему эффективность алгоритмов сравнивают по числу сравнений и перестановок, а не по секундам?',o:['Время в секундах зависит от компьютера, а число действий — нет','Секунды нельзя измерить','Сравнения важнее перестановок','Так быстрее писать программу'],e:'На разных компьютерах время разное, а количество действий одинаковое.'},
+ {q:'Какой алгоритм в худшем случае делает меньше всего перестановок?',o:['Сортировка выбором','Пузырьковая сортировка','Сортировка вставками','Все делают одинаково'],e:'Сортировка выбором делает не больше одного обмена за проход — всего не больше n − 1.'},
+ {q:'Какой алгоритм быстрее всего справится с уже почти отсортированным списком?',o:['Сортировка вставками','Сортировка выбором','Пузырьковая сортировка (без досрочной остановки)','Все одинаково'],e:'Во вставках каждый элемент почти сразу оказывается на месте — сравнений мало.'},
+ {q:'Какой список — худший случай для сортировки вставками?',o:['Список в обратном порядке','Уже отсортированный список','Список из одинаковых чисел','Список из двух элементов'],e:'Каждый новый элемент приходится сдвигать в самое начало.'},
+ {q:'В каком алгоритме после каждого прохода отсортированная часть растёт с конца списка?',o:['В пузырьковой сортировке','В сортировке выбором','В сортировке вставками','Ни в одном'],e:'Наибольшие элементы по одному «всплывают» в конец.'},
+];
+/* Вопросы теории с меняющимися числами */
+const NUMQ=[
+ ()=>{const n=rnd(5,12),alg=['bubble','selection','insertion'][rnd(0,2)];
+   return {q:'Сколько проходов сделает '+ALG_GEN[alg]+' для списка из '+n+' чисел?',o:[n-1,n,n*(n-1)/2,1].map(String),
+     e:'Каждый проход ставит на место (или в упорядоченную часть) одно число. Когда на месте '+(n-1)+' чисел, последнее тоже на месте: '+(n-1)+' проходов.'};},
+ ()=>{const k=[3,5,10][rnd(0,2)];
+   return {q:'Список стал длиннее в '+k+' раз(а). Во сколько раз примерно вырастет число сравнений у наших трёх алгоритмов?',o:['примерно в '+k*k,'примерно в '+k,'примерно в '+2*k,'примерно в '+k*k*k],
+     e:'Число сравнений растёт примерно как n², поэтому '+k+'² = '+k*k+'.'};},
+ ()=>{const n=rnd(5,12);
+   return {q:'Какое наибольшее число обменов может сделать сортировка выбором для списка из '+n+' чисел?',o:[n-1,n*(n-1)/2,n,0].map(String),
+     e:'Не больше одного обмена за проход, проходов '+(n-1)+' — значит, не больше '+(n-1)+'.'};},
+ ()=>{const a=randDistinct(5),mx=Math.max(...a);
+   return {q:'Список '+fmt(a)+'. Какое число окажется в конце списка после первого прохода пузырьковой сортировки (по возрастанию)?',o:[mx,...shuffle(a.filter(x=>x!==mx)).slice(0,3)].map(String),
+     e:'За проход наибольшее число «всплывает» в конец: это '+mx+'.'};},
+ ()=>{const a=randDistinct(5),mn=Math.min(...a);
+   return {q:'Список '+fmt(a)+'. Какое число окажется в начале списка после первого прохода сортировки выбором (по возрастанию)?',o:[mn,...shuffle(a.filter(x=>x!==mn)).slice(0,3)].map(String),
+     e:'Первый проход находит минимум всего списка — '+mn+' — и ставит его на место a[0].'};},
+ ()=>{const a=randDistinct(5),mn=Math.min(...a);
+   return {q:'Пузырьковая сортировка <b>по убыванию</b>, список '+fmt(a)+'. Какое число окажется в конце после первого прохода?',o:[mn,Math.max(...a),...shuffle(a.filter(x=>x!==mn&&x!==Math.max(...a))).slice(0,2)].map(String),
+     e:'По убыванию в конец «всплывает» наименьшее число: '+mn+'.',raw:true,desc:1};},
+ ()=>{const n=rnd(5,12);
+   return {q:'Сколько сравнений сделает сортировка вставками для <b>уже отсортированного</b> списка из '+n+' чисел?',o:[n-1,n*(n-1)/2,n,0].map(String),
+     e:'На каждом из '+(n-1)+' проходов key сравнивают с одним соседом слева — он меньше, и key остаётся на месте.',raw:true};}
+];
+function genM1(){
+  // 3 вопроса с числами (разные шаблоны) + 3 вопроса на принцип
+  // вопросы об убывании: в одном наборе не больше одного
+  const nq=shuffle(NUMQ).slice(0,3).map(f=>f());
+  const descInNum=nq.some(b=>b.desc);
+  const bank=shuffle(BANK1).filter(b=>!(descInNum&&b.desc)).slice(0,3);
+  const items=[...nq.map(b=>({q:b.raw?b.q:esc(b.q),o:b.o,e:b.e})), ...bank.map(b=>({q:esc(b.q),o:b.o,e:b.e}))];
+  return shuffle(items).map(b=>{
+    const opts=shuffle(b.o.map((t,i)=>({t,ok:i===0})));
+    return {type:'mc',q:b.q,opts:opts.map(o=>esc(o.t)),ans:opts.findIndex(o=>o.ok),e:esc(b.e)};
+  });
+}
+function genM2(){
+  const algs=['bubble','selection','insertion'], tasks=[];
+  const order=shuffle([...algs, ...shuffle(algs).slice(0,2)]);
+  for(const alg of order){
+    let arr,st,tries=0;
+    while(tries++<300){
+      arr=randDistinct(6);
+      const key=al=>{const r=runAlg(al,arr);return r.st[0].join(',')+'|'+r.st[1].join(',');};
+      if(new Set(algs.map(key)).size===3){st=runAlg(alg,arr).st;break;}
+    }
+    tasks.push({type:'mc',
+      q:'Исходный список и состояния после первых двух проходов. Какой алгоритм сортирует этот список?'+
+        '<table class="trace" style="width:auto"><tr><td class="l">Исходный</td><td>'+fmt(arr)+'</td></tr><tr><td class="l">После 1-го прохода</td><td>'+fmt(st[0])+'</td></tr><tr><td class="l">После 2-го прохода</td><td>'+fmt(st[1])+'</td></tr></table>',
+      opts:algs.map(a=>ALG_NAME[a]), ans:algs.indexOf(alg),
+      e:{bubble:'Это пузырьковая сортировка: после каждого прохода наибольшее число оказывается в конце.',
+         selection:'Это сортировка выбором: после каждого прохода в начало встаёт очередной минимум, остальные числа почти не двигаются.',
+         insertion:'Это сортировка вставками: упорядочена левая часть, а новое число вставляется в неё на своё место.'}[alg]});
+  }
+  return tasks;
+}
+function genM3(){
+  // 4 задания: сначала два «после 1-го прохода», затем два «после 2-го».
+  // Все пары (алгоритм, длина списка) разные; встречаются все три алгоритма.
+  const algs=['bubble','selection','insertion'];
+  let plan;
+  do{
+    const al=shuffle([...algs, algs[rnd(0,2)]]);
+    plan=al.map((alg,i)=>({alg,n:rnd(5,6),k:i<2?1:2}));
+  } while(new Set(plan.map(p=>p.alg+p.n)).size<4 || plan[0].alg===plan[1].alg || plan[2].alg===plan[3].alg);
+  return plan.map(({alg,n,k})=>{
+    let arr,st,tries=0;
+    do{ arr=randDistinct(n); st=runAlg(alg,arr).st[k-1]; }
+    while(tries++<300 && st.join()===arr.join());
+    const changed=st.map((v,i)=>v!==arr[i]?i:-1).filter(i=>i>=0);
+    const blanks=new Set([changed[rnd(0,changed.length-1)]]);
+    while(blanks.size<3) blanks.add(rnd(0,n-1));
+    return {type:'cells',alg,arr,k,st,blanks:[...blanks].sort((x,y)=>x-y),
+      q:'<b>'+ALG_GEN[alg][0].toUpperCase()+ALG_GEN[alg].slice(1)+'</b>. Исходный список: <b>'+fmt(arr)+'</b>. Заполните пропуски: каким станет список после <b>'+k+'-го прохода</b>?',
+      e:'После '+k+'-го прохода: '+fmt(st)+(k===2?' (после 1-го: '+fmt(runAlg(alg,arr).st[0])+')':'')+'.'};
+  });
+}
+const M4T=[
+ ()=>{const a=randDistinct(5),r=runAlg('bubble',a);
+   return {q:'Пузырьковая сортировка, список <b>'+fmt(a)+'</b>. Сколько <b>перестановок</b> (обменов) она сделает?',ans:r.sw,
+     e:'Перестановок по проходам: '+r.spp.join(' + ')+' = '+r.sw+'. Состояния: '+r.st.map(fmt).join(' → ')};},
+ ()=>{const a=randDistinct(5),r=runAlg('selection',a);
+   return {q:'Сортировка выбором, список <b>'+fmt(a)+'</b>. Сколько <b>перестановок</b> (обменов) она сделает?',ans:r.sw,
+     e:'Обмен нужен, только если минимум не стоит на месте. Обменов по проходам: '+r.spp.join(' + ')+' = '+r.sw+'. Состояния: '+r.st.map(fmt).join(' → ')};},
+ ()=>{const a=nearSorted(6),r=runAlg('insertion',a);
+   return {q:'Сортировка вставками, почти отсортированный список <b>'+fmt(a)+'</b>. Сколько <b>сравнений</b> она сделает?',ans:r.cmp,
+     e:'Сравнений по проходам: '+r.cpp.join(' + ')+' = '+r.cmp+'. Сравните: пузырьковой и выбором понадобилось бы по 15.'};},
+ ()=>{const n=rnd(5,10),alg=['bubble','selection'][rnd(0,1)];
+   return {q:'Сколько <b>сравнений</b> сделает '+ALG_GEN[alg]+' для списка из <b>'+n+'</b> элементов?',ans:n*(n-1)/2,
+     e:'Для этого алгоритма число сравнений не зависит от порядка: n(n−1)/2 = '+n+'·'+(n-1)+'/2 = '+n*(n-1)/2+'.'};},
+ ()=>{const n=rnd(6,12);
+   return {q:'Сколько <b>сравнений</b> сделает сортировка вставками для <b>уже отсортированного</b> списка из <b>'+n+'</b> элементов?',ans:n-1,
+     e:'Лучший случай: по одному сравнению на каждый из n − 1 проходов — '+(n-1)+'.'};},
+ ()=>{const n=rnd(5,9);
+   return {q:'Список из <b>'+n+'</b> элементов стоит <b>в обратном порядке</b>. Сколько <b>перестановок</b> сделает пузырьковая сортировка?',ans:n*(n-1)/2,
+     e:'Худший случай: каждое сравнение заканчивается обменом — n(n−1)/2 = '+n*(n-1)/2+'.'};}
+];
+function genM4(){ return shuffle(M4T).slice(0,4).map(f=>Object.assign({type:'num'},f())); }
+const norm=s=>String(s).replace(/\s+/g,'').replace(/"/g,"'");
+
+const MODS=[
+ {id:'m1',title:'Модуль 1. Теория',short:'Теория',gen:genM1,intro:'Выберите правильный ответ и нажмите «Проверить».'},
+ {id:'m2',title:'Модуль 2. Узнай алгоритм',short:'Узнай алгоритм',gen:genM2,intro:'По тому, как меняется список, определите, какой алгоритм работает. Подсказка: где появляется отсортированная часть и что с ней происходит?'},
+ {id:'m3',title:'Модуль 3. Список после прохода',short:'После прохода',gen:genM3,intro:'Выполните проходы вручную, как в учебнике, и впишите пропущенные числа.'},
+ {id:'m4',title:'Модуль 4*. Считаем сравнения и перестановки',short:'Подсчёт*',hw:true,gen:genM4,intro:'Посчитайте сравнения или перестановки. Можно вести записи в тетради и проверять себя в визуализаторе.'}
+];
+const S={};
+const DEF_N={m1:6,m2:5,m3:4,m4:4};
+function startModule(m){
+  S[m.id]={tasks:m.gen(),res:[]};
+  renderModule(m);
+}
+function modStats(id){
+  const s=S[id]; if(!s) return {done:0,ok:0,total:DEF_N[id],started:false};
+  return {done:s.res.filter(r=>r!==undefined).length, ok:s.res.filter(r=>r===true).length, total:s.tasks.length, started:true};
+}
+function renderModule(m){
+  const s=S[m.id], sec=document.getElementById('p-'+m.id);
+  let h='<div class="card"><h2>'+m.title+'</h2><p>'+m.intro+'</p><div class="prog"><span id="'+m.id+'-pt"></span></div><div class="tmap" id="'+m.id+'-map"></div><div class="lbl">Синий — верно, оранжевый — неверно, белый — ещё не выполнено. Нажмите на номер, чтобы перейти к заданию.</div></div>';
+  s.tasks.forEach((t,i)=>{
+    h+='<div class="task" id="'+m.id+'-t'+i+'"><div class="tn">Задание '+(i+1)+'</div><div>'+t.q+'</div>';
+    if(t.type==='mc') h+='<div class="opts">'+t.opts.map((o,k)=>'<button class="opt" data-k="'+k+'">'+o+'</button>').join('')+'</div>';
+    if(t.type==='cells'){
+      h+='<div class="lbl">Исходный список:</div><div class="cells">'+t.arr.map(v=>'<div class="cell">'+v+'</div>').join('')+'</div>';
+      h+='<div class="lbl">После '+t.k+'-го прохода:</div><div class="cells">'+t.st.map((v,k)=>t.blanks.includes(k)?'<div class="cell in"><input inputmode="numeric" autocomplete="off" data-c="'+k+'"></div>':'<div class="cell">'+v+'</div>').join('')+'</div>';
+    }
+    if(t.type==='num') h+='<div class="row"><label>Ответ:</label><input type="number" class="numin" style="width:120px"></div>';
+    h+='<div class="row"><button class="btn chk">Проверить</button></div><div class="fbx"></div></div>';
+  });
+  h+='<div class="card" id="'+m.id+'-end" style="display:none"></div>';
+  sec.innerHTML=h;
+  s.tasks.forEach((t,i)=>{
+    const box=document.getElementById(m.id+'-t'+i);
+    let sel=-1;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(s.res[i]!==undefined) return; box.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=+b.dataset.k; });
+    box.querySelector('.chk').onclick=()=>{
+      if(s.res[i]!==undefined) return;
+      let ok=false;
+      if(t.type==='mc'){
+        if(sel<0){flash(box,'Сначала выберите ответ.');return;}
+        ok= sel===t.ans;
+        box.querySelectorAll('.opt').forEach((b,k)=>{ if(k===t.ans) b.classList.add('right'); else if(k===sel) b.classList.add('wrong'); b.disabled=true; });
+      } else if(t.type==='cells'){
+        const ins=[...box.querySelectorAll('input[data-c]')];
+        if(ins.some(x=>x.value.trim()==='')){flash(box,'Заполните все пропуски.');return;}
+        ok=true;
+        ins.forEach(x=>{const good=parseInt(x.value,10)===t.st[+x.dataset.c]; if(!good) ok=false; x.parentNode.classList.add(good?'ok':'bad'); x.disabled=true;});
+      } else if(t.type==='num'){
+        const x=box.querySelector('.numin'); if(x.value.trim()===''){flash(box,'Введите число.');return;}
+        ok= Number(x.value)===t.ans; x.disabled=true; x.style.borderColor= ok?'var(--ok)':'var(--bad)';
+      } else if(t.type==='gaps'){
+        const ins=[...box.querySelectorAll('input[data-g]')];
+        if(ins.some(x=>x.value.trim()==='')){flash(box,'Заполните пропуск.');return;}
+        ok=true;
+        ins.forEach(x=>{const good=t.ans[+x.dataset.g].some(a=>norm(a)===norm(x.value)); if(!good) ok=false; x.classList.add(good?'ok':'bad'); x.disabled=true;});
+      }
+      s.res[i]=ok;
+      box.classList.add(ok?'ok':'bad');
+      box.querySelector('.tn').insertAdjacentHTML('beforeend',ok?' <span class="tag ok">✔ верно</span>':' <span class="tag bad">✘ неверно</span>');
+      box.querySelector('.chk').disabled=true;
+      const ans = t.type==='num' ? ' Правильный ответ: <b>'+t.ans+'</b>.' : '';
+      box.querySelector('.fbx').innerHTML='<div class="fb '+(ok?'ok':'bad')+'">'+(ok?'✔ Верно! ':'✘ Неверно.'+ans+' ')+t.e+'</div>';
+      updProgress(m);
+    };
+  });
+  updProgress(m);
+}
+function flash(box,msg){const f=box.querySelector('.fbx');f.innerHTML='<div class="fb bad">'+msg+'</div>';setTimeout(()=>{if(f.textContent===msg)f.innerHTML='';},1800);}
+function updProgress(m){
+  const st=modStats(m.id);
+  document.getElementById(m.id+'-pt').innerHTML='Верно: <b class="okn">'+st.ok+' из '+st.total+'</b> &nbsp;·&nbsp; выполнено: '+st.done+' из '+st.total;
+  const s=S[m.id];
+  document.getElementById(m.id+'-map').innerHTML=s.tasks.map((t,i)=>'<button class="tm '+(s.res[i]===true?'ok':s.res[i]===false?'bad':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');
+  document.querySelectorAll('#'+m.id+'-map .tm').forEach(b=>b.onclick=()=>document.getElementById(m.id+'-t'+b.dataset.i).scrollIntoView({behavior:'smooth',block:'start'}));
+  const end=document.getElementById(m.id+'-end');
+  if(st.done===st.total){
+    const p=Math.round(st.ok/st.total*100);
+    end.style.display='block';
+    end.innerHTML='<h3>Модуль выполнен: '+st.ok+' из '+st.total+' ('+p+'%)</h3><p>Результат сохранится в «Итоге». Можно потренироваться ещё — новый набор заданий заменит результат этого модуля.</p><button class="btn sec" id="'+m.id+'-again">Новый набор заданий</button>';
+    document.getElementById(m.id+'-again').onclick=()=>{startModule(m);window.scrollTo(0,0);};
+  }
+  renderNav();
+}
+
+/* ================= Навигация ================= */
+const PAGES=[{id:'book',t:'Учебник'},{id:'vis',t:'Визуализатор'},...MODS.map(m=>({id:m.id,t:m.short,mod:m})),{id:'res',t:'Итог'}];
+let cur='book';
+function setNavH(){document.documentElement.style.setProperty('--navh',document.getElementById('nav').offsetHeight+'px');}
+window.addEventListener('resize',setNavH);
+function renderNav(){
+  document.getElementById('nav').innerHTML=PAGES.map((p,i)=>{
+    let b='';
+    if(p.mod){const s=S[p.mod.id]; if(s){const st=modStats(p.mod.id); b='<span class="badge'+(st.done===st.total?' full':'')+'">✓ '+st.ok+'/'+st.total+'</span>';}}
+    const num=p.mod?(MODS.indexOf(p.mod)+1)+'. ':'';
+    return '<button data-p="'+p.id+'" class="'+(p.id===cur?'active':'')+'">'+num+p.t+b+'</button>';
+  }).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+  setNavH();
+}
+function show(id){
+  cur=id;
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('show',s.id==='p-'+id));
+  const m=MODS.find(x=>x.id===id);
+  if(m && !S[m.id]) startModule(m);
+  if(id==='res') renderResult();
+  if(id!=='vis') vStop();
+  renderNav(); window.scrollTo(0,0);
+}
+
+/* ================= Итог ================= */
+const INC={m1:true,m2:true,m3:true,m4:false};
+function calc(){
+  let ok=0,total=0; const rows=[];
+  MODS.forEach(m=>{
+    const st=modStats(m.id);
+    rows.push({m,st});
+    if(INC[m.id]){ok+=st.ok;total+=st.total;}
+  });
+  const p= total? ok/total*100 : 0;
+  return {rows,ok,total,p,grade: total? Math.max(1,Math.round(p/10)) : 0};
+}
+function renderResult(){
+  const r=calc();
+  let h='<h3>Работа на уроке</h3><table><tr><th class="l">Модуль</th><th>Выполнено</th><th>Верно</th><th>%</th></tr>';
+  r.rows.filter(x=>!x.m.hw).forEach(({m,st})=>{
+    h+='<tr><td class="l">'+m.title+'</td><td>'+st.done+' / '+st.total+'</td><td>'+st.ok+'</td><td>'+(st.total?Math.round(st.ok/st.total*100):0)+'%</td></tr>';
+  });
+  h+='</table>';
+  h+='<p>Верно: <b>'+r.ok+'</b> из <b>'+r.total+'</b> заданий ('+Math.round(r.p)+'%). Невыполненные задания считаются неверными.</p>';
+  h+='<p>Оценка за урок (10-балльная шкала): <span class="grade">'+r.grade+'</span></p>';
+  const hw=r.rows.find(x=>x.m.hw);
+  if(hw){ const st=hw.st;
+    h+='<h3>Дополнительно</h3><p>'+hw.m.title+': выполнено '+st.done+' из '+st.total+', верно '+st.ok+'. <span class="lbl">В оценку за урок не входит.</span></p>'; }
+  h+='<div class="row"><button class="btn" id="send">Отправить результат учителю</button><button class="btn sec" id="save">Сохранить файл (.txt)</button></div><div id="sendmsg" class="sendmsg"></div><div id="savemsg"></div>';
+  document.getElementById('res-body').innerHTML=h;
+  document.getElementById('save').onclick=saveTxt;
+  document.getElementById('send').onclick=sendResult;
+  if(SEND.busy){document.getElementById('send').disabled=true;}
+  if(SEND.lastMsg) sendMsg(SEND.lastMsg,SEND.lastCls);
+}
+/* ===== Отправка в Google-таблицу: ждём {ok:true}, автоповтор ===== */
+const SEND={busy:false,lastMsg:'',lastCls:''};
+function sendMsg(t,cls){SEND.lastMsg=t;SEND.lastCls=cls||'';const m=document.getElementById('sendmsg');if(m){m.className='sendmsg '+(cls||'');m.innerHTML=t;}}
+function sendResult(){
+  const fio=document.getElementById('fio').value.trim(), kl=document.getElementById('klass').value;
+  if(!fio||!kl){sendMsg('Введите фамилию, имя и выберите класс вверху страницы.','warnbox');return;}
+  if(!/^https:\/\/script\.google\.com\//.test(GOOGLE_SHEET_URL)){sendMsg('Адрес таблицы не настроен. Сохраните файл (.txt) и сообщите учителю.','warnbox');return;}
+  if(SEND.busy) return;
+  const r=calc(), st=id=>{const x=modStats(id);return x.ok+' из '+x.total;};
+  const data={sendId:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    fio, klass:kl, m1:st('m1'), m2:st('m2'), m3:st('m3'), ok:r.ok, total:r.total, pct:Math.round(r.p), grade:r.grade, m4:st('m4')};
+  SEND.busy=true; const btn=document.getElementById('send'); if(btn) btn.disabled=true;
+  const delays=[2000,4000,7000,11000,16000];
+  let attempt=0;
+  const done=(t,cls)=>{SEND.busy=false;const b=document.getElementById('send');if(b)b.disabled=false;sendMsg(t,cls);};
+  const retry=(why)=>{
+    if(attempt>=5){done('Не удалось отправить ('+why+'). Сохраните файл (.txt) и нажмите «Отправить» ещё раз чуть позже.','warnbox');return;}
+    if(!navigator.onLine){
+      sendMsg('Нет интернета. Результат отправится сам, как только связь появится. Не закрывайте страницу.','waitbox');
+      window.addEventListener('online',()=>setTimeout(tryOnce,800),{once:true});
+      return;
+    }
+    const d=delays[attempt-1]+Math.floor(Math.random()*1500);
+    sendMsg(why+'. Повтор через '+Math.round(d/1000)+' с (попытка '+(attempt+1)+' из 5)…','waitbox');
+    setTimeout(tryOnce,d);
+  };
+  function tryOnce(){
+    attempt++;
+    sendMsg('Отправка… (попытка '+attempt+' из 5)','waitbox');
+    fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
+      .then(res=>res.json())
+      .then(j=>{
+        if(j&&j.ok===true) done('✔ Результат сохранён в таблице учителя: '+r.ok+' из '+r.total+', оценка '+r.grade+'.','okbox');
+        else if(j&&j.busy) retry('Таблица занята');
+        else retry('Ошибка таблицы');
+      })
+      .catch(()=>retry('Нет ответа от таблицы'));
+  }
+  tryOnce();
+}
+function saveTxt(){
+  const fio=document.getElementById('fio').value.trim(), kl=document.getElementById('klass').value;
+  const msg=document.getElementById('savemsg');
+  if(!fio||!kl){msg.innerHTML='<span class="warn">Введите фамилию, имя и выберите класс вверху страницы.</span>';return;}
+  const r=calc(), d=new Date();
+  let t='Алгоритмы сортировки и их эффективность\r\n';
+  t+='Ученик: '+fio+'\r\nКласс: '+kl+'\r\nДата: '+d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'\r\n\r\n';
+  t+='РАБОТА НА УРОКЕ\r\n';
+  r.rows.filter(x=>!x.m.hw).forEach(({m,st})=>{t+=m.title+': выполнено '+st.done+'/'+st.total+', верно '+st.ok+'\r\n';});
+  t+='Итого верно: '+r.ok+' из '+r.total+' ('+Math.round(r.p)+'%)\r\nОценка за урок: '+r.grade+' из 10\r\n';
+  const hw=r.rows.find(x=>x.m.hw);
+  if(hw) t+='\r\nДОПОЛНИТЕЛЬНО (не входит в оценку за урок)\r\n'+hw.m.title+': выполнено '+hw.st.done+'/'+hw.st.total+', верно '+hw.st.ok+'\r\n';
+  const blob=new Blob(['﻿'+t],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=('Сортировки_'+fio+'_'+kl).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_')+'.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  msg.textContent='Файл сохранён.';
+}
+document.getElementById('fio').value='';
+show('book');
+</script>
+</body>
+</html>
