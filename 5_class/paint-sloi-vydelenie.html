@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint: слои, выделение, кадрирование</title>
+<style>
+  :root{--accent:#005fb8;--gold:#c9a227}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Times New Roman",Times,serif;background:linear-gradient(135deg,#fff6e0 0%,#e9f4ff 55%,#f3ecff 100%);color:#1a2340;min-height:100vh}
+  header{padding:14px 24px 8px;display:flex;align-items:center;gap:14px}
+  header h1{margin:0;font-size:34px;color:#1e2f73}
+  header .pal{font-size:40px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px}
+  .tab{font:inherit;font-size:21px;padding:9px 18px;border-radius:12px 12px 0 0;border:2px solid #c3d3ea;border-bottom:none;background:#f7faff;cursor:pointer;color:#1e2f73}
+  .tab.on{background:#fff;font-weight:bold;border-color:var(--gold);box-shadow:0 -3px 0 var(--gold) inset}
+  .wrap{margin:0 24px 24px;background:#fff;border:2px solid var(--gold);border-radius:0 14px 14px 14px;padding:14px;display:grid;grid-template-columns:330px 1fr;gap:16px}
+  @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+  .side h2{margin:0 0 8px;font-size:26px;color:#1e2f73}
+  .steps{margin:0;padding-left:26px;font-size:20px;line-height:1.35}
+  .steps li{margin-bottom:6px;padding:3px 6px;border-radius:6px}
+  .steps li.now{background:#fff1b8;font-weight:bold}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .b{font:inherit;font-size:20px;font-weight:bold;padding:9px 14px;border-radius:10px;border:none;cursor:pointer;color:#fff}
+  .b.play{background:#e07b00}.b.try{background:#00838f}.b.re{background:#5c6bc0}
+  .b:disabled{opacity:.5;cursor:not-allowed}
+  .task{background:#e8f7f8;border:2px solid #00838f;border-radius:10px;padding:10px 12px;font-size:20px;margin-top:8px}
+  .done{background:#e6f6e6;border-color:#2e7d32}
+  .tip{background:#fff7dc;border-left:5px solid var(--gold);padding:8px 10px;font-size:19px;border-radius:6px;margin-top:10px}
+  .caption{min-height:52px;font-size:22px;font-weight:bold;color:#1e2f73;background:#fff7dc;border-radius:10px;padding:10px 14px;margin-bottom:10px}
+  /* ---- окно Paint ---- */
+  .paint{position:relative;border:1px solid #c8c8c8;border-radius:8px;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;font-size:13px;color:#1b1b1b;background:#f3f3f3;user-select:none;box-shadow:0 6px 22px rgba(0,0,0,.15)}
+  .titlebar{height:36px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#f3f3f3}
+  .appicon{width:20px;height:20px;border-radius:4px;background:conic-gradient(#e74856,#ffb900,#16c60c,#0078d4,#e74856)}
+  .menu{padding:5px 10px;border-radius:4px;cursor:pointer;position:relative}
+  .menu:hover,.menu.hl{background:#e5e5e5}
+  .ib{width:30px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;font-size:17px}
+  .ib:hover,.ib.hl{background:#e5e5e5}
+  .ttl{margin-left:10px;color:#444}
+  .winbtns{margin-left:auto;display:flex;gap:18px;padding-right:8px;color:#444}
+  .ribbon{height:84px;display:flex;align-items:stretch;background:#f9f9f9;border-top:1px solid #e5e5e5;border-bottom:1px solid #e0e0e0;padding:4px 6px}
+  .grp{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 10px;border-right:1px solid #e3e3e3;position:relative}
+  .grp .lbl{font-size:12px;color:#555}
+  .gbody{display:flex;gap:4px;align-items:center;flex:1}
+  .tool{min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:5px;cursor:pointer;font-size:19px;padding:0 4px;gap:2px}
+  .tool:hover,.tool.hl{background:#e8e8e8}
+  .tool.on{background:#dbe9f8;outline:1px solid #9cc3ea}
+  .tool small{font-size:10px}
+  .bigsel{width:46px;height:52px;flex-direction:column}
+  .igrid{display:grid;grid-template-columns:auto auto;gap:2px 6px}
+  .tool.sm{height:28px;min-width:30px}
+  .tool.big{height:44px;width:44px}
+  .swatch{width:16px;height:16px;border-radius:50%;border:1px solid #bbb}
+  .cols{display:grid;grid-template-columns:repeat(8,18px);gap:3px}
+  .dd{position:absolute;top:66px;left:6px;background:#fff;border:1px solid #ccc;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:4px;z-index:20;display:none;min-width:210px}
+  .dd div{padding:7px 10px;border-radius:5px;cursor:pointer;display:flex;gap:8px;align-items:center}
+  .dd div:hover,.dd div.hl{background:#eef3fa}
+  .dd hr{border:none;border-top:1px solid #e3e3e3;margin:3px 0}
+  .filemenu{position:absolute;top:34px;left:30px;background:#fff;border:1px solid #ccc;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:4px;z-index:30;display:none;min-width:230px}
+  .filemenu div{padding:8px 12px;border-radius:5px;display:flex;justify-content:space-between;gap:20px}
+  .filemenu div.hl{background:#dbe9f8}
+  .submenu{position:absolute;left:232px;top:120px;background:#fff;border:1px solid #ccc;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:4px;min-width:200px;display:none}
+  .main{display:flex;height:545px}
+  .ws{flex:1;background:#e6e9ee;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:22px}
+  .ws canvas{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);max-width:100%;cursor:crosshair;touch-action:none}
+  .lp{width:172px;background:#f9f9f9;border-left:1px solid #e0e0e0;display:flex;flex-direction:column}
+  .lph{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;font-weight:600}
+  .lpl{flex:1;overflow:auto;padding:4px 10px}
+  .li{position:relative;margin-bottom:6px;border-radius:6px;border:2px solid transparent;cursor:grab;background:#fff}
+  .li.act{border-color:var(--accent)}
+  .li.hid canvas{opacity:.35}
+  .li canvas{display:block;width:100%;border-radius:4px;background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50%/12px 12px}
+  .li .eye{position:absolute;top:4px;right:4px;width:26px;height:24px;border-radius:4px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:1px solid #ddd}
+  .li .eye.hl{background:#ffe48a}
+  .lmenu{position:absolute;background:#fff;border:1px solid #ccc;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:10;padding:3px;width:160px}
+  .lmenu div{padding:6px 8px;border-radius:4px;cursor:pointer}
+  .lmenu div:hover,.lmenu div.hl{background:#eef3fa}
+  .status{height:28px;display:flex;align-items:center;gap:24px;padding:0 12px;background:#f3f3f3;border-top:1px solid #e0e0e0;color:#444}
+  .cursor{position:absolute;width:26px;height:30px;pointer-events:none;z-index:50;display:none;transition:none}
+  .clickfx{position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid #ff9800;pointer-events:none;z-index:49;transform:translate(-50%,-50%) scale(.3);opacity:0}
+  .clickfx.go{animation:cf .45s ease-out}
+  @keyframes cf{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+  .dlg{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:430px;background:#fff;border:1px solid #bbb;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.3);z-index:40;display:none;font-family:"Segoe UI",Arial,sans-serif}
+  .dlg .dh{padding:10px 14px;font-weight:600;border-bottom:1px solid #e5e5e5}
+  .dlg .db{padding:14px;display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:14px}
+  .dlg input{font:inherit;font-size:15px;padding:5px 7px;border:1px solid #999;border-radius:4px}
+  .dlg .warn{grid-column:1/3;color:#b26a00;font-weight:600;min-height:18px}
+  .dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:0 14px 14px}
+  .dlg button{font:inherit;padding:6px 18px;border-radius:5px;border:1px solid #999;background:#f3f3f3;cursor:pointer}
+  .dlg button.pri{background:#005fb8;color:#fff;border-color:#005fb8}
+  .dlg button.hl{outline:3px solid #ffb300}
+  .ptip{position:absolute;z-index:60;background:#fff;border:1px solid #aaa;border-radius:4px;padding:3px 8px;font-family:"Segoe UI",Arial,sans-serif;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.2);display:none;pointer-events:none}
+  .chk{display:block;margin-top:6px}
+  .key{display:inline-block;border:2px solid #888;border-bottom-width:4px;border-radius:6px;padding:0 6px;font-family:Arial;font-size:16px;background:#fff}
+</style>
+</head>
+<body>
+<header><span class="pal">🎨</span><h1>Paint: слои, выделение, кадрирование</h1></header>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+  <div class="side">
+    <h2 id="lessonTitle"></h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="btns">
+      <button class="b play" id="bPlay">▶ Показать</button>
+      <button class="b try" id="bTry">✋ Попробовать самому</button>
+      <button class="b re" id="bRe">↺ Сначала</button>
+    </div>
+    <div class="task" id="task"></div>
+    <div class="tip">Ошибся? Нажми <span class="key">Ctrl</span> + <span class="key">Z</span> или стрелку ↶ вверху окна — последнее действие отменится. Стирать ластиком не нужно!</div>
+  </div>
+  <div>
+    <div class="caption" id="cap">Нажми «▶ Показать», чтобы посмотреть, как это делается.</div>
+    <div class="paint" id="paint">
+      <div class="titlebar">
+        <div class="appicon"></div>
+        <div class="menu" id="mFile">Файл</div><div class="menu">Правка</div><div class="menu">Вид</div>
+        <div class="ib" id="bUndo" title="Отменить (Ctrl+Z)">↶</div><div class="ib" title="Вернуть">↷</div>
+        <span class="ttl" id="ttl">Без имени – Paint</span>
+        <div class="winbtns"><span>—</span><span>☐</span><span>✕</span></div>
+      </div>
+      <div class="ribbon">
+        <div class="grp" id="gSel">
+          <div class="gbody"><div class="tool bigsel" id="tSel" title="Выделение"><span id="selIcon">⬚</span><small>▾</small></div></div>
+          <div class="lbl">Выделение</div>
+          <div class="dd" id="selDD">
+            <div id="ddRect">⬚ Прямоугольная область</div>
+            <div id="ddFree">✎ Произвольная область</div>
+            <hr>
+            <div id="ddAll">▣ Выделить все</div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="gbody"><div class="igrid">
+            <div class="tool sm" id="tCrop" title="Обрезать (Ctrl+Shift+X)"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 1v14h14" fill="none" stroke="#333" stroke-width="1.7"/><path d="M1 5h14v14" fill="none" stroke="#333" stroke-width="1.7"/></svg></div>
+            <div class="tool sm" title="Повернуть"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 9a6 6 0 0 1 11-3" fill="none" stroke="#333" stroke-width="1.6"/><path d="M15 2v4h-4" fill="none" stroke="#333" stroke-width="1.6"/><path d="M4 18V11l9 7z" fill="#1e6fd9"/></svg><small>▾</small></div>
+            <div class="tool sm" title="Изменить размер и наклонить"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 4h12l-3 12H2z" fill="none" stroke="#333" stroke-width="1.5"/><path d="M4 12l8-8M3 16l11-11M8 16l7-7" stroke="#333" stroke-width="1"/></svg></div>
+            <div class="tool sm" title="Отразить"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M9 3v14L2 10z" fill="#1e6fd9"/><path d="M11 3v14l7-7z" fill="none" stroke="#333" stroke-width="1.4"/></svg><small>▾</small></div>
+          </div>
+          <div class="tool big" title="Удалить фон"><svg viewBox="0 0 26 26" width="26" height="26"><rect x="2" y="2" width="22" height="22" rx="3" fill="none" stroke="#1e6fd9" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="9" cy="9" r="2.5" fill="#1e6fd9"/><path d="M5 20l6-7 4 4 3-3 4 6z" fill="#1e6fd9"/></svg></div></div>
+          <div class="lbl">Изображение</div>
+        </div>
+        <div class="grp"><div class="gbody"><div class="tool">✏️</div><div class="tool">🪣</div><div class="tool">A</div><div class="tool">🧽</div><div class="tool">💧</div></div><div class="lbl">Инструменты</div></div>
+        <div class="grp"><div class="gbody"><div class="tool">🖌️<small>▾</small></div></div><div class="lbl">Кисти</div></div>
+        <div class="grp"><div class="gbody"><div class="tool">◯</div><div class="tool">▭</div><div class="tool">△</div><div class="tool">☆</div></div><div class="lbl">Фигуры</div></div>
+        <div class="grp"><div class="gbody"><div class="cols" id="cols"></div></div><div class="lbl">Цвета</div></div>
+        <div class="grp" style="border:none;margin-left:auto"><div class="gbody"><div class="tool on" id="tLayers" title="Слои">🗂️<small>Слои</small></div></div><div class="lbl">Слои</div></div>
+      </div>
+      <div class="main">
+        <div class="ws" id="ws"><canvas id="cv"></canvas></div>
+        <div class="lp" id="lp"><div class="lph"><span>Слои</span><div class="ib" id="bAddL" title="Добавить слой">＋</div></div><div class="lpl" id="lpl"></div></div>
+      </div>
+      <div class="status"><span id="stPos">↖ 0, 0 пкс</span><span id="stSel">⬚</span><span id="stSize">⧉ 800 × 500 пкс</span></div>
+      <div class="filemenu" id="fileMenu">
+        <div>Создать<span>Ctrl+N</span></div><div>Открыть<span>Ctrl+O</span></div><div>Сохранить<span>Ctrl+S</span></div>
+        <div id="fmSaveAs">Сохранить как<span>›</span></div><div>Печать<span>›</span></div>
+        <div class="submenu" id="subSave"><div id="smProj">Проект Paint (.paint)</div><div id="smPng">Изображение PNG</div><div>Изображение JPEG</div><div>Изображение BMP</div></div>
+      </div>
+      <div class="dlg" id="saveDlg"><div class="dh">Сохранить как</div>
+        <div class="db"><span>Имя файла:</span><input id="dlgName" autocomplete="off"><span>Тип файла:</span><span id="dlgType"></span><div class="warn" id="dlgWarn"></div></div>
+        <div class="df"><button class="pri" id="dlgOk">Сохранить</button><button id="dlgCancel">Отмена</button></div></div>
+      <div class="ptip" id="ptip"></div>
+      <svg class="cursor" id="cur" viewBox="0 0 26 30"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 17 L21 17 Z" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>
+      <div class="clickfx" id="cfx"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== рисунки (простые фигуры) =====================
+function ctx2(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+function drawBg(g,W,H,frame){
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#9fd0ff");gr.addColorStop(1,"#e3f2ff");
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle="#f6fbff";g.beginPath();g.moveTo(0,H*0.68);
+  for(let x=0;x<=W;x+=20)g.lineTo(x,H*0.68+10*Math.sin(x/70));g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  g.fillStyle="#fff7b0";g.beginPath();g.arc(W-80,70,34,0,7);g.fill();
+  if(frame){g.setLineDash([16,12]);g.lineWidth=4;g.strokeStyle="#d500f9";g.strokeRect(frame.x,frame.y,frame.w,frame.h);g.setLineDash([]);}
+}
+function drawTree(g,cx,base,s){
+  g.fillStyle="#6d4c2f";g.fillRect(cx-12*s,base-10*s,24*s,40*s);
+  g.fillStyle="#2e8b3e";
+  [[0,110,60],[55,150,85],[110,190,110]].forEach(([t,b,h])=>{g.beginPath();g.moveTo(cx,base-200*s+t*s);g.lineTo(cx-h*s,base-200*s+b*s+40*s);g.lineTo(cx+h*s,base-200*s+b*s+40*s);g.fill();});
+  // ветка-полочка для птицы
+  g.strokeStyle="#5a3d22";g.lineWidth=6*s;g.beginPath();g.moveTo(cx+40*s,base-95*s);g.lineTo(cx+125*s,base-110*s);g.stroke();
+}
+function drawBird(g,x,y){
+  g.fillStyle="#607d8b";g.beginPath();g.ellipse(x+6,y-2,26,20,0,0,7);g.fill();
+  g.fillStyle="#e53935";g.beginPath();g.ellipse(x-2,y+6,18,14,0,0,7);g.fill();
+  g.fillStyle="#263238";g.beginPath();g.arc(x-18,y-14,11,0,7);g.fill();
+  g.fillStyle="#455a64";g.fillRect(x+26,y-8,18,8);
+  g.fillStyle="#ffb74d";g.beginPath();g.moveTo(x-28,y-14);g.lineTo(x-38,y-10);g.lineTo(x-28,y-7);g.fill();
+  g.fillStyle="#fff";g.beginPath();g.arc(x-20,y-16,2.5,0,7);g.fill();
+}
+function drawDrift(g,W,H){
+  g.fillStyle="#cfe6fa";g.beginPath();g.moveTo(0,H);g.lineTo(0,H-60);
+  for(let x=0;x<=W;x+=10)g.lineTo(x,H-62+16*Math.abs(Math.sin(x/55)));g.lineTo(W,H);g.fill();
+}
+function drawBall(g,x,y){
+  const cols=["#e53935","#fff","#1e88e5","#fff","#fdd835","#fff"];
+  for(let i=0;i<6;i++){g.fillStyle=cols[i];g.beginPath();g.moveTo(x,y);g.arc(x,y,30,i*Math.PI/3,(i+1)*Math.PI/3);g.fill();}
+  g.strokeStyle="#777";g.lineWidth=2;g.beginPath();g.arc(x,y,30,0,7);g.stroke();
+}
+
+// ===================== движок «Paint» =====================
+const cv=document.getElementById("cv"), G=cv.getContext("2d");
+let W=800,H=500,layers=[],active=0,tool="rect",sel=null,hist=[],uid=0,cropOff={x:0,y:0};
+// sel: {path:Path2D, pts:[...], bbox:{x,y,w,h}, dx,dy, float:canvas|null, type}
+function newLayer(name,draw){const c=ctx2(W,H);if(draw)draw(c.getContext("2d"));return {id:++uid,name,c,vis:true};}
+function snapshot(){return {W,H,active,cropOff:{...cropOff},layers:layers.map(L=>{const c=ctx2(L.c.width,L.c.height);c.getContext("2d").drawImage(L.c,0,0);return {id:L.id,name:L.name,c,vis:L.vis};})};}
+function push(){hist.push(snapshot());if(hist.length>40)hist.shift();}
+function undo(){
+  if(sel&&sel.float){cancelFloat();render();return;}
+  if(sel){sel=null;render();return;}
+  const s=hist.pop();if(!s)return;W=s.W;H=s.H;active=s.active;layers=s.layers;cropOff=s.cropOff;cv.width=W;cv.height=H;sel=null;render();
+}
+function cancelFloat(){ // вернуть плавающий фрагмент на место без сдвига
+  if(!sel||!sel.float)return;const s=hist.pop();if(s){W=s.W;H=s.H;active=s.active;layers=s.layers;cv.width=W;cv.height=H;}sel=null;
+}
+function commit(){
+  if(sel&&sel.float){layers[sel.layerIdx].c.getContext("2d").drawImage(sel.float,sel.dx,sel.dy);}
+  sel=null;render();
+}
+function makeSel(type,pts){
+  const p=new Path2D();
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  pts.forEach(([x,y],i)=>{i?p.lineTo(x,y):p.moveTo(x,y);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});
+  p.closePath();
+  return {type,pts,path:p,bbox:{x:x0,y:y0,w:x1-x0,h:y1-y0},dx:0,dy:0,float:null,layerIdx:active};
+}
+function rectPts(a,b,c,d){const x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d);return [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];}
+function inSel(x,y){if(!sel)return false;return G.isPointInPath(sel.path,x-sel.dx,y-sel.dy);}
+function lift(){
+  if(!sel||sel.float)return;push();
+  const L=layers[sel.layerIdx];const f=ctx2(W,H),fg=f.getContext("2d");
+  fg.save();fg.clip(sel.path);fg.drawImage(L.c,0,0);fg.restore();
+  const lg=L.c.getContext("2d");lg.save();lg.globalCompositeOperation="destination-out";lg.fill(sel.path);lg.restore();
+  sel.float=f;
+}
+function crop(){
+  if(!sel)return false;
+  const b=sel.bbox, x=Math.round(b.x+sel.dx), y=Math.round(b.y+sel.dy), w=Math.round(b.w), h=Math.round(b.h);
+  if(w<10||h<10)return false;
+  commit();push();
+  layers.forEach(L=>{const c=ctx2(w,h);c.getContext("2d").drawImage(L.c,-x,-y);L.c=c;});
+  cropOff={x:cropOff.x+x,y:cropOff.y+y};W=w;H=h;cv.width=W;cv.height=H;sel=null;render();return true;
+}
+function selectAll(){commit();sel=makeSel("rect",rectPts(0,0,W,H));render();}
+function setActive(i){if(sel)commit();active=i;render();}
+function toggleVis(i){commit();push();layers[i].vis=!layers[i].vis;render();}
+function delLayer(i){if(layers.length<2)return;commit();push();layers.splice(i,1);if(active>=layers.length)active=layers.length-1;render();}
+function moveLayer(from,to){if(from===to)return;const L=layers.splice(from,1)[0];layers.splice(to,0,L);if(active===from)active=to;else{ /* пересчёт */ active=layers.indexOf(layers.find((_,k)=>k===active));}render();}
+function mergeDown(i){if(i<1)return;commit();push();layers[i-1].c.getContext("2d").drawImage(layers[i].c,0,0);layers.splice(i,1);active=i-1;render();}
+function addLayer(){commit();push();layers.splice(active+1,0,newLayer("Новый слой"));active++;render();}
+
+let ants=0;
+function render(){
+  G.clearRect(0,0,W,H);G.fillStyle="#fff";G.fillRect(0,0,W,H);
+  layers.forEach((L,i)=>{if(!L.vis)return;G.drawImage(L.c,0,0);if(sel&&sel.float&&sel.layerIdx===i)G.drawImage(sel.float,sel.dx,sel.dy);});
+  if(sel){G.save();G.translate(sel.dx,sel.dy);G.lineWidth=2;G.setLineDash([7,5]);G.lineDashOffset=-ants;G.strokeStyle="#000";G.stroke(sel.path);G.lineDashOffset=-ants+6;G.strokeStyle="#fff";G.stroke(sel.path);G.restore();}
+  if(drawing&&tool==="free"&&freePts.length>1){G.save();G.lineWidth=2;G.setLineDash([6,4]);G.strokeStyle="#000";G.beginPath();freePts.forEach(([x,y],i)=>i?G.lineTo(x,y):G.moveTo(x,y));G.stroke();G.restore();}
+  renderLayers();
+  document.getElementById("stSize").textContent=`⧉ ${W} × ${H} пкс`;
+  document.getElementById("stSel").textContent=sel?`⬚ ${Math.round(sel.bbox.w)} × ${Math.round(sel.bbox.h)} пкс`:"⬚";
+  checkTask();
+}
+setInterval(()=>{if(sel){ants=(ants+1)%24;render();}},120);
+
+const lpl=document.getElementById("lpl");
+let menuFor=-1,menuPos=[10,30];
+lpl.addEventListener("contextmenu",e=>e.preventDefault());
+function renderLayers(){
+  lpl.innerHTML="";
+  for(let i=layers.length-1;i>=0;i--){
+    const L=layers[i];const d=document.createElement("div");d.className="li"+(i===active?" act":"")+(L.vis?"":" hid");d.dataset.i=i;
+    const t=ctx2(160,Math.max(40,Math.round(160*H/W)));const tg=t.getContext("2d");tg.drawImage(L.c,0,0,t.width,t.height);
+    if(sel&&sel.float&&sel.layerIdx===i)tg.drawImage(sel.float,sel.dx*t.width/W,sel.dy*t.height/H,t.width,t.height);
+    d.appendChild(t);
+    const e=document.createElement("div");e.className="eye";e.title=L.vis?"Скрыть слой":"Показать слой";e.textContent=L.vis?"👁":"🚫";e.dataset.eye=i;d.appendChild(e);
+    if(menuFor===i){const mm=document.createElement("div");mm.className="lmenu";mm.style.left=Math.min(menuPos[0],20)+"px";mm.style.top=menuPos[1]+"px";
+      mm.innerHTML=`<div data-act="add">＋ Добавить слой</div><div data-act="dup">⧉ Дублировать слой</div><div data-act="merge">⤓ Объединить с нижним</div><div data-act="del">🗑 Удалить слой</div>`;d.appendChild(mm);}
+    lpl.appendChild(d);
+  }
+}
+// --- мышь на панели слоёв ---
+let ldrag=null;
+lpl.addEventListener("pointerdown",e=>{
+  if(demoRunning)return;
+  const act=e.target.dataset.act;
+  if(act!==undefined){const i=menuFor;menuFor=-1;if(act==="add")addLayer();else if(act==="del")delLayer(i);else if(act==="merge")mergeDown(i);else if(act==="dup"){commit();push();const L=layers[i];const c=ctx2(W,H);c.getContext("2d").drawImage(L.c,0,0);layers.splice(i+1,0,{id:++uid,name:L.name,c,vis:L.vis});render();}else render();return;}
+  if(e.target.dataset.eye!==undefined){menuFor=-1;toggleVis(+e.target.dataset.eye);return;}
+  const li=e.target.closest(".li");
+  if(e.button===2&&li){const i=+li.dataset.i;const r=li.getBoundingClientRect();menuPos=[e.clientX-r.left,e.clientY-r.top];setActive(i);menuFor=i;renderLayers();return;}
+  menuFor=-1;
+  if(!li){renderLayers();return;}
+  const i=+li.dataset.i;setActive(i);
+  ldrag={from:i,y:e.clientY,moved:false};
+});
+window.addEventListener("pointermove",e=>{
+  if(!ldrag||demoRunning)return;
+  if(!ldrag.moved&&Math.abs(e.clientY-ldrag.y)>8){ldrag.moved=true;push();}
+  if(!ldrag.moved)return;
+  const items=[...lpl.querySelectorAll(".li")];
+  for(const it of items){const r=it.getBoundingClientRect();if(e.clientY>r.top&&e.clientY<r.bottom){const to=+it.dataset.i;if(to!==active){const L=layers.splice(active,1)[0];layers.splice(to,0,L);active=to;render();}break;}}
+});
+window.addEventListener("pointerup",()=>{ldrag=null;});
+
+// --- мышь на холсте ---
+let drawing=false,moving=false,start=null,freePts=[];
+function cpos(e){const r=cv.getBoundingClientRect();return [ (e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height ];}
+cv.addEventListener("pointerdown",e=>{if(demoRunning)return;cv.setPointerCapture(e.pointerId);const [x,y]=cpos(e);pDown(x,y);});
+cv.addEventListener("pointermove",e=>{const [x,y]=cpos(e);document.getElementById("stPos").textContent=`↖ ${Math.round(x)}, ${Math.round(y)} пкс`;if(demoRunning)return;pMove(x,y);});
+cv.addEventListener("pointerup",e=>{if(demoRunning)return;const [x,y]=cpos(e);pUp(x,y);});
+function pDown(x,y){
+  closeMenus();
+  if(sel&&inSel(x,y)){lift();moving=true;start=[x,y,sel.dx,sel.dy];return;}
+  if(sel)commit();
+  drawing=true;start=[x,y];freePts=[[x,y]];
+}
+function pMove(x,y){
+  if(moving){sel.dx=start[2]+x-start[0];sel.dy=start[3]+y-start[1];render();return;}
+  if(drawing){if(tool==="rect"){sel=makeSel("rect",rectPts(start[0],start[1],x,y));sel.layerIdx=active;}else{freePts.push([x,y]);}render();}
+}
+function pUp(x,y){
+  if(moving){moving=false;render();return;}
+  if(drawing){drawing=false;
+    if(tool==="free"){if(freePts.length>4){sel=makeSel("free",freePts);sel.layerIdx=active;}else sel=null;}
+    else if(sel&&(sel.bbox.w<4||sel.bbox.h<4))sel=null;
+    freePts=[];render();}
+}
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey&&(e.key==="z"||e.key==="я"||e.code==="KeyZ")){e.preventDefault();if(!demoRunning)undo();}
+  if(e.ctrlKey&&e.code==="KeyA"){e.preventDefault();if(!demoRunning)selectAll();}
+  if(e.key==="Escape"&&!demoRunning){commit();}
+  if(e.key==="Delete"&&sel&&!demoRunning){lift();sel=null;render();}
+});
+
+// --- лента ---
+const selDD=document.getElementById("selDD");
+document.getElementById("tSel").onclick=()=>{if(demoRunning)return;selDD.style.display=selDD.style.display==="block"?"none":"block";};
+function setTool(t){tool=t;document.getElementById("selIcon").textContent=t==="rect"?"⬚":"✎";selDD.style.display="none";}
+document.getElementById("ddRect").onclick=()=>{if(!demoRunning)setTool("rect");};
+document.getElementById("ddFree").onclick=()=>{if(!demoRunning)setTool("free");};
+document.getElementById("ddAll").onclick=()=>{if(!demoRunning){selDD.style.display="none";selectAll();}};
+document.getElementById("tCrop").onclick=()=>{if(demoRunning)return;if(!sel){flash("Сначала выдели область, которую нужно оставить.");return;}crop();};
+document.getElementById("bUndo").onclick=()=>{if(!demoRunning)undo();};
+document.getElementById("bAddL").onclick=()=>{if(!demoRunning)addLayer();};
+function closeMenus(){selDD.style.display="none";document.getElementById("fileMenu").style.display="none";if(menuFor>=0){menuFor=-1;renderLayers();}}
+const cols=document.getElementById("cols");["#000","#7f7f7f","#880015","#ed1c24","#ff7f27","#fff200","#22b14c","#00a2e8","#fff","#c3c3c3","#b97a57","#ffaec9","#ffc90e","#efe4b0","#b5e61d","#99d9ea"].forEach(c=>{const s=document.createElement("div");s.className="swatch";s.style.background=c;cols.appendChild(s);});
+const fileMenu=document.getElementById("fileMenu");
+document.getElementById("mFile").onclick=()=>{if(demoRunning)return;fileMenu.style.display=fileMenu.style.display==="block"?"none":"block";document.getElementById("subSave").style.display="none";};
+document.getElementById("fmSaveAs").onmouseenter=()=>{document.getElementById("subSave").style.display="block";};
+document.getElementById("fmSaveAs").onclick=()=>{document.getElementById("subSave").style.display="block";};
+let saved={proj:false,png:false},dlgKind=null;
+const dlg=document.getElementById("saveDlg"),dlgName=document.getElementById("dlgName"),dlgWarn=document.getElementById("dlgWarn");
+function openSave(kind){fileMenu.style.display="none";dlgKind=kind;dlgName.value="";dlgWarn.textContent="";
+  document.getElementById("dlgType").textContent=kind==="proj"?"Проект Paint (*.paint)":"PNG (*.png)";dlg.style.display="block";if(!demoRunning)dlgName.focus();}
+function doSave(){
+  const nm=dlgName.value.trim();
+  if(nm.split(/\s+/).filter(Boolean).length<2){dlgWarn.textContent="Назови файл так: Фамилия Имя";return false;}
+  dlg.style.display="none";saved[dlgKind]=true;
+  document.getElementById("ttl").textContent=nm+" – Paint";
+  flash(dlgKind==="proj"?`✔ Сохранено: «${nm}.paint» — проект со всеми слоями.`:`✔ Сохранено: «${nm}.png» — слои склеены в одну картинку.`);
+  updSaveTask();checkTask();return true;
+}
+function updSaveTask(){
+  if(LESSONS[cur].id!=="save"||taskDone)return;
+  document.getElementById("task").innerHTML="<b>Задание:</b> "+LESSONS[cur].task+
+   `<span class="chk">${saved.proj?"✅":"⬜"} Проект Paint</span><span class="chk">${saved.png?"✅":"⬜"} Картинка PNG</span>`;
+}
+document.getElementById("smProj").onclick=()=>{if(!demoRunning)openSave("proj");};
+document.getElementById("smPng").onclick=()=>{if(!demoRunning)openSave("png");};
+document.getElementById("dlgOk").onclick=()=>{if(!demoRunning)doSave();};
+document.getElementById("dlgCancel").onclick=()=>{if(!demoRunning){dlg.style.display="none";flash("Сохранение отменено.");}};
+dlgName.addEventListener("keydown",e=>{if(e.key==="Enter"&&!demoRunning)doSave();e.stopPropagation();});
+function showTip(t){const p=document.getElementById("ptip");p.textContent=t;p.style.left=(cx+14)+"px";p.style.top=(cy+24)+"px";p.style.display="block";}
+function hideTip(){document.getElementById("ptip").style.display="none";}
+
+const capEl=document.getElementById("cap");
+function flash(t){capEl.textContent=t;}
+
+// ===================== уроки =====================
+const FRAME={x:405,y:80,w:330,h:390};
+const LESSONS=[
+ {id:"layers",title:"Слои",
+  steps:["Справа — панель «Слои». Каждая картинка-миниатюра — отдельный слой.","Щёлкни по слою, чтобы сделать его текущим (он обведён синей рамкой).","👁 — скрыть или показать слой.","Перетащи миниатюру выше или ниже — так меняется порядок: верхний слой закрывает нижние.","Правый щелчок по слою → «Удалить слой» — убрать слой совсем."],
+  task:"Сделай так, чтобы сугроб закрывал низ ёлки, а мяч исчез (скрой или удали его слой).",
+  scene:"base"},
+ {id:"rect",title:"Выделение и перемещение",
+  steps:["Сначала выбери СЛОЙ, на котором лежит нужная деталь.","«Выделение» → «Прямоугольная область».","Протяни рамку вокруг детали.","Наведи указатель внутрь рамки и перетащи деталь.","Щёлкни мимо рамки — деталь останется на новом месте."],
+  task:"Пересади одного снегиря на ветку ёлки. Снегири лежат на одном слое!",
+  scene:"base"},
+ {id:"free",title:"Произвольная область",
+  steps:["Если детали стоят близко, прямоугольник захватит кусочек соседней детали.","«Выделение» → «Произвольная область».","Обведи деталь, не отпуская кнопку мыши.","Перетащи выделенную деталь.","Щёлкни мимо — готово."],
+  task:"Снегири сидят близко. Обведи правого снегиря произвольной областью (не задевая соседа) и пересади на ветку.",
+  scene:"close"},
+ {id:"crop",title:"Кадрирование",
+  steps:["Кадрирование — обрезка рисунка: остаётся только выделенная часть.","Выдели прямоугольником часть рисунка, которую нужно оставить.","Нажми «Обрезать» — первый значок в группе «Изображение».","Размер холста стал меньше (смотри внизу окна).","Обрезка действует сразу на все слои."],
+  task:"Обрежь рисунок точно по сиреневой пунктирной рамке.",
+  scene:"crop"},
+ {id:"save",title:"Сохранение",
+  steps:["«Файл» → «Сохранить как».","«Проект Paint» — сохраняются все слои, можно продолжить работу.","«Изображение PNG» — слои склеиваются в одну картинку.","Имя файла: Фамилия Имя → «Сохранить».","Для проверки нужен PNG, проект оставь себе."],
+  task:"Сохрани работу дважды: проектом Paint и картинкой PNG.",
+  scene:"base"}
+];
+let cur=0,practice=false,taskDone=false;
+function buildScene(kind){
+  W=800;H=500;cv.width=W;cv.height=H;uid=0;hist=[];sel=null;cropOff={x:0,y:0};taskDone=false;saved={proj:false,png:false};if(typeof dlg!=="undefined")dlg.style.display="none";document.getElementById("ttl").textContent="Без имени – Paint";
+  const birds=kind==="close"?[[220,175],[300,160]]:[[210,170],[320,195]];
+  layers=[
+    newLayer("Фон",g=>drawBg(g,W,H,kind==="crop"?FRAME:null)),
+    newLayer("Сугроб",g=>drawDrift(g,W,H)),
+    newLayer("Ёлка",g=>drawTree(g,560,440,1.25)),
+    newLayer("Снегири",g=>birds.forEach(b=>drawBird(g,b[0],b[1]))),
+    newLayer("Мяч",g=>drawBall(g,150,420))
+  ];
+  if(kind==="crop"){layers[1].vis=true;}
+  active=layers.length-1;setTool("rect");render();
+}
+function layerIdx(name){return layers.findIndex(L=>L.name===name);}
+function birdOnBranch(){
+  const i=layerIdx("Снегири");if(i<0)return false;
+  // ищем красный цвет грудки в районе ветки
+  const c=ctx2(W,H),g=c.getContext("2d");g.drawImage(layers[i].c,0,0);if(sel&&sel.float&&sel.layerIdx===i)return false;
+  const x0=560+30*1.25-cropOff.x, y0=440-110*1.25-60-cropOff.y, w=130*1.25, h=80;
+  if(x0+w<0||y0+h<0)return false;
+  const d=g.getImageData(Math.max(0,x0),Math.max(0,y0),Math.max(1,Math.min(w,W-x0)),Math.max(1,Math.min(h,H-y0))).data;let n=0;
+  for(let k=0;k<d.length;k+=4)if(d[k]>200&&d[k+1]<80&&d[k+2]<80&&d[k+3]>200)n++;
+  return n>300;
+}
+function checkTask(){
+  if(!practice||taskDone)return;
+  const L=LESSONS[cur];let ok=false;
+  if(L.id==="layers"){const d=layerIdx("Сугроб"),t=layerIdx("Ёлка"),b=layerIdx("Мяч");ok=d>t&&(b<0||!layers[b].vis);}
+  if(L.id==="rect"||L.id==="free"){ok=birdOnBranch();}
+  if(L.id==="save"){ok=saved.proj&&saved.png;}
+  if(L.id==="crop"){ok=Math.abs(cropOff.x-FRAME.x)<=12&&Math.abs(cropOff.y-FRAME.y)<=12&&Math.abs(W-FRAME.w)<=16&&Math.abs(H-FRAME.h)<=16;}
+  if(ok){taskDone=true;const t=document.getElementById("task");t.classList.add("done");t.innerHTML="🎉 <b>Получилось!</b> "+L.task;}
+}
+
+const tabs=document.getElementById("tabs");
+LESSONS.forEach((L,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=(i+1)+". "+L.title;b.onclick=()=>openLesson(i);tabs.appendChild(b);});
+function openLesson(i){
+  if(demoRunning)return;cur=i;
+  [...tabs.children].forEach((b,k)=>b.classList.toggle("on",k===i));
+  const L=LESSONS[i];document.getElementById("lessonTitle").textContent=L.title;
+  document.getElementById("steps").innerHTML=L.steps.map(s=>`<li>${s}</li>`).join("");
+  const t=document.getElementById("task");t.classList.remove("done");t.innerHTML="<b>Задание:</b> "+L.task;
+  practice=true;buildScene(L.scene);updSaveTask();capEl.textContent="Нажми «▶ Показать» — или сразу попробуй сам в окне Paint.";
+}
+function stepOn(n){[...document.getElementById("steps").children].forEach((li,k)=>li.classList.toggle("now",k===n));}
+
+// ===================== показ (демонстрация) =====================
+let demoRunning=false,stopFlag=false;
+const curEl=document.getElementById("cur"),paintEl=document.getElementById("paint"),cfx=document.getElementById("cfx");
+let cx=400,cy=300;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function rel(el){const a=el.getBoundingClientRect(),p=paintEl.getBoundingClientRect();return [a.left-p.left+a.width/2,a.top-p.top+a.height/2];}
+function canvasPt(x,y){const r=cv.getBoundingClientRect(),p=paintEl.getBoundingClientRect();return [r.left-p.left+x*r.width/W,r.top-p.top+y*r.height/H];}
+function setCur(x,y){cx=x;cy=y;curEl.style.left=x+"px";curEl.style.top=y+"px";}
+async function glide(x,y,ms=700,onStep){
+  const x0=cx,y0=cy,t0=performance.now();
+  while(true){if(stopFlag)throw "stop";const t=Math.min(1,(performance.now()-t0)/ms);const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;setCur(x0+(x-x0)*e,y0+(y-y0)*e);if(onStep)onStep(e);if(t>=1)break;await sleep(16);}
+}
+async function click(){cfx.style.left=(cx+3)+"px";cfx.style.top=(cy+3)+"px";cfx.classList.remove("go");void cfx.offsetWidth;cfx.classList.add("go");await sleep(380);}
+async function toEl(el,ms){const [x,y]=rel(el);await glide(x,y,ms);}
+async function say(n,text,ms=900){stepOn(n);capEl.textContent=text;await sleep(ms);}
+function hl(el,on){el.classList.toggle("hl",on);}
+function liEl(i){return lpl.querySelector(`.li[data-i="${i}"]`);}
+async function canvasDrag(x0,y0,x1,y1,ms=900){ // выделение/перемещение мышью на холсте
+  let [a,b]=canvasPt(x0,y0);await glide(a,b,600);pDown(x0,y0);
+  const [c,d]=canvasPt(x1,y1);
+  await glide(c,d,ms,e=>{pMove(x0+(x1-x0)*e,y0+(y1-y0)*e);});
+  pUp(x1,y1);
+}
+async function canvasLasso(pts,ms=1600){
+  let [a,b]=canvasPt(pts[0][0],pts[0][1]);await glide(a,b,600);pDown(pts[0][0],pts[0][1]);
+  const per=ms/pts.length;
+  for(let k=1;k<pts.length;k++){const [p,q]=canvasPt(pts[k][0],pts[k][1]);const px=pts[k-1][0],py=pts[k-1][1];
+    await glide(p,q,per,e=>{pMove(px+(pts[k][0]-px)*e,py+(pts[k][1]-py)*e);});}
+  pUp(pts[pts.length-1][0],pts[pts.length-1][1]);
+}
+async function chooseTool(which){
+  const t=document.getElementById("tSel");await toEl(t,600);hl(t,true);await click();selDD.style.display="block";await sleep(400);
+  const it=document.getElementById(which==="rect"?"ddRect":"ddFree");await toEl(it,500);hl(it,true);await click();hl(it,false);hl(t,false);setTool(which);
+}
+async function pickLayer(name){const i=layerIdx(name);const el=liEl(i);await toEl(el,700);await click();setActive(i);}
+
+const DEMOS={
+ async layers(){
+   await say(0,"Справа — панель «Слои». Каждый слой — как прозрачная плёнка со своей деталью.",1800);
+   await say(1,"Щёлкаем по слою с мячом — он становится текущим.",600);await pickLayer("Мяч");await sleep(500);
+   await say(2,"Значок 👁 скрывает слой. Мяч пропал с рисунка, но слой остался.",500);
+   let i=layerIdx("Мяч");let eye=liEl(i).querySelector(".eye");await toEl(eye,600);hl(eye,true);await click();toggleVis(i);await sleep(1200);
+   await say(3,"Сугроб спрятался за ёлкой. Перетащим слой сугроба выше ёлки.",600);
+   const d=layerIdx("Сугроб");await pickLayer("Сугроб");push();
+   const target=liEl(layerIdx("Ёлка"));const [tx,ty]=rel(target);
+   await glide(tx,ty-20,1000);
+   const L=layers.splice(active,1)[0];const to=layerIdx("Ёлка")+1;layers.splice(to,0,L);active=to;render();
+   await click();await say(3,"Теперь сугроб выше ёлки — он закрывает её низ.",1800);
+   await say(4,"Мяч на зимней картинке лишний. Щёлкаем по его слою ПРАВОЙ кнопкой мыши → «Удалить слой».",500);
+   i=layerIdx("Мяч");const it=liEl(i);await toEl(it,700);await click();setActive(i);
+   {const r=it.getBoundingClientRect(),p=paintEl.getBoundingClientRect();menuPos=[cx-(r.left-p.left),cy-(r.top-p.top)];}menuFor=i;renderLayers();await sleep(500);
+   const del=lpl.querySelector('[data-act="del"]');await toEl(del,500);hl(del,true);await click();menuFor=-1;delLayer(i);
+   await say(4,"Слой удалён. Если ошиблись — Ctrl+Z вернёт всё обратно.",1800);
+ },
+ async rect(){
+   await say(0,"Снегири лежат на слое «Снегири». Сначала выбираем этот слой!",600);await pickLayer("Снегири");await sleep(500);
+   await say(1,"Выделение → Прямоугольная область.",300);await chooseTool("rect");
+   await say(2,"Протягиваем рамку вокруг правого снегиря.",300);await canvasDrag(270,160,370,225,1000);await sleep(500);
+   await say(3,"Наводим указатель внутрь рамки и перетаскиваем снегиря на ветку.",300);
+   await canvasDrag(320,195,320+(560+80*1.25-320),195+(440-125*1.25-20-195),1300);await sleep(400);
+   await say(4,"Щёлкаем мимо рамки — снегирь остался на ветке.",300);
+   const [a,b]=canvasPt(120,90);await glide(a,b,600);await click();commit();await sleep(1200);
+   capEl.textContent="Готово! Если выделить не тот слой — в рамке окажется пусто или фон.";
+ },
+ async free(){
+   await say(0,"Снегири сидят близко — прямоугольник захватит хвост соседа.",1600);
+   await pickLayer("Снегири");
+   await say(1,"Выделение → Произвольная область.",300);await chooseTool("free");
+   await say(2,"Обводим правого снегиря, не отпуская кнопку мыши.",300);
+   const pts=[[258,140],[275,127],[300,132],[335,143],[353,158],[351,180],[322,193],[286,193],[273,178],[269,160],[256,155],[258,140]];
+   await canvasLasso(pts,2200);await sleep(400);
+   await say(3,"Перетаскиваем выделенного снегиря на ветку.",300);
+   await canvasDrag(305,165,660,272,1300);await sleep(400);
+   await say(4,"Щёлкаем мимо — готово.",300);const [a,b]=canvasPt(120,90);await glide(a,b,600);await click();commit();await sleep(1200);
+ },
+ async crop(){
+   await say(0,"Оставим только часть рисунка внутри сиреневой рамки.",1600);
+   await say(1,"Выделяем прямоугольником часть, которую нужно оставить.",300);await chooseTool("rect");
+   await canvasDrag(FRAME.x,FRAME.y,FRAME.x+FRAME.w,FRAME.y+FRAME.h,1300);await sleep(500);
+   await say(2,"Нажимаем «Обрезать» — первый значок в группе «Изображение».",300);
+   const c=document.getElementById("tCrop");await toEl(c,700);hl(c,true);showTip("Обрезать");await sleep(900);await click();hideTip();hl(c,false);crop();await sleep(600);
+   await say(3,"Холст стал меньше: посмотри на размер внизу окна.",300);
+   const s=document.getElementById("stSize");await toEl(s,700);hl(s,true);await sleep(1600);hl(s,false);
+   await say(4,"Обрезались сразу все слои. Ctrl+Z — вернуть как было.",1800);
+ },
+ async save(){
+   const f=document.getElementById("mFile"),sa=document.getElementById("fmSaveAs");
+   async function one(kind,n,text){
+     await say(n,text,300);
+     await toEl(f,700);await click();fileMenu.style.display="block";document.getElementById("subSave").style.display="none";
+     await toEl(sa,600);hl(sa,true);document.getElementById("subSave").style.display="block";await sleep(500);
+     const it=document.getElementById(kind==="proj"?"smProj":"smPng");await toEl(it,700);hl(it,true);await click();hl(it,false);hl(sa,false);
+     openSave(kind);await sleep(500);
+     await say(3,"Пишем имя файла: Фамилия Имя.",300);
+     await toEl(dlgName,600);await click();
+     for(const ch of "Фамилия Имя"){if(stopFlag)throw "stop";dlgName.value+=ch;await sleep(90);}
+     const ok=document.getElementById("dlgOk");await toEl(ok,600);hl(ok,true);await click();hl(ok,false);doSave();await sleep(1500);
+   }
+   await say(0,"Открываем меню «Файл» → «Сохранить как».",900);
+   await one("proj",1,"Сначала «Проект Paint» — сохраняются все слои, работу можно продолжить.");
+   await one("png",2,"Теперь «Изображение PNG» — слои склеиваются в одну картинку.");
+   await say(4,"Для проверки загружаем PNG, а проект оставляем себе.",1800);
+ }
+};
+document.getElementById("bPlay").onclick=async()=>{
+  if(demoRunning)return;
+  practice=false;buildScene(LESSONS[cur].scene);updSaveTask();
+  demoRunning=true;stopFlag=false;["bPlay","bTry"].forEach(id=>document.getElementById(id).disabled=true);
+  curEl.style.display="block";setCur(420,330);
+  try{await DEMOS[LESSONS[cur].id]();}catch(e){}
+  document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
+  curEl.style.display="none";demoRunning=false;stepOn(-1);["bPlay","bTry"].forEach(id=>document.getElementById(id).disabled=false);
+  if(!stopFlag)capEl.textContent="Теперь нажми «✋ Попробовать самому» и выполни задание.";
+};
+document.getElementById("bTry").onclick=()=>{if(demoRunning)return;practice=true;buildScene(LESSONS[cur].scene);
+  const t=document.getElementById("task");t.classList.remove("done");t.innerHTML="<b>Задание:</b> "+LESSONS[cur].task;updSaveTask();capEl.textContent="Твоя очередь! Выполни задание в окне Paint.";};
+document.getElementById("bRe").onclick=()=>{if(demoRunning){stopFlag=true;setTimeout(()=>openLesson(cur),150);return;}openLesson(cur);};
+openLesson(0);
+</script>
+</body>
+</html>
