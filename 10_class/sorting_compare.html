@@ -319,13 +319,9 @@ select,input[type=number],input[type=text]{font:inherit;font-size:18px;padding:5
       <label>Алгоритм:</label>
       <select id="v-alg"><option value="bubble">Пузырьковая</option><option value="selection">Выбором</option><option value="insertion">Вставками</option></select>
       <label>Список:</label>
-      <select id="v-kind"><option value="rand">случайный</option><option value="near">почти отсортированный</option><option value="rev">в обратном порядке</option><option value="sorted">уже отсортированный</option><option value="own">свой</option></select>
+      <select id="v-kind"><option value="rand">случайный</option><option value="near">почти отсортированный</option><option value="rev">в обратном порядке</option><option value="sorted">уже отсортированный</option></select>
       <label>Элементов:</label>
       <select id="v-n"><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
-    </div>
-    <div class="row" id="v-ownrow" style="display:none">
-      <label>Свой список (числа через пробел, от 2 до 10 чисел, от 1 до 99):</label>
-      <input id="v-own" type="text" value="5 3 8 1 4" style="width:260px">
     </div>
     <div class="ctlbar">
     <div class="row">
@@ -615,13 +611,10 @@ const V={arr:[],frames:[],pos:0,timer:null,alg:'bubble',build:0};
 const BAR_H=120, LIFT=95;
 function vMakeList(){
   const kind=document.getElementById('v-kind').value, n=+document.getElementById('v-n').value;
-  document.getElementById('v-ownrow').style.display = kind==='own'?'flex':'none';
   if(kind==='rand') return randDistinct(n);
   if(kind==='near') return nearSorted(n);
   if(kind==='rev') return randDistinct(n).sort((x,y)=>y-x);
-  if(kind==='sorted') return randDistinct(n).sort((x,y)=>x-y);
-  const nums=(document.getElementById('v-own').value.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=99).slice(0,10);
-  return nums.length>=2?nums:[5,3,8,1,4];
+  return randDistinct(n).sort((x,y)=>x-y);
 }
 function vBuild(newList){
   vStop();
@@ -734,9 +727,8 @@ document.getElementById('v-new').onclick=()=>vBuild(true);
 document.getElementById('v-alg').onchange=()=>vBuild(false);
 document.getElementById('v-kind').onchange=()=>vBuild(true);
 document.getElementById('v-n').onchange=()=>vBuild(true);
-document.getElementById('v-own').onchange=()=>vBuild(true);
 document.getElementById('v-all').onclick=()=>{
-  const kinds={rand:'случайный',near:'почти отсортированный',rev:'в обратном порядке',sorted:'уже отсортированный',own:'свой'};
+  const kinds={rand:'случайный',near:'почти отсортированный',rev:'в обратном порядке',sorted:'уже отсортированный'};
   let h='<p>Список: <b>'+fmt(V.arr)+'</b> ('+kinds[document.getElementById('v-kind').value]+'), n = '+V.arr.length+', n(n−1)/2 = '+V.arr.length*(V.arr.length-1)/2+'</p>';
   h+='<table><tr><th class="l">Алгоритм</th><th>Сравнений</th><th>Перестановок</th></tr>';
   const rs={}; ['bubble','selection','insertion'].forEach(a=>rs[a]=runAlg(a,V.arr));
