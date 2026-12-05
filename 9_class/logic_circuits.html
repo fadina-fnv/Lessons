@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Построение логических схем</title>
+<style>
+  :root{
+    --bg:#f2f6fc; --card:#ffffff; --head:#dbe8fa; --line:#c7d6ee; --accent:#2b67c9; --accent2:#e9f1ff;
+    --ok:#22924d; --okbg:#e3f6ea; --bad:#e58a1f; --badbg:#fff1df; --wire:#8c97ab; --on:#16a34a; --text:#1f2a3d;
+    --gate:#fff3b8; --gatestroke:#5a4a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4}
+  header{background:var(--head);border-bottom:2px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:5}
+  .hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  h1{margin:0;font-size:28px;color:#1d4f9e}
+  .who label{font-size:19px;margin-right:6px}
+  .who input,.who select{font-family:inherit;font-size:19px;padding:5px 8px;border:2px solid #a9bfe3;border-radius:8px;background:#fff}
+  .who input{width:220px}
+  .spacer{flex:1}
+  .notation{font-size:18px;display:flex;gap:6px;align-items:center}
+  .notation button{padding:5px 10px;font-size:18px}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  nav button{font-size:18px}
+  button{font-family:inherit;font-size:19px;padding:7px 14px;border-radius:10px;border:2px solid #9db6e0;background:#fff;color:#1d4f9e;cursor:pointer}
+  button:hover{background:var(--accent2)}
+  button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.main:hover{background:#2358ad}
+  button:disabled{opacity:.45;cursor:default}
+  main{max-width:1180px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:18px}
+  .card h2{margin:0 0 8px;color:#1d4f9e;font-size:26px}
+  .card h3{margin:6px 0;color:#1d4f9e}
+  .lead{font-size:21px}
+  .rule{background:#fffbe6;border-left:6px solid #f2c200;padding:8px 12px;border-radius:8px;margin:10px 0;font-size:21px}
+  .note{color:#4b5a73;font-size:18px}
+  .elem{display:grid;grid-template-columns:minmax(300px,1.3fr) minmax(220px,1fr);gap:16px;align-items:center}
+  @media(max-width:760px){.elem{grid-template-columns:1fr}}
+  .tt{border-collapse:collapse;font-size:22px;margin:0 auto}
+  .tt th,.tt td{border:2px solid #b8c9e6;padding:4px 16px;text-align:center}
+  .tt th{background:#e6eefb}
+  .tt tr.row{cursor:pointer}
+  .tt tr.hl td{background:#ffe680;font-weight:bold}
+  .tt td.f1{color:var(--on);font-weight:bold}
+  .meta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:6px}
+  .ansi{display:flex;align-items:center;gap:10px;font-size:17px;color:#4b5a73}
+  svg{overflow:visible}
+  svg text{font-family:"Times New Roman",Times,serif}
+  .w{fill:none;stroke:var(--wire);stroke-width:3}
+  .w.on{stroke:var(--on);stroke-width:4.5;stroke-dasharray:10 7;animation:flow .7s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-17}}
+  .gbox{fill:var(--gate);stroke:var(--gatestroke);stroke-width:2.2}
+  .gbox.hid{fill:#fff;stroke:#2b67c9;stroke-dasharray:6 4;cursor:pointer}
+  .gbox.hid.ok{fill:var(--okbg);stroke:var(--ok);stroke-dasharray:none}
+  .gbox.hid.bad{fill:var(--badbg);stroke:var(--bad);stroke-dasharray:none}
+  .word .gsym{font-size:18px}
+  .gsym{font-size:22px;font-weight:bold;text-anchor:middle;fill:#222;pointer-events:none}
+  .ginv{fill:#fff;stroke:var(--gatestroke);stroke-width:2.2}
+  .cell{fill:#fff;stroke:#2b67c9;stroke-width:2;cursor:pointer}
+  .cell.ok{fill:var(--okbg);stroke:var(--ok)}
+  .cell.bad{fill:var(--badbg);stroke:var(--bad)}
+  .cell.lock{cursor:default}
+  .ctext{font-size:22px;font-weight:bold;text-anchor:middle;pointer-events:none}
+  .cell.dim{opacity:.3}
+  .gbox.pickable{cursor:pointer;stroke:#2b67c9;stroke-width:3}
+  .gbox.pickable:hover{fill:#fff8d6}
+  .gbox.picked{cursor:pointer}
+  .num.badord circle{fill:#e58a1f}
+  .num circle{fill:#2b67c9}
+  .num text{fill:#fff;font-size:16px;font-weight:bold;text-anchor:middle}
+  .tt th small{display:block;font-weight:normal;font-size:17px;white-space:nowrap}
+  .lessonGrade{font-size:24px;background:#fffbe6;border:2px solid #f2c200;border-radius:12px;padding:8px 14px;display:inline-block;margin:6px 0}
+  .corr{font-size:17px;fill:var(--ok);font-weight:bold}
+  .given{font-size:20px;font-weight:bold;fill:#1d4f9e}
+  .lbl{font-size:22px;font-style:italic;font-weight:bold}
+  .sw{cursor:pointer}
+  .sw rect{fill:#e9edf5;stroke:#8c97ab;stroke-width:2}
+  .sw.on rect{fill:#c9f5d8;stroke:var(--on)}
+  .sw text{font-size:22px;font-weight:bold;text-anchor:middle}
+  .outv rect{fill:#e9edf5;stroke:#8c97ab;stroke-width:2}
+  .outv text{font-size:22px;font-weight:bold;text-anchor:middle}
+  .outv.on rect{fill:#c9f5d8;stroke:var(--on);filter:drop-shadow(0 0 6px #22c55e) drop-shadow(0 0 12px #86efac)}
+  .tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .task{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:#fff}
+  .task.ok{border-color:var(--ok);background:var(--okbg)}
+  .task.bad{border-color:var(--bad);background:var(--badbg)}
+  .ab{display:flex;gap:10px;justify-content:center;margin-top:4px}
+  .ab button{font-size:24px;padding:4px 22px;font-weight:bold}
+  .fb{font-size:18px;min-height:24px;margin-top:4px}
+  .fb.ok{color:var(--ok)} .fb.bad{color:#b45f00}
+  .scheme{border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:14px;background:#fff}
+  .scheme.ok{border-color:var(--ok)} .scheme.bad{border-color:var(--bad)}
+  .scheme svg,.task svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .xo{font-family:"Cambria Math","Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:.92em}
+  .srow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-top:6px}
+  .score{font-size:20px;background:var(--accent2);border-radius:10px;padding:6px 12px;display:inline-block}
+  .two{display:grid;grid-template-columns:minmax(300px,1.4fr) minmax(200px,.8fr);gap:14px;align-items:center}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .ttin td.ans{cursor:pointer;min-width:60px;background:#fff;font-weight:bold}
+  .ttin td.ans.ok{background:var(--okbg);color:var(--ok)}
+  .ttin td.ans.bad{background:var(--badbg);color:#b45f00}
+  .m5wrap{display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start}
+  .m5grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .m5side{position:sticky;top:175px;margin:0}
+  .m5side .pool{flex-direction:column;align-items:stretch}
+  .m5side .chip{text-align:center}
+  @media(max-width:860px){.m5wrap{grid-template-columns:1fr}.m5side{position:sticky;bottom:0;top:auto}.m5side .pool{flex-direction:row;flex-wrap:wrap;justify-content:center}}
+  .m5grid .scheme{margin:0}
+  .slot{min-height:46px;border:2px dashed #2b67c9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;margin-top:6px;background:#f7faff}
+  .slot.ok{border:2px solid var(--ok);background:var(--okbg)}
+  .slot.bad{border:2px solid var(--bad);background:var(--badbg)}
+  .slot.target{background:#fff6cc}
+  .pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;min-height:54px}
+  .chip{font-size:23px;padding:6px 14px;border:2px solid #2b67c9;border-radius:10px;background:#fff;color:#1d3f80;cursor:pointer;user-select:none}
+  .chip.sel{background:#ffe680;border-color:#d9a400}
+  .res td,.res th{border:2px solid #b8c9e6;padding:6px 12px;text-align:center}
+  .res{border-collapse:collapse;font-size:20px;margin:8px 0}
+  .res th{background:#e6eefb}
+  .hidden{display:none!important}
+  .demo2{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center}
+  .sum{font-size:26px;text-align:center}
+  .sum b{color:var(--on)}
+  .inst{font-size:19px;color:#2f3d55;margin:0 0 10px}
+
+
+  .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .rtask{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .rtask.ok{border-color:var(--ok);background:var(--okbg)}
+  .rtask.bad{border-color:var(--bad);background:var(--badbg)}
+  .qnum{font-size:16px;color:#4b5a73}
+  .qp{font-size:21px;font-weight:bold}
+  .qv{display:flex;justify-content:center;align-items:center;min-height:60px}
+  .qv svg{max-width:100%;height:auto}
+  .qtext{font-size:22px;background:#f4f8ff;border-left:5px solid #2b67c9;padding:8px 12px;border-radius:8px;width:100%}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{font-size:20px;padding:8px 10px;text-align:center}
+  .opt.sel{background:#ffe680;border-color:#d9a400;color:#1f2a3d}
+  .opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);opacity:1}
+  .opt.wrong{background:var(--badbg);border-color:var(--bad);color:#b45f00;opacity:1}
+  /* блиц */
+  .blitz{max-width:900px;margin:0 auto}
+  .bbar{height:14px;background:#e3e9f4;border-radius:8px;overflow:hidden;margin:8px 0}
+  .bbar div{height:100%;background:#2b67c9;transition:width .2s linear}
+  .bq .qp{font-size:26px} .bq .qtext{font-size:26px}
+  .bq .opt{font-size:26px;padding:14px}
+  .bigmsg{font-size:30px;text-align:center;margin:10px 0}
+  .bstart{text-align:center}
+  .bstart .main{font-size:26px;padding:12px 30px}
+  .errlist li{margin:6px 0}
+  /* клавиатура выражений и конструктор */
+  .exprline{font-size:28px;min-height:52px;border:2px solid #9db6e0;border-radius:10px;background:#fff;padding:6px 12px;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+  .exprline .cursor{display:inline-block;width:2px;height:30px;background:#2b67c9;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .keys button{font-size:24px;min-width:52px;padding:6px 10px}
+  .keys button.op{background:#fff8d6}
+  .builder{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr);gap:14px;align-items:start}
+  @media(max-width:760px){.builder{grid-template-columns:1fr}}
+  .elist{font-size:22px;margin:6px 0}
+  .elist div{padding:3px 0}
+  .addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+  .addrow select{font-family:inherit;font-size:22px;padding:4px 8px;border:2px solid #9db6e0;border-radius:8px}
+  .typebtns{display:flex;flex-wrap:wrap;gap:6px}
+  .typebtns button.sel{background:#ffe680;border-color:#d9a400;color:#1f2a3d}
+  .bigexpr{font-size:28px;font-weight:bold;color:#1d3f80;margin:4px 0 8px}
+  .forest svg{display:block;margin:4px auto;max-width:100%;height:auto}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+
+  .two>div{overflow-x:auto}
+  .rtask.wide{grid-column:span 2}
+  @media(max-width:760px){.rtask.wide{grid-column:auto}}
+  @media(max-width:760px){header{position:static} .m5side{position:static}}
+  .sign .gsym{font-family:"Cambria Math","Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:26px}
+  .lamps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
+  .lampi{width:34px;height:34px;border-radius:50%;border:2px dashed #9db6e0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;color:#7a8599}
+  .lampi.on{background:radial-gradient(circle at 40% 35%,#fff7b0,#ffd400 60%,#e0a800);border:2px solid #d9a400;color:#5a4a00;box-shadow:0 0 12px #ffd400}
+  .lampi.off{background:#c5cbd6;border:2px solid #8c97ab;color:#4b5a73}
+
+</style>
+
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>Построение логических схем</h1>
+    <span class="who"><label for="fio">Фамилия, имя:</label><input id="fio" autocomplete="off" spellcheck="false"></span>
+    <span class="who"><label for="cls">Класс:</label><select id="cls"><option value=""></option><option>9А</option><option>9Б</option><option>9В</option></select></span>
+    <span class="spacer"></span>
+    <span class="notation">Обозначения:
+      <button data-not="gost" class="active">ГОСТ (&amp;, 1, =1)</button>
+      <button data-not="word">Словами (И, ИЛИ…)</button>
+      <button data-not="sign">Знаками (∧, ∨, ¬, ⊕)</button></span>
+  </div>
+  <nav id="nav"><button data-tab="book" class="active">📖 Учебник</button><button data-tab="m1">1. Схема → выражение</button><button data-tab="m2">2. Составь выражение</button><button data-tab="m3">3. Построй схему</button><button data-tab="m4">★ 4. Таблица истинности схемы</button><button data-tab="x1">★ 5. Восстанови схему</button><button data-tab="res">Результаты</button></nav>
+</header>
+<main>
+<section id="book">
+  <div class="card">
+    <h2>Схема и логическое выражение</h2>
+    <p class="lead">Логическую схему можно записать логическим выражением, а выражение — изобразить схемой. Это две записи одного и того же:</p>
+    <ul class="lead">
+      <li>каждая <b>операция</b> выражения — это <b>логический элемент</b> схемы: ∧ — И, ∨ — ИЛИ, ¬ — НЕ, <span class="xo">⊕</span> — исключающее ИЛИ;</li>
+      <li><b>переменные</b> (A, B, C или X, Y, Z) — это <b>входы</b> схемы;</li>
+      <li>значение всего выражения <b>F</b> — это <b>выход</b> схемы.</li>
+    </ul>
+    <div class="rule">Главное правило: <b>порядок выполнения операций в выражении = порядок элементов в схеме слева направо</b>. Первые операции — самые левые элементы. <b>Последняя операция — самый правый элемент</b>, его выход и есть F.</div>
+    <p class="lead">Порядок операций в выражении: ( ), затем ¬, затем ∧, затем ∨ и <span class="xo">⊕</span> (одного уровня — выполняется та, что левее).</p>
+    <p class="note">Подсказка: включите вверху «Обозначения: Знаками (∧, ∨, ¬, <span class="xo">⊕</span>)» — тогда внутри элементов схемы будут те же знаки, что и в выражении.</p>
+  </div>
+
+  <div class="card">
+    <h2>От схемы к выражению</h2>
+    <ol class="lead">
+      <li>Пронумеруйте элементы в порядке выполнения: сначала самые левые (на их входы подаются переменные), последним — самый правый.</li>
+      <li>Для каждого элемента запишите его операцию: на входах — переменные или номера уже выполненных элементов.</li>
+      <li>Подставляйте выражения по номерам, начиная с последнего элемента. Подставленное выражение берите в <b>скобки</b>, если без них порядок операций изменится.</li>
+    </ol>
+    <h3>Пример</h3>
+    <div class="two"><div id="exSvg"></div><div id="exTable"></div></div>
+    <div class="lead" style="margin-top:8px">
+      ① = X ∨ Y &nbsp;&nbsp; ② = X ∧ Y &nbsp;&nbsp; ③ = ¬② = ¬(X ∧ Y)<br>
+      F = ① ∧ ③ = <b>(X ∨ Y) ∧ ¬(X ∧ Y)</b><br>
+      <span class="note">Скобки вокруг X ∨ Y нужны: без них сначала выполнилось бы ∧. Переключайте входы X и Y или нажимайте на строки таблицы — в таблице каждый столбец соответствует одному элементу.</span>
+    </div>
+    <div class="rule">Посмотрите на столбец F: эта схема из элементов И, ИЛИ, НЕ работает так же, как <b>исключающее ИЛИ</b>. Из трёх базовых элементов можно собрать любую логическую схему.</div>
+  </div>
+
+  <div class="card">
+    <h2>От выражения к схеме</h2>
+    <ol class="lead">
+      <li>Расставьте порядок выполнения операций в выражении (скобки, ¬, ∧, ∨ и <span class="xo">⊕</span>).</li>
+      <li>Каждой операции поставьте в соответствие элемент и пронумеруйте элементы в этом порядке.</li>
+      <li>Рисуйте слева направо: сначала элементы, на входы которых подаются переменные, затем те, на которые подаются выходы уже нарисованных элементов. Последний элемент даёт F.</li>
+    </ol>
+    <h3>Пример: F = ¬A ∨ B ∧ C</h3>
+    <p class="lead">Порядок: ① ¬A (отрицание выполняется первым), ② B ∧ C (∧ раньше ∨), ③ ① ∨ ② — последняя операция.</p>
+    <div class="steps" id="exBSteps"></div>
+    <div class="forest" id="exBForest"></div>
+  </div>
+</section>
+
+<section id="m1" class="hidden">
+  <div class="card">
+    <h2>1. Подберите к каждой схеме логическое выражение</h2>
+    <p class="inst">Нажмите на выражение справа, затем на поле под схемой. Чтобы вернуть выражение обратно, нажмите на заполненное поле. Подсказка: последняя операция выражения — самый правый элемент.</p>
+    <div class="srow" style="justify-content:flex-start"><span class="score" id="m1score"></span><button id="m1new">Новые задания</button></div>
+  </div>
+  <div class="m5wrap">
+    <div class="m5grid" id="m1grid"></div>
+    <div class="m5side card"><b>Выражения</b>
+      <div class="pool" id="m1pool"></div>
+      <div class="srow"><button class="main" id="m1check">Проверить</button></div><div class="fb" id="m1fb" style="text-align:center"></div>
+    </div>
+  </div>
+</section>
+
+<section id="m2" class="hidden">
+  <div class="card">
+    <h2>2. Составьте выражение по схеме</h2>
+    <p class="inst">Наберите выражение кнопками под схемой и нажмите «Проверить». Сначала мысленно пронумеруйте элементы в порядке выполнения: самый правый элемент — последняя операция. Не забывайте скобки.</p>
+    <div class="srow" style="justify-content:flex-start"><span class="score" id="m2score"></span><button id="m2new">Новые задания</button></div>
+  </div>
+  <div id="m2list"></div>
+</section>
+
+<section id="m3" class="hidden">
+  <div class="card">
+    <h2>3. Постройте схему по выражению</h2>
+    <p class="inst">Добавляйте элементы по порядку выполнения операций: выберите тип элемента и что подаётся на его входы — переменные или выходы уже добавленных элементов (①, ②…). Схема рисуется сама. Последний добавленный элемент — выход F. Затем нажмите «Проверить».</p>
+    <div class="srow" style="justify-content:flex-start"><span class="score" id="m3score"></span><button id="m3new">Новые задания</button></div>
+  </div>
+  <div id="m3list"></div>
+</section>
+
+<section id="m4" class="hidden">
+  <div class="card">
+    <h2>★ 4. Заполните таблицу истинности для схемы</h2>
+    <p class="inst"><b>Модуль для дополнительной оценки</b> (по желанию, вместе с модулем 5).<br><b>Шаг 1.</b> Расставьте порядок выполнения: нажимайте на элементы схемы по очереди — первый, второй… Элемент можно выполнить, только когда известны сигналы на всех его входах. Последним выполняется самый правый элемент — он даёт F.<br>
+      <b>Шаг 2.</b> Таблица сама получит столбцы в выбранном порядке. Вычислите значения в каждой строке: нажимайте на клетку — 0, затем 1.<br><span class="note">Баллы за схему: верный порядок — 1 балл, +1 если с первой попытки; каждый полностью верный столбец — 1 балл.</span></p>
+    <div class="srow" style="justify-content:flex-start"><span class="score" id="m4score"></span><button id="m4new">Новые задания</button></div>
+  </div>
+  <div id="m4list"></div>
+</section>
+
+<section id="x1" class="hidden">
+  <div class="card">
+    <h2>★ 5. Восстановите схему</h2>
+    <p class="inst"><b>Модуль для дополнительной оценки</b> (по желанию, вместе с модулем 4). Задание повышенной сложности. Некоторые элементы и значения стёрты. Нажимайте на пустой элемент, чтобы выбрать его тип (И, ИЛИ или исключающее ИЛИ). Пустые квадратики заполните значениями 0 или 1. Подсказка — значения, которые уже записаны на проводах.</p>
+    <div class="srow" style="justify-content:flex-start"><span class="score" id="x1score"></span><button id="x1new">Новые задания</button></div>
+  </div>
+  <div id="x1list"></div>
+</section>
+
+<section id="res" class="hidden">
+  <div class="card">
+    <h2>Мои результаты</h2>
+    <div id="resTable"></div>
+    <div class="rule" style="font-size:19px"><b>Как считается оценка.</b><br>
+      • Оценка за модуль = верные ответы ÷ все задания набора × 10 (округление). Нерешённые задания считаются неверными, поэтому доделайте набор до конца.<br>
+      • Можно взять «Новые задания» и попробовать ещё раз — в модуле засчитывается <b>лучший</b> результат.<br>
+      • <b>Обязательная оценка</b> = среднее оценок за модули <b>1, 2 и 3</b>. Невыполненный модуль считается как 0.<br>
+      • <b>Дополнительная оценка ★</b> (по желанию, для тех, кто справится) = среднее оценок за модули <b>4 и 5</b>. Она появляется, когда начат хотя бы один из них; невыполненный модуль считается как 0.<br>
+      • В модуле 4 баллы за схему: верный порядок выполнения — 1 балл, +1 если с первой попытки; каждый полностью верный столбец таблицы — 1 балл.</div>
+    <div class="srow" style="justify-content:flex-start"><button class="main" id="bSend">📤 Отправить результат учителю</button><span class="fb" id="sendMsg"></span></div>
+    <p class="note" style="margin:6px 0 0">Можно отправлять несколько раз: например, после модулей 1–3, а потом ещё раз после модулей 4 и 5. В таблице обновится та же строка.</p>
+    <p class="note" style="margin:14px 0 0"><b>Нет интернета или результат не отправился?</b> Сохраните результаты файлом и загрузите его в Padlet:</p>
+    <div class="srow" style="justify-content:flex-start"><button id="bExport">💾 Сохранить результаты (.txt)</button><span class="fb" id="expMsg"></span></div>
+  </div>
+</section>
+
+</main>
+<script>
+/* ===================== НАСТРОЙКА ОТПРАВКИ В GOOGLE-ТАБЛИЦУ =====================
+   Вставьте между кавычками ссылку веб-приложения Apps Script (…/exec) —
+   ту же, что в logic_elements.html и файле контроля. */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxuN2Qp8Gc-CynTPPNFDhxV2DeTH0qwKcS0OZppFXHTgyL5u6IYTAkaAS0GKXKTm-Kk/exec";
+const LESSON_SHEET = 'Урок Построение схем';           // лист в таблице
+const PAGE_ID = 'LC-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); // код страницы: одна строка на ученика
+
+/* ===================== ОБЩЕЕ ===================== */
+const OPS={
+  AND:{n:2,gost:'&', word:'И',  name:'И', f:(a,b)=>a&b, sign:'∧', prec:2},
+  OR: {n:2,gost:'1', word:'ИЛИ',name:'ИЛИ', f:(a,b)=>a|b, sign:'∨', prec:1},
+  XOR:{n:2,gost:'=1',word:'XOR',name:'исключающее ИЛИ', f:(a,b)=>a^b, sign:'⊕', prec:1},
+  NOT:{n:1,gost:'1', word:'НЕ', name:'НЕ', f:a=>1-a, sign:'¬', prec:3}
+};
+const BIN=['AND','OR','XOR'];
+let NOTATION='gost';
+const R=Math.random;
+const rint=n=>Math.floor(R()*n);
+const pick=a=>a[rint(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const $=id=>document.getElementById(id);
+const XO=str=>String(str).replace(/⊕/g,'<span class="xo">⊕</span>');
+const sym=op=>NOTATION==='gost'?OPS[op].gost:(NOTATION==='sign'?OPS[op].sign:OPS[op].word);
+const invCircle=op=>op==='NOT'&&NOTATION==='gost';
+
+/* деревья: {t:'in',name,val} | {t:'g',op,ch:[..]} */
+const L=(name)=>({t:'in',name});
+const Gt=(op,...ch)=>({t:'g',op,ch});
+function evalT(n,env){ if(n.t==='in') return env[n.name]; const v=n.ch.map(c=>evalT(c,env)); return OPS[n.op].f(...v); }
+function evalWith(n,env,types,leafv){ // для модуля 3
+  if(n.t==='in') return leafv&&leafv[n.id]!==undefined?leafv[n.id]:env[n.name];
+  const v=n.ch.map(c=>evalWith(c,env,types,leafv)); const op=(types&&types[n.id])||n.op; return OPS[op].f(...v);
+}
+function allGates(n,out=[]){ if(n.t==='g'){ n.ch.forEach(c=>allGates(c,out)); out.push(n);} return out; }
+function allLeaves(n,out=[]){ if(n.t==='in') out.push(n); else n.ch.forEach(c=>allLeaves(c,out)); return out; }
+
+/* ===================== РАСКЛАДКА И РИСОВАНИЕ СХЕМ ===================== */
+const LEAF=46, PIN=23, GW=58, COLW=150, LX=74, TOP=56;
+function layoutTree(root){
+  let row=0,id=0;
+  (function rec(n){ n.id=id++;
+    if(n.t==='in'){ n.y=TOP+row*LEAF; row++; n.depth=0; n.outY=n.y; return; }
+    n.ch.forEach(rec);
+    n.depth=1+Math.max(...n.ch.map(c=>c.depth));
+    n.cy = n.ch.length===1 ? n.ch[0].outY : (n.ch[0].outY+n.ch[1].outY)/2;
+    n.outY=n.cy;
+  })(root);
+  root.rows=row; return root;
+}
+const gLeft=c=>LX+64+(c-1)*COLW;
+function outX(n){ if(n.t==='in') return LX; return gLeft(n.depth)+GW+(invCircle(n.op)?12:0); }
+
+/* opt: {lit:env, leafMode:'label'|'value'|'switch', env, cells:{id:{v,st,corr}}, given:{id:v},
+         hid:{id:{v,st}}, hidLeaf:{id:{v,st,corr}}, outLabel, lamp, key} */
+function drawTree(root,opt){
+  const D=root.depth, endX=gLeft(D)+GW+12+(opt.lamp?110:80)+(opt.choice?14:0);
+  const H=TOP+(root.rows-1)*LEAF+50;
+  const env=opt.env||{};
+  const val=n=>evalT(n,env);
+  let s='';
+  // провода
+  (function wires(n){
+    if(n.t==='in') return;
+    n.ch.forEach((c,i)=>{
+      const pinY=n.ch.length===1?n.cy:n.cy+(i?PIN:-PIN), pinX=gLeft(n.depth);
+      const ox=outX(c), oy=c.outY; let d;
+      if(Math.abs(oy-pinY)<0.5) d=`M${ox},${oy}H${pinX}`;
+      else{ const ex=pinX-(n.ch.length===1?24:(i?18:32)); d=`M${ox},${oy}H${ex}V${pinY}H${pinX}`; }
+      const on=opt.lit&&val(c);
+      s+=`<path class="w${on?' on':''}" d="${d}"/>`;
+      wires(c);
+    });
+  })(root);
+  const rox=outX(root), rOn=opt.lit&&val(root);
+  s+=`<path class="w${rOn?' on':''}" d="M${rox},${root.outY}H${endX-(opt.lamp?40:20)}"/>`;
+  // элементы
+  for(const g of allGates(root)){
+    const h=g.ch.length===1?46:70, x=gLeft(g.depth), y=g.cy-h/2;
+    const hid=opt.hid&&opt.hid[g.id];
+    if(hid){
+      s+=`<rect class="gbox hid ${hid.st||''}" data-act="gate" data-id="${g.id}" x="${x}" y="${y}" width="${GW}" height="${h}" rx="3"/>`;
+      s+=`<text class="gsym" x="${x+GW/2}" y="${y+28}">${hid.v?sym(hid.v):'?'}</text>`;
+      if(hid.st==='bad') s+=`<text class="corr" x="${x+GW/2}" y="${y+h+18}" text-anchor="middle">${sym(hid.corr)}</text>`;
+    }else{
+      s+=`<rect class="gbox${opt.pick?(g.num?" picked":" pickable"):""}" ${opt.pick?`data-act="ord" data-id="${g.id}"`:""} x="${x}" y="${y}" width="${GW}" height="${h}" rx="2"/>`;
+      s+=`<text class="gsym" x="${x+GW/2}" y="${y+28}">${sym(g.op)}</text>`;
+      if(invCircle(g.op)) s+=`<circle class="ginv" cx="${x+GW+6}" cy="${g.cy}" r="6"/>`;
+    }
+    if(opt.nums&&g.num){ const bx=outX(g)+16, by=g.outY-20; s+=`<g class="num${opt.badIds&&opt.badIds.includes(g.id)?" badord":""}"><circle cx="${bx}" cy="${by}" r="12"/><text x="${bx}" y="${by+5.5}">${g.num}</text></g>`; }
+    const ox=outX(g);
+    if(opt.choice&&opt.choice.id===g.id){
+      const c=opt.choice;
+      [0,1].forEach((v,k)=>{ const bx=ox+6+k*40, by=g.outY-42; let cls='cell';
+        if(c.ans!==null){ cls+=' lock'; if(v===c.ans) cls+=c.ans===c.corr?' ok':' bad'; else if(c.ans!==c.corr) cls+=' ok'; else cls+=' dim'; }
+        s+=`<rect class="${cls}" data-act="choose" data-v="${v}" x="${bx}" y="${by}" width="34" height="34" rx="5"/><text class="ctext" x="${bx+17}" y="${by+25}">${v}</text>`; });
+    }
+    if(opt.cells&&opt.cells[g.id]) s+=cellSvg(ox+8,g.outY-44,opt.cells[g.id],'cell',g.id);
+    if(opt.given&&opt.given[g.id]!==undefined) s+=`<text class="given" x="${ox+14}" y="${g.outY-9}">${opt.given[g.id]}</text>`;
+    if(opt.lit&&g!==root) s+=`<text class="given" x="${ox+(opt.nums?34:12)}" y="${g.outY-9}" style="fill:${val(g)?'#16a34a':'#7a8599'}">${val(g)}</text>`;
+  }
+  // входы
+  for(const lf of allLeaves(root)){
+    const y=lf.y;
+    if(opt.leafMode==='switch'){
+      const v=env[lf.name];
+      s+=`<text class="lbl" x="${LX-62}" y="${y+8}" text-anchor="middle">${lf.name}</text>`;
+      s+=`<g class="sw${v?' on':''}" data-act="sw" data-name="${lf.name}"><rect x="${LX-44}" y="${y-17}" width="40" height="34" rx="8"/><text x="${LX-24}" y="${y+8}">${v}</text></g>`;
+    }else if(opt.hidLeaf&&opt.hidLeaf[lf.id]){
+      s+=cellSvg(LX-44,y-38,opt.hidLeaf[lf.id],'leaf',lf.id);
+    }else if(opt.leafMode==='value'){
+      s+=`<text class="given" x="${LX-24}" y="${y-8}" text-anchor="middle">${env[lf.name]}</text>`;
+    }else{
+      s+=`<text class="lbl" x="${LX-12}" y="${y+8}" text-anchor="end">${lf.name}</text>`;
+    }
+    if(opt.leafMode!=='label'&&opt.leafMode!=='switch') s+=`<path class="w${opt.lit&&env[lf.name]?' on':''}" d="M${LX-44},${y}H${LX}"/>`;
+  }
+  // выход
+  if(opt.lamp){
+    s+=`<g class="outv${rOn?' on':''}"><rect x="${endX-40}" y="${root.outY-17}" width="40" height="34" rx="8"/><text x="${endX-20}" y="${root.outY+8}">${val(root)}</text></g>`;
+  }
+  if(opt.outLabel) s+=`<text class="lbl" x="${endX-12}" y="${root.outY+8}">${opt.outLabel}</text>`;
+  const W=endX+(opt.outLabel?20:0)+(opt.lamp?18:0);
+  return `<svg class="${NOTATION}" viewBox="0 0 ${W} ${H}" width="${Math.round(W*(opt.scale||1))}" data-key="${opt.key||''}">${s}</svg>`;
+}
+function cellSvg(x,y,c,act,id){
+  const cls=c.st?(c.st+' lock'):'';
+  let s=`<rect class="cell ${cls}" data-act="${act}" data-id="${id}" x="${x}" y="${y}" width="34" height="34" rx="5"/>`;
+  s+=`<text class="ctext" x="${x+17}" y="${y+25}" style="fill:${c.st==='bad'?'#b45f00':'#1f2a3d'}">${c.v===null||c.v===undefined?'':c.v}</text>`;
+  if(c.st==='bad') s+=`<text class="corr" x="${x+40}" y="${y+24}">${c.corr}</text>`;
+  return s;
+}
+
+
+/* ===================== ГЕНЕРАЦИЯ ДЕРЕВЬЕВ ===================== */
+function randTree(nGates,ops,notShare=0.3){
+  // вырастить дерево из nGates элементов
+  const mk=()=>{ const op=R()<notShare?'NOT':pick(ops); return op==='NOT'?Gt('NOT',L('?')):Gt(op,L('?'),L('?')); };
+  let root=Gt(pick(ops),L('?'),L('?')); let cnt=1;
+  while(cnt<nGates){
+    const gs=allGates(root); const g=pick(gs); const i=rint(g.ch.length);
+    if(g.ch[i].t!=='in') continue;
+    let ng=mk(); if(ng.op==='NOT'&&g.op==='NOT') continue;
+    g.ch[i]=ng; cnt++;
+  }
+  return root;
+}
+function nameLeaves(root,vars){
+  const ls=allLeaves(root); let tries=0;
+  while(tries++<200){
+    ls.forEach(l=>l.name=pick(vars));
+    if(vars.every(v=>ls.some(l=>l.name===v)) && allGates(root).every(g=>g.ch.length<2||!(g.ch[0].t==='in'&&g.ch[1].t==='in'&&g.ch[0].name===g.ch[1].name))) return true;
+  }
+  return false;
+}
+function exprStr(n,parent,isRight){
+  if(n.t==='in') return n.name;
+  if(n.op==='NOT'){ const c=n.ch[0]; return '¬'+(c.t==='in'||c.op==='NOT'?exprStr(c):'('+exprStr(c)+')'); }
+  const s=exprStr(n.ch[0],n,false)+' '+OPS[n.op].sign+' '+exprStr(n.ch[1],n,true);
+  if(parent&&parent.op!=='NOT'){ const pp=OPS[parent.op].prec, cp=OPS[n.op].prec;
+    if(cp<pp||(cp===pp&&(isRight||n.op!==parent.op))) return '('+s+')'; }
+  return s;
+}
+
+
+const CIRC=['','①','②','③','④','⑤','⑥'];
+function numberGates(t){ // порядок выполнения: слева направо, сверху вниз
+  const gs=allGates(t).sort((a,b)=>a.depth-b.depth||a.cy-b.cy); gs.forEach((g,k)=>g.num=k+1); return gs;
+}
+function gateHeader(g){
+  const opd=c=>c.t==='in'?c.name:CIRC[c.num];
+  return g.op==='NOT'?'¬'+opd(g.ch[0]):opd(g.ch[0])+' '+OPS[g.op].sign+' '+opd(g.ch[1]);
+}
+function stepsTable(order,vars,rows,root,opts){ // rows: [{env, cells:[{v,st,corr}]}] или режим показа
+  let h=`<table class="tt ${opts.input?'ttin':''}"><tr>${vars.map(v=>`<th>${v}</th>`).join('')}`;
+  order.forEach(g=>{ h+=`<th>${g===root?'F':CIRC[g.num]}<small>${XO(gateHeader(g))}</small></th>`; });
+  h+='</tr>';
+  rows.forEach((r,ri)=>{
+    h+=`<tr class="${opts.input?'':'row'}${opts.hl&&opts.hl(r)?' hl':''}" data-r="${ri}">${vars.map(v=>`<td>${r.env[v]}</td>`).join('')}`;
+    order.forEach((g,ci)=>{
+      if(opts.input){ const c=r.cells[ci]; h+=`<td class="ans ${c.st||''}" data-r="${ri}" data-c="${ci}">${c.v===null?'':c.v}${c.st==='bad'?` <span style="color:#22924d;font-size:16px">(${c.corr})</span>`:''}</td>`; }
+      else{ const v=evalT(g,r.env); h+=`<td class="${v?'f1':''}">${v}</td>`; }
+    });
+    h+='</tr>';
+  });
+  return h+'</table>';
+}
+
+/* ===================== ЗАДАНИЯ «УЗНАЙ ЭЛЕМЕНТ» ===================== */
+const ENAME={AND:'И (конъюнктор)',OR:'ИЛИ (дизъюнктор)',NOT:'НЕ (инвертор)',XOR:'Исключающее ИЛИ'};
+const ANSI={
+  AND:'<path d="M6,4 H26 A18,18 0 0 1 26,40 H6 Z" fill="#fff3b8" stroke="#5a4a00" stroke-width="2"/><path d="M0,12H6M0,32H6M44,22H54" stroke="#5a4a00" stroke-width="2"/>',
+  OR:'<path d="M4,4 Q16,22 4,40 Q34,40 48,22 Q34,4 4,4 Z" fill="#fff3b8" stroke="#5a4a00" stroke-width="2"/><path d="M0,12H9M0,32H9M48,22H56" stroke="#5a4a00" stroke-width="2"/>',
+  XOR:'<path d="M10,4 Q22,22 10,40 Q40,40 52,22 Q40,4 10,4 Z" fill="#fff3b8" stroke="#5a4a00" stroke-width="2"/><path d="M3,4 Q15,22 3,40" fill="none" stroke="#5a4a00" stroke-width="2"/><path d="M0,12H12M0,32H12M52,22H58" stroke="#5a4a00" stroke-width="2"/>',
+  NOT:'<path d="M8,6 L40,22 L8,38 Z" fill="#fff3b8" stroke="#5a4a00" stroke-width="2"/><circle cx="44" cy="22" r="4" fill="#fff" stroke="#5a4a00" stroke-width="2"/><path d="M0,22H8M48,22H58" stroke="#5a4a00" stroke-width="2"/>'
+};
+const DESC={
+  AND:['На выходе 1 только тогда, когда на обоих входах 1.','Если хотя бы на одном входе 0, на выходе 0.','Выполняет логическое умножение (конъюнкцию).'],
+  OR:['На выходе 0 только тогда, когда на обоих входах 0.','Чтобы на выходе была 1, достаточно сигнала 1 хотя бы на одном входе.','Выполняет логическое сложение (дизъюнкцию).'],
+  NOT:['У элемента один вход, а сигнал на выходе противоположен входному.','Превращает 1 в 0, а 0 — в 1.','Выполняет логическое отрицание (инверсию).'],
+  XOR:['На выходе 1, когда сигналы на входах разные.','Если сигналы на входах одинаковые, на выходе 0.','Складывает сигналы по модулю 2: 1 + 1 даёт 0.']
+};
+const TF=[
+  ['Элемент И выдаёт 0, если хотя бы на одном входе 0.',1],
+  ['Элемент ИЛИ выдаёт 1, если на обоих входах 1.',1],
+  ['Исключающее ИЛИ выдаёт 0, если на входах 1 и 1.',1],
+  ['У инвертора (элемента НЕ) один вход.',1],
+  ['Кружок на выходе элемента в схеме по ГОСТ означает инверсию.',1],
+  ['Символ «=1» в прямоугольнике обозначает исключающее ИЛИ.',1],
+  ['Символ «&» в прямоугольнике обозначает элемент И.',1],
+  ['Сигнал 1 означает, что в цепи есть напряжение.',1],
+  ['Элемент ИЛИ выдаёт 0 только тогда, когда на обоих входах 0.',1],
+  ['Элемент ИЛИ выдаёт 1 только тогда, когда на обоих входах 1.',0],
+  ['Элемент И выдаёт 1, если хотя бы на одном входе 1.',0],
+  ['Исключающее ИЛИ выдаёт 1, если на входах 1 и 1.',0],
+  ['У инвертора два входа.',0],
+  ['Символ «=1» в прямоугольнике обозначает элемент И.',0],
+  ['Элемент ИЛИ выдаёт 0, если хотя бы на одном входе 0.',0],
+  ['Элемент НЕ не изменяет сигнал.',0],
+  ['Символ «&» в прямоугольнике обозначает элемент ИЛИ.',0],
+  ['Исключающее ИЛИ выдаёт 1, когда на обоих входах 0.',0]
+];
+const pv=v=>/^-?\d+$/.test(v)?+v:v; // значение ответа: число или название элемента
+const SHORTN={AND:'И',OR:'ИЛИ',NOT:'НЕ',XOR:'исключающее ИЛИ'};
+const OPERN={AND:'конъюнкция (логическое умножение)',OR:'дизъюнкция (логическое сложение)',NOT:'инверсия (отрицание)',XOR:'строгая дизъюнкция (исключающее ИЛИ)'};
+const COMBOS=[[0,0],[0,1],[1,0],[1,1]];
+function nameOpts(){ return shuffle(['AND','OR','NOT','XOR'].map(o=>({label:ENAME[o],value:o}))); }
+function withNot(n,fn){ const k=NOTATION; NOTATION=n; try{ return fn(); } finally{ NOTATION=k; } }
+function gateTree(op){ return layoutTree(op==='NOT'?Gt('NOT',L('A')):Gt(op,L('A'),L('B'))); }
+
+function makeRecog(kind){
+  const op=pick(['AND','OR','NOT','XOR']), op2=pick(BIN);
+  switch(kind){
+    case 'desc': return {kind,prompt:'Какой элемент работает так?',text:pick(DESC[op]),opts:nameOpts(),corr:op};
+    case 'table': return {kind,prompt:'Какому элементу соответствует таблица истинности?',op,opts:nameOpts(),corr:op};
+    case 'symbol': return {kind,prompt:NOTATION==='sign'?'Как называется элемент на схеме?':'Как называется элемент на схеме (обозначение по ГОСТ)?',op,opts:nameOpts(),corr:op};
+    case 'oper': return {kind,prompt:`Какую операцию выполняет элемент «${SHORTN[op]}»?`,op,opts:shuffle(['AND','OR','NOT','XOR'].map(o=>({label:OPERN[o],value:o}))),corr:op};
+    case 'sign': return {kind,prompt:`Каким знаком обозначают операцию элемента «${SHORTN[op]}»?`,op,opts:shuffle(['AND','OR','NOT','XOR'].map(o=>({label:OPS[o].sign,value:o}))),corr:op,big:true};
+    case 'count': return R()<0.5
+      ? {kind,prompt:'Сколько входов у элемента «НЕ» (инвертора)?',opts:[1,2,3,4].map(v=>({label:String(v),value:v})),corr:1}
+      : {kind,prompt:'У какого элемента только один вход?',opts:nameOpts(),corr:'NOT'};
+    case 'ansi': return {kind,prompt:'Так элемент рисуют в зарубежных схемах. Как он называется?',op,opts:nameOpts(),corr:op};
+    case 'inputs': { const v=rint(2); const corr=COMBOS.map((c,i)=>OPS[op2].f(...c)===v?i:-1).filter(i=>i>=0);
+      return {kind,prompt:`При каких сигналах на входах A и B элемент «${ENAME[op2]}» выдаёт <b>${v}</b>? Отметьте все подходящие варианты.`,op:op2,v,multi:true,
+        opts:COMBOS.map((c,i)=>({label:`A = ${c[0]}, B = ${c[1]}`,value:i})),corr}; }
+    case 'tf': { const t=pick(TF); return {kind,prompt:'Верно ли утверждение?',text:t[0],opts:[{label:'Верно',value:1},{label:'Неверно',value:0}],corr:t[1]}; }
+    case 'out': { const a=rint(2), b=rint(2); return {kind,prompt:'Какой сигнал будет на выходе?',op,a,b,opts:[{label:'0',value:0},{label:'1',value:1}],corr:op==='NOT'?1-a:OPS[op].f(a,b)}; }
+  }
+}
+function recogVisual(t){
+  if(t.kind==='desc'||t.kind==='tf') return `<div class="qtext">${t.text}</div>`;
+  if(t.kind==='table'){ const one=t.op==='NOT';
+    let h=`<table class="tt"><tr><th>A</th>${one?'':'<th>B</th>'}<th>F</th></tr>`;
+    (one?[[0],[1]]:COMBOS).forEach(r=>h+=`<tr><td>${r[0]}</td>${one?'':`<td>${r[1]}</td>`}<td>${OPS[t.op].f(...r)}</td></tr>`);
+    return h+'</table>'; }
+  if(t.kind==='symbol') return withNot(NOTATION==='word'?'gost':NOTATION,()=>drawTree(gateTree(t.op),{leafMode:'label',scale:1.2}));
+  if(t.kind==='ansi') return `<svg viewBox="0 0 60 44" width="150" height="110">${ANSI[t.op]}</svg>`;
+  if(t.kind==='inputs') return drawTree(gateTree(t.op),{leafMode:'label',outLabel:'F',scale:1.1});
+  if(t.kind==='out'){ const tr=gateTree(t.op); return drawTree(tr,{leafMode:'value',env:{A:t.a,B:t.b},scale:1.2}); }
+  return '';
+}
+function recogCorrect(t,ans){
+  if(t.multi){ const a=(ans||[]).slice().sort().join(','), c=t.corr.slice().sort().join(','); return a===c; }
+  return ans===t.corr;
+}
+function corrLabel(t){ if(t.multi) return t.corr.map(i=>t.opts.find(o=>o.value===i).label).join('; ');
+  return t.opts.find(o=>o.value===t.corr).label; }
+/* html одного задания. st: {ans, sel(multi), done}; showFb — показывать ли проверку */
+function recogHtml(t,st,i,showFb){
+  const done=st.done, ok=done&&recogCorrect(t,st.ans);
+  let h=`<div class="rtask${t.wide?' wide':''} ${showFb&&done?(ok?'ok':'bad'):''}" data-i="${i}"><div class="qnum">Задание ${i+1}</div><div class="qp">${t.prompt}</div><div class="qv">${recogVisual(t)}</div><div class="opts">`;
+  t.opts.forEach(o=>{
+    let cls='opt';
+    const chosen=t.multi?(st.sel||[]).includes(o.value):st.ans===o.value;
+    if(chosen) cls+=' sel';
+    if(showFb&&done){ const isC=t.multi?t.corr.includes(o.value):o.value===t.corr; if(isC) cls+=' right'; else if(chosen) cls+=' wrong'; }
+    h+=`<button class="${cls}" data-v="${o.value}" ${done?'disabled':''}>${XO(o.label)}</button>`;
+  });
+  h+='</div>';
+  if(t.multi&&!done&&showFb) h+=`<div class="srow"><button class="main" data-answer="${i}">Ответить</button></div>`;
+  if(showFb&&done) h+=`<div class="fb ${ok?'ok':'bad'}">${ok?'Верно!':'Неверно. Правильно: '+corrLabel(t)}</div>`;
+  return h+'</div>';
+}
+
+/* ===================== МОДУЛИ И РЕЗУЛЬТАТЫ ===================== */
+// MODS[key] = {name, group, gen(), render(), stat() -> {ok,all,ans,done}}
+const MODS={}, BEST={}, generated={}, EXTRA_GRADED=[]; // EXTRA_GRADED: {name, get()->{ok,all}|null}
+function reg(key,o){ MODS[key]=Object.assign({group:'main'},o); } // group: 'main' — обязательная оценка, 'extra' — дополнительная
+const g10=(ok,all)=>all?Math.round(10*ok/all):0;
+const groupKeys=g=>Object.keys(MODS).filter(k=>MODS[k].group===g);
+const GROUPS={main:{title:'Обязательная оценка',mods:'модули 1–3'},extra:{title:'Дополнительная оценка ★',mods:'модули 4 и 5, по желанию'}};
+function addRes(m){
+  const st=MODS[m].stat();
+  const cur=g10(st.ok,st.all), b=BEST[m];
+  if(st.ans>0 && (!b || cur>g10(b.ok,b.all) || (cur===g10(b.ok,b.all)&&st.ans>=st.all))) BEST[m]={ok:st.ok,all:st.all};
+  showScore(m);
+}
+function showScore(m){
+  const el=$(m+'score'); if(!el) return;
+  const st=MODS[m].stat(), b=BEST[m];
+  el.innerHTML=`Этот набор: выполнено <b>${st.ans}</b> из <b>${st.all}</b>, верно <b>${st.ok}</b> → оценка <b>${g10(st.ok,st.all)}</b> из 10`+
+    (st.done?'':' <span class="note">(нерешённые считаются неверными)</span>')+
+    (b?` &nbsp;·&nbsp; лучшая в модуле: <b>${g10(b.ok,b.all)}</b>`:'')+
+    ` &nbsp;·&nbsp; <span class="note">${MODS[m].group==='extra'?'входит в дополнительную оценку ★':'входит в обязательную оценку'}</span>`;
+}
+function gradedItems(g='main'){ return [...groupKeys(g).map(k=>({name:MODS[k].name,r:BEST[k]||null})),...(g==='main'?EXTRA_GRADED.map(x=>({name:x.name,r:x.get()})):[])]; }
+function lessonGrade(g='main'){
+  const it=gradedItems(g), done=it.filter(x=>x.r); if(!done.length) return null;
+  return {g:Math.round(done.reduce((s,x)=>s+g10(x.r.ok,x.r.all),0)/it.length), n:done.length, total:it.length};
+}
+function renderRes(){
+  let t='';
+  for(const g of ['main','extra']){
+    const G=GROUPS[g];
+    t+=`<h3 style="margin-top:${g==='main'?6:22}px">${G.title} <span class="note">(${G.mods})</span></h3>`;
+    t+='<table class="res"><tr><th>Модуль</th><th>Лучший результат</th><th>Оценка (из 10)</th></tr>';
+    for(const x of gradedItems(g)){ const b=x.r; t+=`<tr><td style="text-align:left">${x.name}</td><td>${b?`${b.ok} из ${b.all}`:'не начат'}</td><td><b>${b?g10(b.ok,b.all):'—'}</b></td></tr>`; }
+    t+='</table>';
+    const L=lessonGrade(g);
+    t+=L?`<div class="lessonGrade">${G.title}: <b>${L.g}</b> из 10 <span class="note">(среднее по ${L.total} модулям; выполнено: ${L.n} из ${L.total}${L.n<L.total?', невыполненный считается как 0':''})</span></div>`
+        :`<p class="note">${g==='main'?'Пока нет выполненных заданий.':'Дополнительная оценка не выставляется — модули 4 и 5 не начаты.'}</p>`;
+  }
+  if(typeof resExtra==='function') t+=resExtra();
+  $('resTable').innerHTML=t;
+}
+function exportTxt(title){
+  const fio=$('fio').value.trim(), cls=$('cls').value;
+  if(!fio){ $('expMsg').className='fb bad'; $('expMsg').textContent='Введите фамилию и имя вверху страницы.'; $('fio').focus(); return; }
+  const d=new Date();
+  let txt=`${title}\r\nУченик: ${fio}\r\nКласс: ${cls||'—'}\r\nДата: ${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}\r\n\r\n`;
+  for(const g of ['main','extra']){
+    const G=GROUPS[g]; txt+=`${G.title.toUpperCase()} (${G.mods})\r\n`;
+    for(const x of gradedItems(g)){ const b=x.r; txt+=`  ${x.name}: `+(b?`верно ${b.ok} из ${b.all}, оценка ${g10(b.ok,b.all)} из 10`:'не выполнялся')+'\r\n'; }
+    const LG=lessonGrade(g);
+    txt+=`  ${G.title}: ${LG?LG.g+' из 10 (среднее по '+LG.total+' модулям, выполнено: '+LG.n+')':(g==='main'?'—':'не выставляется')}\r\n\r\n`;
+  }
+  if(typeof txtExtra==='function') txt+=txtExtra();
+  const blob=new Blob(['﻿'+txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`${title.replace(/[«»"]/g,'').replace(/\s+/g,'_')}_${fio.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_')}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  $('expMsg').className='fb ok'; $('expMsg').textContent='Файл сохранён.';
+}
+/* отправка результатов учителю: одна строка на ученика, повторная отправка обновляет её */
+async function sendResults(){
+  const msg=$('sendMsg'), btn=$('bSend');
+  const say=(t,ok)=>{ msg.className='fb '+(ok?'ok':'bad'); msg.textContent=t; };
+  const fio=$('fio').value.trim(), cls=$('cls').value;
+  if(!fio){ say('Введите фамилию и имя вверху страницы.'); $('fio').focus(); return; }
+  if(!cls){ say('Выберите класс вверху страницы.'); $('cls').focus(); return; }
+  if(!GOOGLE_SHEET_URL){ say('Отправка не настроена (нет ссылки на таблицу). Сохраните результаты в файл .txt.'); return; }
+  const main=lessonGrade('main'), extra=lessonGrade('extra'), mainItems=gradedItems('main');
+  if(!main&&!extra){ say('Пока нечего отправлять — выполните хотя бы один модуль.'); return; }
+  const notDone=mainItems.filter(x=>!x.r).map(x=>x.name);
+  if(notDone.length&&!confirm('Не выполнены обязательные модули:\n'+notDone.join('\n')+'\n\nОни будут засчитаны как 0. Всё равно отправить?\n(Можно доделать и отправить ещё раз — строка в таблице обновится.)')) return;
+  const d=new Date();
+  const data={type:'lesson',sheet:LESSON_SHEET,id:PAGE_ID,
+    date:d.toLocaleDateString('ru-RU'),time:d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),fio,cls,
+    parts:[...mainItems,...gradedItems('extra')].map(x=>({name:x.name,grade:x.r?g10(x.r.ok,x.r.all):'—'})),
+    gradeTitle:'Обязательная оценка (модули 1–3)',lessonGrade:main?main.g:0,done:main?main.n:0,total:mainItems.length,
+    extra:[{name:'Доп. оценка ★ (модули 4–5)',value:extra?extra.g:'—'}]};
+  const body=JSON.stringify(data), headers={'Content-Type':'text/plain;charset=utf-8'};
+  btn.disabled=true; say('Отправка…',true);
+  const okText=`Результат отправлен учителю (${data.time}): обязательная оценка ${data.lessonGrade}`+(extra?`, дополнительная ★ ${extra.g}`:'')+'.';
+  try{
+    const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',headers,body});
+    const j=await r.json();
+    if(j.ok) say(okText,true);
+    else if(j.busy) say('Таблица сейчас занята — нажмите «Отправить» ещё раз через несколько секунд.');
+    else say('Таблица ответила ошибкой'+(j.error?': '+j.error:'')+'. Сохраните результаты в файл .txt.');
+  }catch(e){
+    // ответ не удалось прочитать (так бывает, если файл открыт с компьютера) — отправляем без подтверждения
+    try{ await fetch(GOOGLE_SHEET_URL,{method:'POST',mode:'no-cors',headers,body}); say(okText+' На всякий случай сохраните и файл .txt.',true); }
+    catch(e2){ say('Нет связи с интернетом. Сохраните результаты в файл .txt и загрузите его в Padlet.'); }
+  }finally{ btn.disabled=false; }
+}
+const cyc=v=>v===null?0:(v===0?1:null); // пусто → 0 → 1 → пусто
+
+/* ===================== НАВИГАЦИЯ ===================== */
+const PAGES={}; // book, res, blitz...
+let cur='book';
+function openTab(t){
+  cur=t;
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==t));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  if(MODS[t]){ const o=MODS[t];
+    if(!generated[t]||o.stat().done){ o.gen(); generated[t]=true; if(o.reset) o.reset(); } // незавершённый набор сохраняется
+    showScore(t); o.render(); }
+  else if(PAGES[t]) PAGES[t]();
+  window.scrollTo(0,0);
+}
+function rerender(){ if(MODS[cur]) MODS[cur].render(); else if(PAGES[cur]) PAGES[cur](); }
+function initNav(){
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+  document.querySelectorAll('[data-not]').forEach(b=>b.onclick=()=>{
+    NOTATION=b.dataset.not; document.querySelectorAll('[data-not]').forEach(x=>x.classList.toggle('active',x===b)); rerender(); });
+  $('fio').value='';
+  openTab('book');
+}
+
+/* ===================== МОДУЛЬ 5 ===================== */
+let M5=null;
+const STRUCT=[
+  (p,q)=>Gt(q,Gt(p,L('A'),L('B')),L('C')),
+  (p,q)=>Gt(q,Gt('NOT',Gt(p,L('A'),L('B'))),L('C')),
+  (p,q)=>Gt('NOT',Gt(q,Gt(p,L('A'),L('B')),L('C'))),
+  (p,q)=>Gt(q,Gt(p,L('A'),L('B')),Gt('NOT',L('C'))),
+  (p,q)=>Gt(q,Gt('NOT',L('A')),Gt(p,L('B'),L('C'))),
+  (p,q)=>Gt(q,L('A'),Gt('NOT',Gt(p,L('B'),L('C')))),
+  (p,q)=>Gt(p,Gt(q,L('A'),L('B')),L('C')),
+  (p,q)=>Gt('NOT',Gt(q,Gt('NOT',L('A')),Gt(p,L('B'),L('C'))))
+];
+function genM5(){
+  for(let att=0;att<100;att++){
+    const [p,q]=shuffle(BIN.slice());
+    const items=shuffle(STRUCT.slice()).slice(0,4).map(f=>{const t=layoutTree(f(p,q)); return {t,expr:exprStr(t)};});
+    if(new Set(items.map(x=>x.expr)).size<4) continue;
+    M5={items,cards:shuffle(items.map((x,i)=>i)),slots:[null,null,null,null],sel:null,checked:false};
+    return;
+  }
+}
+function renderM5(){
+  $('m1grid').innerHTML=XO(M5.items.map((it,i)=>{
+    const c=M5.slots[i]; const st=M5.checked?(c===i?'ok':'bad'):(M5.sel!==null&&c===null?'target':'');
+    return `<div class="scheme"><b>Схема ${i+1}</b>${drawTree(it.t,{leafMode:'label',scale:0.78})}
+      <div class="slot ${st}" data-slot="${i}">${c===null?'<span class="note">нажмите, чтобы вставить</span>':'<span>'+M5.items[c].expr+'</span>'}</div>
+      ${M5.checked&&c!==i?`<div class="fb ok">Правильно: ${it.expr}</div>`:''}</div>`;
+  }).join(''));
+  $('m1pool').innerHTML=XO(M5.cards.filter(c=>!M5.slots.includes(c)).map(c=>`<span class="chip${M5.sel===c?' sel':''}" data-card="${c}">${M5.items[c].expr}</span>`).join('')||'<span class="note">Все выражения расставлены</span>');
+  $('m1check').disabled=M5.checked;
+}
+$('m1pool').addEventListener('click',e=>{ const ch=e.target.closest('[data-card]'); if(!ch||M5.checked) return; const c=+ch.dataset.card; M5.sel=M5.sel===c?null:c; renderM5(); });
+$('m1grid').addEventListener('click',e=>{
+  const sl=e.target.closest('[data-slot]'); if(!sl||M5.checked) return; const i=+sl.dataset.slot;
+  if(M5.slots[i]!==null&&M5.sel===null){ M5.slots[i]=null; }
+  else if(M5.sel!==null){ M5.slots[i]=M5.sel; M5.sel=null; }
+  $('m1fb').textContent=''; renderM5();
+});
+$('m1check').onclick=()=>{
+  if(M5.slots.some(s=>s===null)){ $('m1fb').className='fb bad'; $('m1fb').textContent='Расставьте все выражения.'; return; }
+  let ok=0; M5.slots.forEach((c,i)=>{ if(c===i) ok++; });
+  M5.checked=true; addRes('m1');
+  $('m1fb').className='fb '+(ok===4?'ok':'bad'); $('m1fb').textContent=ok===4?'Все выражения подобраны верно!':`Верно: ${ok} из 4.`;
+  renderM5();
+};
+$('m1new').onclick=()=>{genM5();$('m1fb').textContent='';renderM5();showScore('m1');};
+
+
+let M4=[];
+function genM4one(vars,nG){
+  for(let att=0;att<2000;att++){
+    const t=randTree(nG,BIN,0.35);
+    if(!nameLeaves(t,vars)) continue;
+    layoutTree(t);
+    const gates=allGates(t);
+    if(gates.every(g=>g.ch.every(c=>c.t==='in')||g===t) && gates.length<3) continue;
+    const n=vars.length, envs=[];
+    for(let m=0;m<(1<<n);m++){ const env={}; vars.forEach((v,k)=>env[v]=(m>>(n-1-k))&1); envs.push(env); }
+    const F=envs.map(e=>evalT(t,e)); const ones=F.filter(x=>x).length;
+    if(ones===0||ones===envs.length) continue;
+    if(vars.some(v=>envs.every((e,k)=>F[k]===e[v]))) continue;
+    gates.forEach(g=>g.num=0);
+    return {t,vars,envs,gates,pick:[],orderTry:0,orderOk:null,orderMsg:'',badIds:[],rows:null,order:null,checked:false};
+  }
+}
+function genM4(){ M4=[genM4one(['X','Y'],3),genM4one(['X','Y'],3),genM4one(['X','Y','Z'],4)].filter(Boolean); }
+function colsOk(sc){ return sc.order.filter((g,ci)=>sc.rows.every(r=>r.cells[ci].st==='ok')).length; }
+function checkOrder(s){ // корректен, если все входы-элементы выполнены раньше
+  const pos={}; s.pick.forEach((id,k)=>pos[id]=k);
+  const bad=[];
+  s.pick.forEach(id=>{ const g=s.gates.find(x=>x.id===id);
+    g.ch.forEach(c=>{ if(c.t==='g'&&pos[c.id]>pos[id]) bad.push({g,c}); }); });
+  return bad;
+}
+function renderM4(){
+  $('m4list').innerHTML=M4.map((s,i)=>{
+    const ok=s.checked&&s.orderOk&&s.rows.every(r=>r.cells.every(c=>c.st==='ok'));
+    const picking=!s.rows;
+    let right;
+    if(picking){
+      right=`<div class="note" style="font-size:20px">Нажимайте на элементы схемы в порядке выполнения.<br>Выбрано: <b>${s.pick.length}</b> из <b>${s.gates.length}</b></div>`+
+        (s.orderMsg?`<div class="fb bad">${s.orderMsg}</div>`:'')+
+        (s.pick.length?`<div class="srow" style="justify-content:flex-start"><button data-reset="${i}">Сбросить порядок</button></div>`:'');
+    }else right=stepsTable(s.order,s.vars,s.rows,s.t,{input:true});
+    const orderLine=s.orderOk===null?'':(s.orderTry===1?'<span class="fb ok">Порядок выполнения верный с первой попытки: 2 балла</span>':'<span class="fb bad">Порядок верный, но не с первой попытки: 1 балл</span>');
+    return `<div class="scheme ${s.checked?(ok?'ok':'bad'):''}" data-i="${i}"><b>Схема ${i+1}</b>
+      <div class="two"><div>${drawTree(s.t,{leafMode:'label',outLabel:'F',nums:true,pick:picking,badIds:s.badIds,scale:1.1})}</div><div>${right}</div></div>
+      <div class="srow">${orderLine}</div>
+      ${picking?'':`<div class="srow">${s.checked?`<span class="fb ${ok?'ok':'bad'}">${ok?'Таблица заполнена верно!':`Верных столбцов: ${colsOk(s)} из ${s.order.length}. Правильные значения — в скобках.`}</span>`:`<button class="main" data-chk="${i}">Проверить таблицу</button><span class="fb bad" id="m4w${i}"></span>`}</div>`}</div>`;
+  }).join('');
+}
+$('m4list').addEventListener('click',e=>{
+  const sc=e.target.closest('.scheme'); if(!sc) return; const i=+sc.dataset.i, s=M4[i];
+  const og=e.target.closest('[data-act="ord"]');
+  if(og&&!s.rows){
+    const g=s.gates.find(x=>x.id===+og.dataset.id);
+    if(g.num){ // убрать этот и следующие номера
+      const k=s.pick.indexOf(g.id); s.pick.slice(k).forEach(id=>s.gates.find(x=>x.id===id).num=0); s.pick=s.pick.slice(0,k);
+    }else{ s.pick.push(g.id); g.num=s.pick.length; }
+    s.badIds=[]; s.orderMsg='';
+    if(s.pick.length===s.gates.length){
+      s.orderTry++;
+      const bad=checkOrder(s);
+      if(bad.length){
+        s.badIds=bad.map(b=>b.g.id);
+        const b0=bad[0];
+        s.orderMsg=`Неверно: элемент ${CIRC[b0.g.num]} нельзя выполнить раньше ${CIRC[b0.c.num]} — на его вход подаётся результат ${CIRC[b0.c.num]}. Нажмите на элемент, чтобы снять номер, или «Сбросить порядок».`;
+      }else{
+        s.orderOk=true;
+        s.order=s.pick.map(id=>s.gates.find(x=>x.id===id));
+        s.rows=s.envs.map(env=>({env,cells:s.order.map(g=>({v:null,st:null,corr:evalT(g,env)}))}));
+        addRes('m4');
+      }
+    }
+    renderM4(); return;
+  }
+  if(e.target.closest('[data-reset]')){ s.pick=[]; s.gates.forEach(g=>g.num=0); s.badIds=[]; s.orderMsg=''; renderM4(); return; }
+  const td=e.target.closest('td[data-c]');
+  if(td&&s.rows&&!s.checked){ const c=s.rows[+td.dataset.r].cells[+td.dataset.c]; c.v=c.v===null?0:(c.v===0?1:null); renderM4(); return; }
+  const b=e.target.closest('[data-chk]');
+  if(b){ const cs=s.rows.flatMap(r=>r.cells);
+    if(cs.some(c=>c.v===null)){ $('m4w'+i).textContent='Заполните все столбцы таблицы.'; return; }
+    cs.forEach(c=>c.st=c.v===c.corr?'ok':'bad');
+    s.checked=true; renderM4(); addRes('m4'); }
+});
+$('m4new').onclick=()=>{genM4();renderM4();showScore('m4');};
+
+
+/* ===================== МОДУЛЬ 3 ===================== */
+let M3=[];
+function genM3one(nG){
+  for(let att=0;att<3000;att++){
+    const t=randTree(nG,BIN,0.3);
+    allLeaves(t).forEach((l,i)=>l.name='v'+i);
+    layoutTree(t);
+    const env={}; allLeaves(t).forEach(l=>env[l.name]=rint(2));
+    const gates=allGates(t), bins=gates.filter(g=>g.op!=='NOT'), leaves=allLeaves(t);
+    const nh=nG>=4?2:1;
+    if(bins.length<nh) continue;
+    const hidG=shuffle(bins.slice()).slice(0,nh);
+    const hidL=R()<0.6?[pick(leaves)]:[];
+    const nonRoot=gates.filter(g=>g!==t);
+    const giv=shuffle(nonRoot.slice()).slice(0,1+rint(Math.min(3,nonRoot.length)));
+    const given={}; giv.forEach(g=>given[g.id]=evalT(g,env));
+    // проверка единственности
+    let sols=0;
+    const nT=Math.pow(3,hidG.length), nL=1<<hidL.length;
+    for(let a=0;a<nT;a++) for(let b=0;b<nL;b++){
+      const types={}; let x=a; hidG.forEach(g=>{types[g.id]=BIN[x%3]; x=Math.floor(x/3);});
+      const lv={}; hidL.forEach((l,k)=>lv[l.id]=(b>>k)&1);
+      if(giv.every(g=>evalWith(g,env,types,lv)===given[g.id])) sols++;
+      if(sols>1) break;
+    }
+    if(sols!==1) continue;
+    // в каждом невидимом элементе должна быть подсказка: его выход или выход потомка известен
+    const asked=gates.filter(g=>given[g.id]===undefined);
+    if(asked.length<2) continue;
+    const cells={}; asked.forEach(g=>cells[g.id]={v:null,st:null,corr:evalT(g,env)});
+    const hid={}; hidG.forEach(g=>hid[g.id]={v:null,st:null,corr:g.op});
+    const hidLeaf={}; hidL.forEach(l=>hidLeaf[l.id]={v:null,st:null,corr:env[l.name]});
+    return {t,env,cells,given,hid,hidLeaf,checked:false};
+  }
+  return null;
+}
+function genM3(){ M3=[3,4,5].map(k=>genM3one(k)||genM3one(k)||genM3one(k-1)).filter(Boolean); }
+function renderM3(){
+  $('x1list').innerHTML=M3.map((s,i)=>{
+    const all=[...Object.values(s.cells),...Object.values(s.hid),...Object.values(s.hidLeaf)];
+    const ok=s.checked&&all.every(c=>c.st==='ok');
+    return `<div class="scheme ${s.checked?(ok?'ok':'bad'):''}" data-i="${i}">
+      <b>Схема ${i+1}</b>${drawTree(s.t,{leafMode:'value',env:s.env,cells:s.cells,given:s.given,hid:s.hid,hidLeaf:s.hidLeaf,scale:1.2})}
+      <div class="srow">${s.checked?`<span class="fb ${ok?'ok':'bad'}">${ok?'Схема восстановлена верно!':'Есть ошибки — правильные ответы показаны зелёным.'}</span>`:`<button class="main" data-chk="${i}">Проверить</button><span class="fb bad" id="x1w${i}"></span>`}</div></div>`;
+  }).join('');
+}
+$('x1list').addEventListener('click',e=>{
+  const sc=e.target.closest('.scheme'); if(!sc) return; const i=+sc.dataset.i, s=M3[i];
+  const el=e.target.closest('[data-act]');
+  if(el&&!s.checked){
+    const id=el.dataset.id;
+    if(el.dataset.act==='gate'){ const h=s.hid[id]; const k=h.v?BIN.indexOf(h.v):-1; h.v=BIN[(k+1)%3]; }
+    else{ const c=el.dataset.act==='leaf'?s.hidLeaf[id]:s.cells[id]; c.v=c.v===null?0:(c.v===0?1:null); }
+    renderM3(); return;
+  }
+  const b=e.target.closest('[data-chk]');
+  if(b){ const all=[...Object.values(s.cells),...Object.values(s.hid),...Object.values(s.hidLeaf)];
+    if(all.some(c=>c.v===null)){ $('x1w'+i).textContent='Заполните все пустые элементы и ячейки.'; return; }
+    let ok=0; all.forEach(c=>{c.st=c.v===c.corr?'ok':'bad'; if(c.st==='ok') ok++;});
+    s.checked=true; renderM3(); addRes('x1'); }
+});
+$('x1new').onclick=()=>{genM3();renderM3();showScore('x1');};
+
+
+/* ===================== ОБЩИЕ ФУНКЦИИ ДЛЯ СХЕМ И ВЫРАЖЕНИЙ ===================== */
+function opCount(t){ const c={AND:0,OR:0,XOR:0,NOT:0}; allGates(t).forEach(g=>c[g.op]++); return JSON.stringify(c); }
+function leafCount(t){ const c={}; allLeaves(t).forEach(l=>c[l.name]=(c[l.name]||0)+1); return Object.keys(c).sort().map(k=>k+c[k]).join(','); }
+function varsOf(t){ return [...new Set(allLeaves(t).map(l=>l.name))].sort(); }
+function sameFn(a,b){ const vs=[...new Set([...varsOf(a),...varsOf(b)])];
+  for(let m=0;m<(1<<vs.length);m++){ const env={}; vs.forEach((v,k)=>env[v]=(m>>k)&1); if(evalT(a,env)!==evalT(b,env)) return false; } return true; }
+function sameScheme(a,b){ return sameFn(a,b)&&opCount(a)===opCount(b)&&leafCount(a)===leafCount(b); }
+function cloneT(t){ return t.t==='in'?L(t.name):Gt(t.op,...t.ch.map(cloneT)); }
+function genExprTree(nG){
+  for(let a=0;a<500;a++){
+    const t=randTree(nG,BIN,0.35); const n=allLeaves(t).length;
+    if(!nameLeaves(t,['A','B','C'].slice(0,Math.min(3,n)))) continue;
+    return t;
+  }
+}
+/* элементы конструктора: [{op, ins:['A' | '#k']}] */
+const refName=r=>r[0]==='#'?CIRC[+r.slice(1)+1]:r;
+function elemExpr(e){ return e.op==='NOT'?'¬'+refName(e.ins[0]):refName(e.ins[0])+' '+OPS[e.op].sign+' '+refName(e.ins[1]); }
+function elemsToTree(elems,k){ const e=elems[k]; const n=Gt(e.op,...e.ins.map(r=>r[0]==='#'?elemsToTree(elems,+r.slice(1)):L(r))); n.num=k+1; return n; }
+function drawElems(elems,scale){
+  if(!elems.length) return '<p class="note" style="text-align:center">Здесь появится схема</p>';
+  const used=new Set(); elems.forEach(e=>e.ins.forEach(r=>{ if(r[0]==='#') used.add(+r.slice(1)); }));
+  let h='';
+  elems.forEach((e,k)=>{ if(used.has(k)) return;
+    const t=layoutTree(elemsToTree(elems,k));
+    h+=drawTree(t,{leafMode:'label',nums:true,outLabel:k===elems.length-1?'F':null,scale:scale||1}); });
+  return h;
+}
+function reachable(elems){ const seen=new Set(); (function go(k){ if(seen.has(k)) return; seen.add(k); elems[k].ins.forEach(r=>{ if(r[0]==='#') go(+r.slice(1)); }); })(elems.length-1); return seen; }
+function stepsOf(t){ const c=layoutTree(cloneT(t)); const order=numberGates(c); return {tree:c,lines:order.map(g=>`${CIRC[g.num]} = ${gateHeader(g)}`)}; }
+
+/* ===================== УЧЕБНИК ===================== */
+const exTree=layoutTree(Gt('AND',Gt('OR',L('X'),L('Y')),Gt('NOT',Gt('AND',L('X'),L('Y')))));
+const exOrder=numberGates(exTree); const exEnv={X:1,Y:0};
+const exRows=[[0,0],[0,1],[1,0],[1,1]].map(([x,y])=>({env:{X:x,Y:y}}));
+const exB=[{op:'NOT',ins:['A']},{op:'AND',ins:['B','C']},{op:'OR',ins:['#0','#1']}];
+const exBText=['Шаг 1. ① = ¬A — элемент НЕ, на вход подаётся A.','Шаг 2. ② = B ∧ C — элемент И, на входы подаются B и C.','Шаг 3. ③ = ① ∨ ② — элемент ИЛИ соединяет выходы ① и ②. Это последняя операция, его выход — F.'];
+let exBStep=3;
+function renderBook(){
+  $('exSvg').innerHTML=drawTree(exTree,{lit:true,env:exEnv,leafMode:'switch',lamp:true,nums:true,key:'ex',scale:1.05});
+  $('exTable').innerHTML=stepsTable(exOrder,['X','Y'],exRows,exTree,{hl:r=>r.env.X===exEnv.X&&r.env.Y===exEnv.Y});
+  $('exBSteps').innerHTML=[1,2,3].map(k=>`<button data-exb="${k}" class="${k===exBStep?'active':''}">Шаг ${k}</button>`).join('');
+  $('exBForest').innerHTML=`<p class="lead">${XO(exBText[exBStep-1])}</p>`+drawElems(exB.slice(0,exBStep),1.1);
+}
+$('book').addEventListener('click',e=>{
+  const sw=e.target.closest('[data-act="sw"]'); if(sw){ exEnv[sw.dataset.name]^=1; renderBook(); return; }
+  const tr=e.target.closest('#exTable tr.row'); if(tr){ const r=exRows[+tr.dataset.r]; exEnv.X=r.env.X; exEnv.Y=r.env.Y; renderBook(); return; }
+  const b=e.target.closest('[data-exb]'); if(b){ exBStep=+b.dataset.exb; renderBook(); }
+});
+
+/* ===================== М1. СХЕМА → ВЫРАЖЕНИЕ (ВЫБОР) ===================== */
+reg('m1',{name:'1. Схема → выражение',gen:genM5,render:renderM5,
+  reset(){ $('m1fb').textContent=''; },
+  stat(){ const ch=!!(M5&&M5.checked); return {all:4,ans:ch?4:0,ok:ch?M5.slots.filter((c,i)=>c===i).length:0,done:ch}; }});
+
+/* ===================== М2. СОСТАВЬ ВЫРАЖЕНИЕ ===================== */
+let E2=[];
+const KEYS2=['¬','∧','∨','⊕','(',')'];
+function fmtToks(toks){ return toks.map(t=>['∧','∨','⊕'].includes(t)?' '+t+' ':t).join(''); }
+function parseToks(tk){
+  let i=0; const peek=()=>tk[i];
+  function pOr(){ let l=pAnd(); while(peek()==='∨'||peek()==='⊕'){ const op=tk[i++]; l=Gt(op==='∨'?'OR':'XOR',l,pAnd()); } return l; }
+  function pAnd(){ let l=pNot(); while(peek()==='∧'){ i++; l=Gt('AND',l,pNot()); } return l; }
+  function pNot(){ if(peek()==='¬'){ i++; return Gt('NOT',pNot()); } return pAtom(); }
+  function pAtom(){ const t=tk[i];
+    if(t==='('){ i++; const e=pOr(); if(tk[i]!==')') throw 'не хватает закрывающей скобки «)»'; i++; return e; }
+    if(/^[A-Z]$/.test(t||'')){ i++; return L(t); }
+    throw t===undefined?'выражение не закончено':`неожиданный символ «${t}»`; }
+  if(!tk.length) throw 'выражение пустое';
+  const e=pOr(); if(i<tk.length) throw `лишний символ «${tk[i]}»`; return e;
+}
+reg('m2',{name:'2. Составь выражение',
+  gen(){ E2=[2,3,3].map(n=>{ const t=layoutTree(genExprTree(n)); return {t,vars:varsOf(t),toks:[],checked:false,ok:false,msg:''}; }); },
+  stat(){ const d=E2.filter(x=>x.checked); return {all:E2.length,ans:d.length,ok:d.filter(x=>x.ok).length,done:d.length===E2.length}; },
+  render(){
+    $('m2list').innerHTML=E2.map((x,i)=>`<div class="scheme ${x.checked?(x.ok?'ok':'bad'):''}" data-i="${i}"><b>Схема ${i+1}</b>
+      ${drawTree(x.t,{leafMode:'label',outLabel:'F',scale:1.1})}
+      <div class="exprline"><span style="white-space:pre">F = ${XO(fmtToks(x.toks))}</span>${x.checked?'':'<span class="cursor"></span>'}</div>
+      ${x.checked?'':`<div class="keys">${x.vars.map(v=>`<button data-k="${v}">${v}</button>`).join('')}${KEYS2.map(k=>`<button class="op" data-k="${k}">${XO(k)}</button>`).join('')}<button data-k="BS">⌫</button><button data-k="CLR">Очистить</button></div>`}
+      <div class="srow">${x.checked?`<span class="fb ${x.ok?'ok':'bad'}">${x.ok?'Верно!':`Неверно. ${x.msg}Правильно: F = ${XO(exprStr(x.t))}`}</span>`:`<button class="main" data-chk="${i}">Проверить</button><span class="fb bad">${x.msg}</span>`}</div></div>`).join('');
+  }
+});
+$('m2list').addEventListener('click',e=>{
+  const sc=e.target.closest('.scheme'); if(!sc) return; const x=E2[+sc.dataset.i]; if(x.checked) return;
+  const k=e.target.closest('[data-k]');
+  if(k){ const v=k.dataset.k; if(v==='BS') x.toks.pop(); else if(v==='CLR') x.toks=[]; else x.toks.push(v); x.msg=''; MODS.m2.render(); return; }
+  if(e.target.closest('[data-chk]')){
+    let p; try{ p=parseToks(x.toks); }catch(err){ x.msg='Ошибка в записи: '+err+'.'; MODS.m2.render(); return; }
+    x.ok=sameScheme(p,x.t); x.checked=true;
+    x.msg=x.ok?'':(sameFn(p,x.t)?'Ваше выражение даёт ту же таблицу истинности, но не соответствует элементам этой схемы. ':'');
+    MODS.m2.render(); addRes('m2'); }
+});
+$('m2new').onclick=()=>{ MODS.m2.gen(); MODS.m2.render(); showScore('m2'); };
+
+/* ===================== М3. ПОСТРОЙ СХЕМУ ===================== */
+let E3=[];
+const SHORT={AND:'И',OR:'ИЛИ',NOT:'НЕ',XOR:'искл. ИЛИ'};
+reg('m3',{name:'3. Построй схему',
+  gen(){ E3=[2,3,3].map(n=>{ const t=genExprTree(n); return {t,expr:exprStr(t),vars:varsOf(t),elems:[],type:null,ins:['',''],checked:false,ok:false,msg:''}; }); },
+  stat(){ const d=E3.filter(x=>x.checked); return {all:E3.length,ans:d.length,ok:d.filter(x=>x.ok).length,done:d.length===E3.length}; },
+  render(){
+    $('m3list').innerHTML=E3.map((x,i)=>{
+      const opts=['<option value="">вход…</option>',...x.vars.map(v=>`<option value="${v}">${v}</option>`),...x.elems.map((e,k)=>`<option value="#${k}">${CIRC[k+1]}</option>`)];
+      const sel=(j)=>`<select data-in="${j}">${opts.map(o=>o.replace(`value="${x.ins[j]}"`,`value="${x.ins[j]}" selected`)).join('')}</select>`;
+      const n=x.type?OPS[x.type].n:0;
+      let corr='';
+      if(x.checked&&!x.ok){ const s=stepsOf(x.t); corr=`<div class="card" style="margin:8px 0 0;background:#f7fff9"><b>Правильная схема:</b> ${XO(s.lines.join(' &nbsp; '))}${drawTree(s.tree,{leafMode:'label',nums:true,outLabel:'F',scale:1})}</div>`; }
+      return `<div class="scheme ${x.checked?(x.ok?'ok':'bad'):''}" data-i="${i}">
+        <div class="bigexpr">${i+1}) F = ${XO(x.expr)}</div>
+        <div class="builder"><div>
+          <b>Элементы схемы:</b>
+          <div class="elist">${x.elems.length?x.elems.map((e,k)=>`<div>${CIRC[k+1]} = ${XO(elemExpr(e))} <span class="note">(${SHORT[e.op]})</span></div>`).join(''):'<span class="note">пока нет</span>'}</div>
+          ${x.checked?'':`<div class="note">Новый элемент ${CIRC[x.elems.length+1]||''}: выберите тип</div>
+            <div class="typebtns">${['AND','OR','NOT','XOR'].map(op=>`<button data-type="${op}" class="${x.type===op?'sel':''}">${XO(sym(op))} — ${SHORT[op]}</button>`).join('')}</div>
+            ${x.type?`<div class="addrow">${n===1?'вход: '+sel(0):'входы: '+sel(0)+sel(1)}</div>`:''}
+            <div class="addrow"><button class="main" data-add>Добавить элемент</button>${x.elems.length?'<button data-del>Удалить последний</button>':''}</div>`}
+        </div><div class="forest">${drawElems(x.elems,1)}</div></div>
+        ${corr}
+        <div class="srow">${x.checked?`<span class="fb ${x.ok?'ok':'bad'}">${x.ok?'Схема построена верно!':'Схема не соответствует выражению.'}</span>`:`<button class="main" data-chk="${i}">Проверить</button>`}<span class="fb bad">${x.msg}</span></div></div>`;
+    }).join('');
+  }
+});
+$('m3list').addEventListener('change',e=>{
+  const s=e.target.closest('select[data-in]'); if(!s) return; const x=E3[+s.closest('.scheme').dataset.i]; x.ins[+s.dataset.in]=s.value; x.msg='';
+});
+$('m3list').addEventListener('click',e=>{
+  const sc=e.target.closest('.scheme'); if(!sc) return; const x=E3[+sc.dataset.i]; if(x.checked) return;
+  const tb=e.target.closest('[data-type]');
+  if(tb){ x.type=tb.dataset.type; x.msg=''; MODS.m3.render(); return; }
+  if(e.target.closest('[data-add]')){
+    if(!x.type){ x.msg='Выберите тип элемента.'; MODS.m3.render(); return; }
+    const n=OPS[x.type].n, ins=x.ins.slice(0,n);
+    if(ins.some(v=>!v)){ x.msg=n===1?'Выберите, что подаётся на вход.':'Выберите, что подаётся на оба входа.'; MODS.m3.render(); return; }
+    if(n===2&&ins[0]===ins[1]){ x.msg='На два входа подан один и тот же сигнал — так не бывает в этих выражениях.'; MODS.m3.render(); return; }
+    x.elems.push({op:x.type,ins}); x.type=null; x.ins=['','']; x.msg=''; MODS.m3.render(); return; }
+  if(e.target.closest('[data-del]')){
+    x.elems.pop(); x.msg=''; MODS.m3.render(); return; }
+  if(e.target.closest('[data-chk]')){
+    if(!x.elems.length){ x.msg='Добавьте элементы схемы.'; MODS.m3.render(); return; }
+    const r=reachable(x.elems), un=x.elems.map((e,k)=>k).filter(k=>!r.has(k));
+    if(un.length){ x.msg=`Элемент ${un.map(k=>CIRC[k+1]).join(', ')} не подключён к выходу F. Последний элемент должен использовать выходы всех предыдущих (напрямую или через другие элементы).`; MODS.m3.render(); return; }
+    x.ok=sameScheme(elemsToTree(x.elems,x.elems.length-1),x.t); x.checked=true; x.msg='';
+    MODS.m3.render(); addRes('m3'); }
+});
+$('m3new').onclick=()=>{ MODS.m3.gen(); MODS.m3.render(); showScore('m3'); };
+
+/* ===================== М4 и ★ ===================== */
+reg('m4',{name:'★ 4. Таблица истинности схемы',group:'extra',gen:genM4,render:renderM4,
+  stat(){ let all=0,ans=0,ok=0; M4.forEach(sc=>{ const ng=sc.gates.length; all+=2+ng; if(sc.orderOk){ ans+=2; ok+=1+(sc.orderTry===1?1:0); } if(sc.checked){ ans+=ng; ok+=colsOk(sc); } }); return {all,ans,ok,done:M4.every(sc=>sc.checked)}; }});
+reg('x1',{name:'★ 5. Восстанови схему',group:'extra',gen:genM3,render:renderM3,
+  stat(){ let all=0,ans=0,ok=0; M3.forEach(sc=>{ const it=[...Object.values(sc.cells),...Object.values(sc.hid),...Object.values(sc.hidLeaf)]; all+=it.length; if(sc.checked){ ans+=it.length; ok+=it.filter(c=>c.st==='ok').length; } }); return {all,ans,ok,done:M3.every(sc=>sc.checked)}; }});
+
+/* ===================== ЗАПУСК ===================== */
+PAGES.book=renderBook; PAGES.res=renderRes;
+$('bExport').onclick=()=>exportTxt('Построение логических схем');
+$('bSend').onclick=sendResults;
+initNav();
+
+</script>
+</body>
+</html>
