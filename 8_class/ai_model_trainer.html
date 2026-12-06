@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модель ИИ: данные, признаки, прогноз</title>
+<script>
+// GOOGLE_SHEET_URL — адрес веб-приложения Google Apps Script (заканчивается на /exec). Вставьте его между кавычками.
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyZhsMF_CcLFMTpBINSXB40Jr283Ld4JnQQTw3NzOUqOo4DkL4xDigfjFGS3-O-WeGQTw/exec';
+</script>
+<style>
+:root{
+  --green:#217346; --green2:#e8f3ec; --green3:#cfe7d8; --grid:#d4d4d4; --hdr:#f3f3f3; --ink:#1f2a24; --muted:#56615b;
+  --feat:#ddebf7; --targ:#fff2cc; --idc:#ededed; --ok:#1e8a46; --okbg:#e3f5e9; --warn:#c96a00; --warnbg:#fff0db;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f7f7f7;color:var(--ink)}
+body{font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4;padding-bottom:64px}
+.xlf{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+
+/* ---- заголовок как окно Excel ---- */
+.titlebar{background:var(--green2);border-bottom:3px solid var(--green);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.logo{width:34px;height:34px;border-radius:6px;background:var(--green);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:6px;flex:none}
+.logo i{background:#fff;border-radius:1px;opacity:.9}
+.titlebar h1{margin:0;font-size:25px;color:#17583a;flex:1 1 auto}
+.who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:18px}
+.who label{font-weight:bold}
+.who input,.who select{font:inherit;font-size:18px;padding:4px 8px;border:1px solid #9fb8a8;border-radius:3px;background:#fff}
+.who input{width:250px;max-width:60vw}
+
+/* ---- лист ---- */
+main{max-width:1060px;margin:0 auto;padding:14px}
+.sheet{background:#fff;border:1px solid var(--grid);box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+.sheet-h{background:var(--hdr);border-bottom:1px solid var(--grid);padding:6px 14px;font-weight:bold;color:#17583a;font-size:21px}
+.sheet-b{padding:12px 16px}
+.lead{background:var(--green2);border-left:5px solid var(--green);padding:8px 14px;margin:4px 0 12px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 12px}
+.chain span{border:1px solid var(--green);background:#fff;padding:4px 12px;border-radius:3px}
+.chain span.m{background:var(--green3)}
+p{margin:8px 0}
+.note{color:var(--muted);font-size:18px}
+
+/* ---- таблицы в стиле Excel ---- */
+.tw{overflow-x:auto;margin:8px 0}
+table.xl{border-collapse:collapse;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:18px;background:#fff}
+table.xl td,table.xl th{border:1px solid var(--grid);padding:4px 10px;text-align:center;white-space:nowrap}
+table.xl .ch{background:var(--hdr);color:#555;font-weight:normal;font-size:15px;padding:2px 8px}
+table.xl .rn{background:var(--hdr);color:#555;font-size:15px;width:34px;padding:2px 6px}
+table.xl tr.hd td:not(.rn){font-weight:bold;background:#f9fbfa;white-space:normal;min-width:90px}
+table.xl.terms td{white-space:normal;text-align:left;vertical-align:top}
+table.xl.terms td.t{font-weight:bold;width:210px;background:#f9fbfa}
+table.xl.terms{width:100%;font-family:"Times New Roman",Times,serif;font-size:19px}
+.c-ask{background:#fff8c6!important;outline:3px solid #e0b400;outline-offset:-3px;min-width:110px;font-weight:bold}
+.c-ask.filled{background:var(--okbg)!important;outline-color:var(--ok)}
+.ybox{background:#fff8c6;border:2px solid #e0b400;padding:8px 14px;margin:10px 0;font-weight:bold}
+.mk{font:inherit;font-size:17px;width:36px;padding:2px 0;margin:0 2px;border:1px solid #8fae9a;border-radius:3px;background:#fff;cursor:pointer}
+.mk.on{background:var(--green);color:#fff;border-color:var(--green)}
+.c-feat{background:var(--feat)!important}.c-targ{background:var(--targ)!important}.c-id{background:var(--idc)!important;color:#666}
+.click{cursor:pointer}
+.click:hover{outline:2px solid #7fb894;outline-offset:-2px}
+.c-sel{outline:2px solid var(--green)!important;outline-offset:-2px;background:var(--green3)!important}
+.c-good{outline:3px solid var(--ok)!important;outline-offset:-3px;background:var(--okbg)!important}
+.c-bad{outline:3px solid var(--warn)!important;outline-offset:-3px;background:var(--warnbg)!important}
+.legend{font-size:17px}
+.legend span{display:inline-block;padding:1px 10px;border:1px solid var(--grid);margin-right:8px}
+
+/* ---- строка формул ---- */
+.fbar{display:flex;align-items:stretch;border:1px solid var(--grid);margin:8px 0;font-family:Consolas,"JetBrains Mono",monospace;font-size:17px;background:#fff;max-width:100%;overflow-x:auto}
+.fbar .fx{background:var(--hdr);color:#555;padding:4px 10px;border-right:1px solid var(--grid);font-style:italic;font-family:"Times New Roman",serif;font-weight:bold}
+.fbar .fv{padding:4px 10px;white-space:nowrap}
+
+/* ---- тренировка ---- */
+.train{border-top:3px solid var(--green);margin-top:16px;padding-top:10px}
+.train-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.train-h b{font-size:21px;color:#17583a}
+.prog{font-size:17px;color:var(--muted)}
+.bar{height:8px;background:#e6e6e6;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--green)}
+.q{font-size:21px;font-weight:bold;margin:6px 0 8px}
+.scen{background:#fbfbfb;border:1px dashed #aab8af;padding:8px 14px;margin:6px 0}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.opt{font:inherit;font-size:19px;padding:7px 16px;border:1px solid #8fae9a;border-radius:3px;background:#fff;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){background:var(--green2);border-color:var(--green)}
+.opt.good{background:var(--okbg);border:2px solid var(--ok)}.opt.bad{background:var(--warnbg);border:2px solid var(--warn)}
+.opt:disabled{cursor:default}
+.btn{font:inherit;font-size:19px;padding:7px 18px;border:1px solid var(--green);border-radius:3px;background:var(--green);color:#fff;cursor:pointer}
+.btn.light{background:#fff;color:var(--green)}
+.fb{margin-top:10px;padding:8px 14px;font-size:19px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}.fb.no{background:var(--warnbg);border-left:5px solid var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.row input{font:inherit;width:100px;padding:4px 8px;border:1px solid #8fae9a;border-radius:3px}
+.done{text-align:center;padding:10px}
+.score{font-size:40px;font-weight:bold;color:var(--green)}
+table.res{border-collapse:collapse;width:100%;font-size:19px}
+table.res td,table.res th{border:1px solid var(--grid);padding:6px 10px;text-align:left}
+table.res th{background:var(--hdr)}
+
+/* ---- ярлыки листов внизу ---- */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--hdr);border-top:1px solid #c6c6c6;display:flex;overflow-x:auto;z-index:10;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.tabs button{font:inherit;font-size:17px;border:none;border-right:1px solid #cfcfcf;background:transparent;padding:10px 16px;cursor:pointer;white-space:nowrap;color:#333}
+.tabs button:hover{background:#e9e9e9}
+.tabs button.on{background:#fff;color:var(--green);font-weight:bold;box-shadow:inset 0 -3px 0 var(--green)}
+.tabs .mark{color:var(--ok);margin-left:4px}
+.sendst{flex-basis:100%;font-size:17px;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;min-height:0}
+.sendst:empty{display:none}
+.sendst.ok{color:var(--ok)}.sendst.warn{color:var(--warn)}.sendst.wait{color:#56615b}
+@media (max-width:600px){body{font-size:18px}.titlebar h1{font-size:21px}.q{font-size:19px}table.xl.terms td.t{width:120px}}
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="logo"><i></i><i></i><i></i><i></i></div>
+  <h1>Модель ИИ: данные, признаки, прогноз</h1>
+  <div class="who">
+    <label for="fio">Фамилия, имя:</label><input id="fio" type="text" autocomplete="off" spellcheck="false">
+    <label for="cls">Класс:</label>
+    <select id="cls"><option value="">—</option><option>8А</option><option>8Б</option><option>8В</option></select>
+  </div>
+  <div class="sendst" id="sendSt"></div>
+</div>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const rf = (a,b,d=1) => +(a + Math.random()*(b-a)).toFixed(d);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const num = x => String(x).replace('.', ',');
+const n1 = x => num((+x).toFixed(1));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LET = 'ABCDEFGHIJ';
+
+/* Таблица в стиле Excel. cols — заголовки (строка 1), rows — данные.
+   opt: mark (раскраска столбцов), headClick, cellClick, ds */
+function xl(cols, rows, opt={}){
+  const cls = i => !opt.ds||!opt.mark ? '' : (i===opt.ds.target?'c-targ':(i===opt.ds.id?'c-id':'c-feat'));
+  let h = '<div class="tw"><table class="xl"><tr><td class="ch"></td>' + cols.map((_,i)=>`<td class="ch">${LET[i]}</td>`).join('') + '</tr>';
+  h += '<tr class="hd"><td class="rn">1</td>' + cols.map((c,i)=>`<td data-col="${i}" class="${opt.headClick?'click ':''}${cls(i)}">${esc(c)}</td>`).join('') + '</tr>';
+  rows.forEach((r,ri) => { h += `<tr><td class="rn">${ri+2}</td>` + r.map((v,i)=>{
+    if(opt.ask && i===cols.length-1) return `<td class="c-ask" id="ask">${esc(v)}</td>`;
+    if(opt.marks && i===cols.length-1) return `<td data-row="${ri}"><button class="mk" data-v="1">1</button><button class="mk" data-v="0">0</button></td>`;
+    return `<td class="${opt.cellClick?'click ':''}${cls(i)}" ${opt.cellClick?`data-cell="${ri}-${i}"`:''}>${esc(v)}</td>`; }).join('') + '</tr>'; });
+  return h + '</table></div>';
+}
+const fbar = f => `<div class="fbar"><span class="fx">fx</span><span class="fv">${esc(f)}</span></div>`;
+function terms(list){
+  return '<div class="tw"><table class="xl terms"><tr><td class="ch"></td><td class="ch xlf">A</td><td class="ch xlf">B</td></tr>' +
+    list.map((t,i)=>`<tr><td class="rn xlf">${i+1}</td><td class="t">${t[0]}</td><td>${t[1]}</td></tr>`).join('') + '</table></div>';
+}
+
+/* ================= НАБОРЫ ДАННЫХ ================= */
+const DATASETS = [
+ {name:'Сортировщик фруктов', obj:'один фрукт', id:0, target:4, cols:['№','Масса, г','Длина, см','Ширина, см','Вид фрукта'],
+  rows:[[1,182,'7,4','7,9','яблоко'],[2,165,'10,2','6,6','груша'],[3,210,'8,1','8,4','яблоко']]},
+ {name:'Фильтр писем', obj:'одно письмо', id:0, target:5, cols:['Код письма','Знакомый отправитель','Есть ссылка','Слово «выигрыш»','Количество «!»','Спам?'],
+  rows:[['П-101','нет','да','да',7,'спам'],['П-102','да','нет','нет',0,'не спам'],['П-103','нет','да','нет',1,'не спам']]},
+ {name:'Цены квартир', obj:'одна квартира', id:0, target:5, cols:['Код','Площадь, м²','Комнат','Этаж','Район','Цена, млн тг'],
+  rows:[['К-17',54,2,3,'центр','32,4'],['К-18',38,1,9,'окраина','17,1'],['К-19',76,3,5,'центр','45,6']]},
+ {name:'Пингвины', obj:'один пингвин', id:0, target:5, cols:['№','Длина клюва, мм','Глубина клюва, мм','Длина крыла, мм','Масса, г','Вид пингвина'],
+  rows:[[1,'39,1','18,7',181,3750,'Адели'],[2,'46,5','13,5',217,4800,'папуанский'],[3,'49,6','18,2',193,3800,'антарктический']]},
+ {name:'Такси', obj:'одна поездка', id:0, target:4, cols:['№ поездки','Расстояние, км','Время в пути, мин','Пробки, балл','Стоимость, тг'],
+  rows:[[1,'4,2',12,3,880],[2,'11,5',27,6,2140],[3,'2,1',7,1,560]]},
+ {name:'Жанр песни', obj:'одна песня', id:0, target:5, cols:['Название','Темп, удар/мин','Громкость, балл','Есть вокал','Гитара','Жанр'],
+  rows:[['Трек A',172,9,'да','да','рок'],['Трек B',90,4,'да','нет','поп'],['Трек C',128,8,'нет','нет','электроника']]},
+ {name:'Урожай пшеницы', obj:'одно поле', id:0, target:4, cols:['№ поля','Осадки за лето, мм','Средняя t лета, °C','Удобрения, кг/га','Урожай, ц/га'],
+  rows:[[1,140,21,60,'14,2'],[2,95,24,40,'9,8'],[3,180,20,80,'17,5']]},
+ {name:'Камера в заповеднике', obj:'один снимок животного', id:0, target:4, cols:['№ снимка','Высота в холке, см','Длина хвоста, см','Масса (оценка), кг','Животное'],
+  rows:[[1,40,45,7,'лиса'],[2,80,40,45,'волк'],[3,25,7,4,'заяц']]},
+];
+const featIdx = ds => ds.cols.map((_,i)=>i).filter(i => i!==ds.id && i!==ds.target);
+
+/* ================= ГЕНЕРАТОРЫ НАБОРОВ ЗАДАНИЙ ================= */
+// Лист 1: 5 заданий, 5 разных наборов данных
+function setData(){
+  const dss = shuffle(DATASETS).slice(0,5);
+  const types = shuffle(['row','target','features','target','features']);
+  return dss.map((ds,k) => {
+    const t = types[k];
+    if(t==='target') return {type:'cols', multi:false,
+      html:`<div class="q">«${ds.name}». Нажмите на заголовок столбца с <u>правильным ответом</u> — тем, что ИИ должен научиться определять.</div>`+xl(ds.cols,ds.rows,{headClick:true}),
+      answer:[ds.target], explain:`Правильный ответ — «${ds.cols[ds.target]}». Остальные столбцы описывают пример.`};
+    if(t==='features') return {type:'cols', multi:true,
+      html:`<div class="q">«${ds.name}». Отметьте <u>все признаки</u> и нажмите «Проверить».</div>`+xl(ds.cols,ds.rows,{headClick:true}),
+      answer:featIdx(ds), explain:`Признаки: ${featIdx(ds).map(i=>'«'+ds.cols[i]+'»').join(', ')}. «${ds.cols[ds.id]}» — не признак: по нему ничего нельзя определить. «${ds.cols[ds.target]}» — правильный ответ.`};
+    const options = shuffle([ds.obj, 'все '+({'один фрукт':'фрукты','один цветок':'цветки'}[ds.obj]||'примеры')+' таблицы', `«${ds.cols[ds.target]}»`, `«${ds.cols[featIdx(ds)[0]]}»`]);
+    return {type:'choice', options,
+      html:`<div class="q">«${ds.name}». Что описывает <u>одна строка</u> таблицы (один пример)?</div>`+xl(ds.cols,ds.rows),
+      answer:ds.obj, explain:`Одна строка — один пример: ${ds.obj}. Столбцы — его признаки и правильный ответ.`};
+  });
+}
+
+// Лист 2: 5 заданий «какой прогноз даст модель» — 5 разных моделей
+const obj1 = (cols, vals) => xl(cols,[vals],{ask:true});
+const MODELS = {
+  fruit(){ const pear=Math.random()<.5; let L,W;
+    if(pear){ [L,W] = pick([[9,6],[10,5],[12,6],[12,8],[8,4],[15,10]]); } else { W = rnd(7,10); L = pick([W, W-1]); }
+    const a = pear?'груша':'яблоко';
+    return {opts:['груша','яблоко'], rule:'если вытянутость (длина ÷ ширина) больше 1,2 — «груша», иначе — «яблоко»', f:'=ЕСЛИ(A2/B2>1,2;"груша";"яблоко")',
+      tbl:obj1(['Длина, см','Ширина, см','Прогноз'],[L,W,'?']), a, ex:`${L} ÷ ${W} = ${num(+(L/W).toFixed(2))} — ${pear?'больше':'не больше'} 1,2 → «${a}».`}; },
+  peng(){ const sp=rnd(0,2); let W,B;
+    if(sp===0){W=rnd(180,198);B=rnd(34,42);} else if(sp===1){W=rnd(185,201);B=rnd(46,55);} else {W=rnd(210,230);B=rnd(44,55);}
+    const a = W>206?'папуанский':(B<44?'Адели':'антарктический');
+    return {opts:['Адели','антарктический','папуанский'], rule:'если длина крыла больше 206 — «папуанский»; иначе, если длина клюва меньше 44 — «Адели»; иначе — «антарктический»',
+      f:'=ЕСЛИ(A2>206;"папуанский";ЕСЛИ(B2<44;"Адели";"антарктический"))', tbl:obj1(['Длина крыла, мм','Длина клюва, мм','Прогноз'],[W,B,'?']), a,
+      ex: W>206?`Крыло ${W} > 206 → «папуанский».`:`Крыло ${W} не больше 206. Клюв ${B} ${B<44?'<':'≥'} 44 → «${a}».`}; },
+  rain(){ const h=pick([65,70,75,78,85,88,90,95]), cl=pick(['да','нет']); const a=(h>80&&cl==='да')?'дождь':'без дождя';
+    return {opts:['дождь','без дождя'], rule:'если влажность больше 80 % <b>и</b> облачно — «дождь», иначе — «без дождя»', f:'=ЕСЛИ(И(A2>80;B2="да");"дождь";"без дождя")',
+      tbl:obj1(['Влажность, %','Облачно','Прогноз'],[h,cl,'?']), a, ex:`Влажность ${h} ${h>80?'>':'≤'} 80, облачно — ${cl}. ${a==='дождь'?'Оба условия выполнены':'Не выполнено хотя бы одно условие'} → «${a}».`}; },
+  taxi(){ const km=rnd(2,12), a=300+100*km;
+    return {opts:shuffle([...new Set([a,a+100,100*km,300*km+100])]).map(String), q:'Какую стоимость поездки (тг) спрогнозирует модель?', rule:'стоимость = 300 + 100 × расстояние (км)', f:'=300+100*A2',
+      tbl:obj1(['Расстояние, км','Стоимость, тг'],[km,'?']), a:String(a), ex:`300 + 100 × ${km} = ${a} тг.`}; },
+  flat(){ const s=pick([40,50,60,70,80,90]), cen=pick(['центр','окраина']), k=cen==='центр'?0.5:0.3, a=num(+(s*k).toFixed(1));
+    const o=[...new Set([a, num(+(s*(cen==='центр'?0.3:0.5)).toFixed(1)), num(+(s*0.4).toFixed(1)), num(+(s*k+10).toFixed(1))])];
+    return {opts:shuffle(o), q:'Какую цену (млн тг) спрогнозирует модель?', rule:'цена = площадь × 0,5, если район «центр», иначе площадь × 0,3', f:'=ЕСЛИ(B2="центр";A2*0,5;A2*0,3)',
+      tbl:obj1(['Площадь, м²','Район','Цена, млн тг'],[s,cen,'?']), a, ex:`Район «${cen}» → ${s} × ${num(k)} = ${a} млн тг.`}; },
+};
+function setModel(){
+  return shuffle(Object.keys(MODELS)).map(k => { const m = MODELS[k]();
+    return {type:'choice', options:m.opts, answer:m.a, explain:m.ex,
+      fill:m.a, html:`<div class="q">${m.q||'Какой прогноз даст модель для нового примера?'}</div><div class="note">Формула модели записана в жёлтой ячейке. Что в ней появится?</div><div class="scen"><b>Модель:</b> ${m.rule}.</div>${fbar(m.f)}${m.tbl}`}; });
+}
+
+// Лист 3: 6 ситуаций (3 классификации + 3 предсказания), без повторов
+const SC_CLASS = ['ИИ определяет по фото, кошка или собака на снимке.','ИИ решает, является ли письмо спамом.','ИИ определяет вид пингвина по длине клюва и крыла.',
+ 'ИИ распознаёт рукописную цифру: 0, 1, 2, …, 9.','ИИ определяет жанр песни: рок, поп или электроника.','ИИ определяет, на каком языке написан текст.',
+ 'Сортировщик решает, яблоко или груша едет по конвейеру.','Камера в заповеднике определяет животное: лиса, волк или заяц.','ИИ относит отзыв о фильме к группе: положительный, нейтральный, отрицательный.'];
+const SC_PRED = ['ИИ вычисляет, сколько будет стоить квартира площадью 54 м².','ИИ прогнозирует температуру воздуха на завтра.','ИИ рассчитывает стоимость поездки на такси.',
+ 'ИИ прогнозирует урожай пшеницы (ц/га) по осадкам и температуре.','ИИ вычисляет, сколько часов проработает телефон без подзарядки.','ИИ прогнозирует, сколько электроэнергии израсходует школа в январе.',
+ 'ИИ рассчитывает, сколько минут займёт поездка на автобусе.','ИИ прогнозирует уровень воды в реке (в сантиметрах) через неделю.','ИИ оценивает, сколько человек придёт на школьную ярмарку.'];
+function setKind(){
+  const a = shuffle(SC_CLASS).slice(0,3).map(s=>[s,'Классификация']), b = shuffle(SC_PRED).slice(0,3).map(s=>[s,'Предсказание']);
+  return shuffle([...a,...b]).map(([s,ans]) => ({type:'choice', options:['Классификация','Предсказание'], answer:ans,
+    html:`<div class="q">Какая это задача?</div><div class="scen">${s}</div>`,
+    explain: ans==='Классификация' ? 'Прогноз — класс (категория) из списка → классификация.' : 'Прогноз — число → предсказание.'}));
+}
+
+// Лист 4: проверка прогнозов и точность
+const ACC_SETS = [['яблоко','груша'],['Адели','антарктический','папуанский'],['лиса','волк','заяц'],['спам','не спам']];
+function accRows(N, ok){
+  const cl = pick(ACC_SETS), bad = new Set(shuffle([...Array(N).keys()]).slice(0,N-ok)), rows=[];
+  for(let i=0;i<N;i++){ const t=pick(cl); rows.push([bad.has(i)?pick(cl.filter(c=>c!==t)):t, t, bad.has(i)?0:1]); }
+  return rows;
+}
+function taskMarks(){
+  const N=5, rows=accRows(N, rnd(2,4));
+  return {type:'marks', answer:rows.map(r=>r[2]),
+    html:`<div class="q">Проверьте каждый прогноз: сравните его с правильным ответом <u>в той же строке</u>. Совпал — поставьте 1, не совпал — 0.</div>`+
+      xl(['Прогноз модели','Правильный ответ','Верно?'], rows.map(r=>[r[0],r[1],'']), {marks:true}) + fbar('=ЕСЛИ(A2=B2;1;0)'),
+    explain:`Прогноз верный, только если он <b>совпадает</b> с правильным ответом в своей строке. В Excel это делает формула =ЕСЛИ(A2=B2;1;0).`};
+}
+function taskPct(){
+  const [N,ok] = pick([[4,3],[4,2],[5,4],[5,3],[5,2],[10,7],[10,8],[10,9],[10,6],[4,1]]);
+  const rows = accRows(N, ok), pct = ok*100/N;
+  const opts = [...new Set([pct, (N-ok)*100/N, ok*10===pct?ok*5:ok*10, 100])].filter(x=>x<=100).map(x=>x+' %');
+  return {type:'choice', options:shuffle(opts), answer:pct+' %',
+    html:`<div class="q">В столбце «Верно?» уже стоят 1 и 0. Какая точность у модели?</div>`+
+      xl(['Прогноз модели','Правильный ответ','Верно?'], rows),
+    explain:`Единиц (верных прогнозов) — ${ok}, всего примеров — ${N}. Точность = ${ok} ÷ ${N} = ${num(ok/N)} = ${pct} %.`};
+}
+const FQ = [
+  {q:'Какая формула в ячейке C2 проверит, верный ли прогноз (A2 — прогноз, B2 — правильный ответ)?',
+   o:['=ЕСЛИ(A2=B2;1;0)','=ЕСЛИ(A2>B2;1;0)','=СУММ(A2:B2)','=A2+B2'],
+   ex:'Прогноз верный, если он равен правильному ответу: =ЕСЛИ(A2=B2;1;0) — совпал → 1, не совпал → 0.'},
+  {q:'В столбце «Верно?» (C2:C11) стоят 1 и 0. Какая формула вычислит точность модели?',
+   o:['=СРЗНАЧ(C2:C11)','=СУММ(C2:C11)','=МАКС(C2:C11)','=МИН(C2:C11)'],
+   ex:'Среднее значение столбца из 1 и 0 — это доля единиц, то есть точность. СУММ покажет только количество верных прогнозов.'},
+];
+function setAcc(){
+  const f = FQ.map(x => ({type:'choice', options:shuffle(x.o), answer:x.o[0], html:`<div class="q">${x.q}</div>`, explain:x.ex}));
+  return [taskMarks(), taskPct(), f[0], taskPct(), f[1]];
+}
+
+// Лист 5: 4 ситуации (по одной на каждую причину) + 2 «найди ошибку в данных»
+const CAUSES = ['Недостаточно данных','Несбалансированные данные','Ошибки в данных','Стереотипы в данных'];
+const CAUSE_EX = [
+  'В обучающих данных не было ни одного примера этой группы — ИИ её просто не видел.',
+  'Примеры есть, но одной группы гораздо больше, чем другой — ИИ лучше узнаёт ту, которую видел чаще.',
+  'В данные попали неверные значения или неправильная разметка — ИИ выучил ошибку.',
+  'Данные отражают стереотипы общества — ИИ повторяет их.'];
+const SC5 = [
+ ['Модель для камеры в заповеднике обучали на снимках лис и зайцев. Волков в обучающих данных не было — волка она называет лисой.',
+  'Модель обучили на пингвинах двух видов. Пингвина третьего вида она относит к одному из знакомых видов.',
+  'Сортировщик обучали только на зелёных яблоках. Красное яблоко он не узнаёт.',
+  'Модель прогноза продаж мороженого обучали только на летних данных. Зимой её прогнозы сильно завышены.'],
+ ['В обучающих данных 900 фото кошек и 100 фото собак. Кошек модель узнаёт хорошо, а собак часто путает.',
+  'Голосовой помощник обучали на 1000 записях: 950 — мужские голоса, 50 — женские. Женские голоса он понимает хуже.',
+  'В обучающих данных сортировщика 500 яблок и 20 груш. Груши он часто называет яблоками.',
+  'Модель распознавания лиц обучали на 10 000 фото, детских среди них — около сотни. На фото детей она ошибается чаще.'],
+ ['При разметке несколько фото волков подписали «собака». Теперь модель иногда принимает волка за собаку.',
+  'В таблице пингвинов длина клюва записана как 395 вместо 39,5.',
+  'У нескольких фруктов в таблице не заполнена ширина — ячейки пустые.',
+  'Масса одного пингвина в таблице: −3800 г.'],
+ ['Переводчик обучался на текстах, где «инженер» почти всегда «он». Теперь он переводит «инженер» только в мужском роде, даже если пол не указан.',
+  'Модель отбора резюме обучили на решениях прошлых лет, когда программистами чаще брали мужчин. Модель стала ставить женщинам более низкие оценки.',
+  'Генератор картинок по запросу «медсестра» почти всегда рисует женщину, а по запросу «пилот» — мужчину.'],
+];
+function genFindError(){
+  const ds = pick(DATASETS.filter(d => ['Сортировщик фруктов','Цены квартир','Пингвины','Урожай пшеницы'].includes(d.name)));
+  const gen = {
+    'Сортировщик фруктов': () => [rnd(140,240), n1(rf(6.8,11.5)), n1(rf(6,9))],
+    'Цены квартир': () => [rnd(35,90), rnd(1,4), rnd(1,12), pick(['центр','окраина'])],
+    'Пингвины': () => [n1(rf(35,55)), n1(rf(14,20)), rnd(180,225), rnd(30,60)*100],
+    'Урожай пшеницы': () => [rnd(80,200), rnd(19,26), rnd(30,90)],
+  }[ds.name];
+  const show = ds.cols.map((_,j)=>j).filter(j=>j!==ds.target);   // без столбца ответа
+  const fi = featIdx(ds).filter(i => !(ds.name==='Цены квартир' && i===4));
+  const rows = []; for(let i=0;i<6;i++){ const f=gen(); let k=0; rows.push(show.map(j => j===ds.id ? (typeof ds.rows[0][0]==='number'?i+1:String(ds.rows[0][0]).replace(/\d+$/,'')+(101+i)) : f[k++])); }
+  const ri = rnd(0,5), cj = pick(fi), ci = show.indexOf(cj), v = String(rows[ri][ci]).replace(',','.');
+  const kind = pick(['x10','empty','neg']); let what;
+  if(kind==='empty'){ rows[ri][ci]=''; what='пустая ячейка — значение пропущено'; }
+  else if(kind==='neg'){ rows[ri][ci]='−'+rows[ri][ci]; what='отрицательное значение — так не бывает'; }
+  else { rows[ri][ci]=num(+(parseFloat(v)*(v.includes('.')?10:100)).toFixed(0)); what='значение во много раз больше остальных (потеряна запятая)'; }
+  return {type:'cells', answer:`${ri}-${ci}`,
+    html:`<div class="q">«${ds.name}»: в данные попала ошибка. Нажмите на ячейку с ошибкой.</div>`+xl(show.map(j=>ds.cols[j]),rows,{cellClick:true}),
+    explain:`Ячейка ${LET[ci]}${ri+2}: ${what}. Это <b>ошибка в данных</b>. Найти такие ошибки помогают МАКС и МИН.`};
+}
+function setBias(){
+  const sc = shuffle([0,1,2,3]).map(c => ({type:'choice', options:CAUSES, answer:CAUSES[c],
+    html:`<div class="q">Почему ИИ ошибается? Выберите причину.</div><div class="scen">${pick(SC5[c])}</div>`, explain:CAUSE_EX[c]}));
+  return [sc[0], sc[1], genFindError(), sc[2], sc[3], genFindError()];
+}
+
+/* ================= ЛИСТЫ ================= */
+const SHEETS = [
+ {id:'data', tab:'Данные', title:'Данные для обучения ИИ', gen:setData, theory:()=>`
+   <div class="lead"><b>Данные для обучения ИИ удобно представить в электронной таблице (Excel):</b> каждая строка — один пример, каждый столбец — признак или правильный ответ.</div>
+   ${terms([
+     ['Искусственный интеллект (ИИ)','программа (система), способная выполнять задачи, которые обычно требуют человеческого интеллекта, и обучаться на примерах – обучающих данных.'],
+     ['Обучающие данные','примеры (фото, тексты, числа), на которых обучается ИИ.'],
+     ['Признак','свойство примера, по которому ИИ делает прогноз: масса, длина, ширина.'],
+     ['Правильный ответ (метка)','то, что человек указал для каждого обучающего примера при разметке: «яблоко», «груша».'],
+   ])}
+   ${xl(DATASETS[0].cols, DATASETS[0].rows, {mark:true, ds:DATASETS[0]})}
+   <p class="legend"><span class="c-feat">признаки</span><span class="c-targ">правильный ответ</span><span class="c-id">номер — не признак</span></p>`},
+ {id:'model', tab:'Модель и прогноз', title:'Модель и прогноз', gen:setModel, theory:()=>`
+   <div class="chain"><span>обучающие данные</span>→<span>закономерности</span>→<span class="m">модель</span>→<span>прогноз</span></div>
+   ${terms([
+     ['Модель','то, что получается в результате обучения: правила и настройки, которые ИИ подбирает по обучающим данным и потом использует, чтобы делать прогнозы для новых примеров.'],
+     ['Прогноз','ответ, который ИИ даёт для нового примера на основе модели.'],
+   ])}
+   <p><b>Пример.</b> По обучающим данным видна закономерность: груши вытянутые, яблоки круглые. Модель: <b>если длина ÷ ширина больше 1,2 — «груша», иначе — «яблоко»</b>.</p>
+   <div class="ybox">В Excel модель — это формула. Её результат — прогноз.</div>
+   ${fbar('=ЕСЛИ(A2/B2>1,2;"груша";"яблоко")')}
+   ${xl(['Длина, см','Ширина, см','Прогноз'],[[9,6,'груша']],{ask:true}).replace('id="ask"','').replace('c-ask','c-ask filled')}
+   <p>Новый фрукт: 9 ÷ 6 = 1,5 — больше 1,2 → прогноз <b>«груша»</b>.</p>`},
+ {id:'kind', tab:'Классификация и предсказание', title:'Классификация и предсказание', gen:setKind, theory:()=>`
+   ${terms([
+     ['Классификация','прогноз — <b>класс</b> (категория) из списка: «груша» или «яблоко», «спам» или «не спам», вид пингвина.'],
+     ['Предсказание','прогноз — <b>число</b>: цена квартиры, температура, урожай, стоимость поездки.'],
+   ])}
+   <p><b>Как отличить:</b> посмотрите, что получается в прогнозе — слово из списка или число.</p>`},
+ {id:'acc', tab:'Точность', title:'Проверка модели: точность', gen:setAcc, theory:()=>`
+   <p>Модель проверяют на <b>новых примерах</b>, которых не было в обучающих данных: в каждой строке сравнивают прогноз с правильным ответом.</p>
+   ${xl(['Прогноз модели','Правильный ответ','Верно?'],[['груша','груша',1],['яблоко','груша',0],['яблоко','яблоко',1],['груша','груша',1]])}
+   ${terms([['Точность','доля примеров, для которых прогноз совпал с правильным ответом.<br><b>точность = верные прогнозы ÷ все примеры</b>']])}
+   <p>В таблице верных прогнозов 3 из 4: 3 ÷ 4 = 0,75 = <b>75 %</b>.</p>
+   <div class="ybox">В Excel: «Верно?» — =ЕСЛИ(A2=B2;1;0); точность — =СРЗНАЧ(C2:C5), формат «Процентный».</div>`},
+ {id:'bias', tab:'Почему ИИ ошибается', title:'Почему ИИ ошибается', gen:setBias, theory:()=>`
+   <div class="lead"><b>ИИ отражает те данные, на которых обучен.</b> Плохие данные → неверная модель → неверные прогнозы.</div>
+   ${terms([
+     ['Недостаточно данных','в обучающих данных нет примеров какой-то группы. Не было рыжих котов — ИИ не узнаёт рыжего кота. Не было папуанских пингвинов — модель их не узнает.'],
+     ['Несбалансированные данные','данных много, но по группам они распределены неровно: 950 записей речи взрослых и 50 — детей.'],
+     ['Ошибки в данных','неправильная разметка (волк подписан «собака»), опечатки (395 вместо 39,5), пропуски (пустая ячейка). Найти ошибки в таблице помогают <b>МАКС</b> и <b>МИН</b>.'],
+     ['Стереотипы в данных','данные отражают стереотипы общества: «врач» — «он», «воспитатель» — «она».'],
+   ])}`},
+];
+
+/* ================= СОСТОЯНИЕ ================= */
+const state = {tab:'data', sess:{}, res:{}};
+SHEETS.forEach(s => state.res[s.id] = {attempts:0, last:null, best:null});
+function newSess(id){ const sh = SHEETS.find(s=>s.id===id); state.sess[id] = {tasks:sh.gen(), i:0, correct:0, answered:false, lastOk:false, done:false}; }
+
+/* ================= ОТРИСОВКА ================= */
+function renderTabs(){
+  $('#tabs').innerHTML = SHEETS.map(s => `<button data-t="${s.id}" class="${state.tab===s.id?'on':''}">${s.tab}${state.res[s.id].attempts?'<span class="mark">✓</span>':''}</button>`).join('') +
+    `<button data-t="result" class="${state.tab==='result'?'on':''}">Итог</button>`;
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { const t = b.dataset.t, x = state.sess[t]; if(x && x.done) delete state.sess[t]; state.tab = t; render(); window.scrollTo(0,0); });
+}
+function render(){
+  renderTabs();
+  if(state.tab==='result') return renderResult();
+  const sh = SHEETS.find(s=>s.id===state.tab);
+  if(!state.sess[sh.id]) newSess(sh.id);
+  $('#main').innerHTML = `<div class="sheet"><div class="sheet-h xlf">${sh.title}</div><div class="sheet-b">${sh.theory()}<div class="train" id="train"></div></div></div>`;
+  renderTask();
+}
+
+function renderTask(){
+  const id = state.tab, s = state.sess[id], box = $('#train'), n = s.tasks.length;
+  if(s.done){ return renderEnd(); }
+  const t = s.tasks[s.i];
+  let ctl = '';
+  if(t.type==='choice') ctl = `<div class="opts">${t.options.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  if(t.type==='cols' && t.multi) ctl = `<div class="row"><button class="btn" id="chk">Проверить</button></div>`;
+  if(t.type==='marks') ctl = `<div class="row"><button class="btn" id="chk">Проверить</button></div>`;
+  if(t.type==='input') ctl = `<div class="row"><label>Верных прогнозов: <input id="inOk" inputmode="numeric"></label><label>Точность, %: <input id="inPct" inputmode="numeric"></label><button class="btn" id="chk">Проверить</button></div>`;
+  box.innerHTML = `<div class="train-h"><b>Тренировка</b><span class="prog">Задание ${s.i+1} из ${n} · верно: ${s.correct}</span></div>
+    <div class="bar"><i style="width:${s.i/n*100}%"></i></div>${t.html}${ctl}<div id="fb"></div><div class="row" id="nx"></div>`;
+
+  const fillAsk = () => { const c = $('#ask'); if(c && t.fill!==undefined){ c.textContent = t.fill; c.classList.add('filled'); } };
+  const finish = (ok, paint) => { if(s.answered) return; s.answered = true; s.lastOk = ok; if(ok) s.correct++; paint(); fillAsk(); showFb(); };
+  function showFb(){
+    $('#fb').innerHTML = `<div class="fb ${s.lastOk?'ok':'no'}"><b>${s.lastOk?'Верно!':'Не совсем.'}</b> ${t.explain}</div>`;
+    const last = s.i===n-1;
+    $('#nx').innerHTML = `<button class="btn" id="nxb">${last?'Завершить':'Дальше →'}</button>`;
+    $('#nxb').onclick = () => { s.answered = false; if(last) endSess(); else { s.i++; renderTask(); } };
+  }
+  if(t.type==='choice') box.querySelectorAll('.opt').forEach(b => b.onclick = () => finish(b.dataset.o===String(t.answer), () => {
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if(x.dataset.o===String(t.answer)) x.classList.add('good'); });
+    if(b.dataset.o!==String(t.answer)) b.classList.add('bad'); }));
+  if(t.type==='cols'){
+    const sel = new Set();
+    const mark = c => box.querySelectorAll('tr.hd td[data-col]').forEach(td => { const k=+td.dataset.col; td.classList.remove('c-sel');
+      if(t.answer.includes(k)) td.classList.add('c-good'); else if(k===c || sel.has(k)) td.classList.add('c-bad'); });
+    box.querySelectorAll('tr.hd td.click').forEach(td => td.onclick = () => { if(s.answered) return; const c=+td.dataset.col;
+      if(!t.multi) return finish(t.answer.includes(c), () => mark(c));
+      sel.has(c)?sel.delete(c):sel.add(c); td.classList.toggle('c-sel'); });
+    if(t.multi) $('#chk').onclick = () => finish(sel.size===t.answer.length && t.answer.every(a=>sel.has(a)), () => mark(-1));
+  }
+  if(t.type==='cells') box.querySelectorAll('td[data-cell]').forEach(td => td.onclick = () => { if(s.answered) return;
+    finish(td.dataset.cell===t.answer, () => { box.querySelector(`td[data-cell="${t.answer}"]`).classList.add('c-good'); if(td.dataset.cell!==t.answer) td.classList.add('c-bad'); }); });
+  if(t.type==='input') $('#chk').onclick = () => { if(s.answered) return;
+    const a = $('#inOk').value.trim(), p = $('#inPct').value.trim().replace('%','').replace(',','.');
+    if(a===''||p===''){ $('#fb').innerHTML = '<div class="fb no">Заполните оба поля.</div>'; return; }
+    finish(+a===t.ok && Math.abs(+p-t.pct)<=0.5, () => { $('#inOk').disabled = true; $('#inPct').disabled = true; }); };
+  if(t.type==='marks'){
+    const val = {};
+    box.querySelectorAll('td[data-row]').forEach(td => td.querySelectorAll('.mk').forEach(b => b.onclick = () => { if(s.answered) return;
+      td.querySelectorAll('.mk').forEach(x=>x.classList.remove('on')); b.classList.add('on'); val[td.dataset.row] = +b.dataset.v; }));
+    $('#chk').onclick = () => { if(s.answered) return;
+      if(Object.keys(val).length < t.answer.length){ $('#fb').innerHTML = '<div class="fb no">Поставьте 1 или 0 в каждой строке.</div>'; return; }
+      finish(t.answer.every((v,i)=>val[i]===v), () => box.querySelectorAll('td[data-row]').forEach(td => { const i=+td.dataset.row;
+        const okk = val[i]===t.answer[i]; td.classList.add(okk?'c-good':'c-bad');
+        td.innerHTML = `<b>${t.answer[i]}</b>` + (okk?'':` <span class="note">(у вас ${val[i]})</span>`); })); };
+  }
+  if(s.answered){ box.querySelectorAll('.opt,#chk,#inOk,#inPct,.mk').forEach(x=>x.disabled=true); fillAsk(); showFb(); }
+}
+function endSess(){
+  const id = state.tab, s = state.sess[id]; s.done = true;
+  const n = s.tasks.length, g = Math.round(s.correct/n*10), r = state.res[id];
+  r.attempts++; r.last = {c:s.correct, n, g}; if(!r.best || g>r.best.g) r.best = {c:s.correct, n, g};
+  renderTabs(); renderEnd(); queueSend(false);
+}
+function renderEnd(){
+  const id = state.tab, s = state.sess[id], r = state.res[id];
+  $('#train').innerHTML = `<div class="train-h"><b>Тренировка</b></div><div class="done">
+    <p>Верно: <b>${r.last.c} из ${r.last.n}</b></p><div class="score">${r.last.g} / 10</div>
+    <div class="row" style="justify-content:center"><button class="btn" id="again">Ещё раз (новые задания)</button></div></div>`;
+  $('#again').onclick = () => { newSess(id); renderTask(); };
+}
+
+function renderResult(){
+  let total = 0;
+  let h = `<table class="res"><tr><th>Лист</th><th>Попыток</th><th>Последний результат</th><th>Лучший</th></tr>`;
+  SHEETS.forEach(s => { const r = state.res[s.id]; if(r.best) total += r.best.g;
+    h += `<tr><td>${s.tab}</td><td>${r.attempts}</td><td>${r.last?`${r.last.c} из ${r.last.n} — ${r.last.g} б.`:'—'}</td><td>${r.best?r.best.g+' б.':'—'}</td></tr>`; });
+  const overall = Math.round(total/SHEETS.length);
+  const done = SHEETS.filter(s=>state.res[s.id].best).length;
+  $('#main').innerHTML = `<div class="sheet"><div class="sheet-h xlf">Итог</div><div class="sheet-b">${h}</table>
+    <p>Пройдено листов: <b>${done} из ${SHEETS.length}</b>. Общий балл (по лучшим результатам; непройденные листы = 0): <b>${overall} из 10</b></p>
+    <div class="row">${SEND_ON?'<button class="btn" id="send">Отправить учителю</button>':''}<button class="btn light" id="save">Сохранить результат (.txt)</button><span id="msg" class="note"></span></div>
+    ${SEND_ON?'<p class="note">Результат отправляется учителю сам после каждого пройденного листа. Если вверху появилось сообщение об ошибке, нажмите «Отправить учителю».</p>':''}</div></div>`;
+  if(SEND_ON) $('#send').onclick = () => queueSend(true);
+  $('#save').onclick = () => {
+    const fio = $('#fio').value.trim(), cls = $('#cls').value;
+    if(!fio || !cls){ $('#msg').textContent = 'Заполните фамилию, имя и класс вверху страницы.'; return; }
+    const d = new Date();
+    let t = `Тренажёр «Модель ИИ: данные, признаки, прогноз»\r\nУченик: ${fio}\r\nКласс: ${cls}\r\nДата: ${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}\r\n\r\n`;
+    SHEETS.forEach(s => { const r = state.res[s.id];
+      t += `${s.tab}: ${r.attempts?`попыток ${r.attempts}, последний ${r.last.c}/${r.last.n} (${r.last.g} б.), лучший ${r.best.g} б.`:'не пройден'}\r\n`; });
+    t += `\r\nОбщий балл: ${overall} из 10\r\n`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿'+t], {type:'text/plain;charset=utf-8'}));
+    a.download = `${fio.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_')}_${cls}_модель_ИИ.txt`;
+    document.body.appendChild(a); a.click(); a.remove(); $('#msg').textContent = 'Файл сохранён.';
+  };
+}
+/* ================= ОТПРАВКА РЕЗУЛЬТАТА УЧИТЕЛЮ (Google-таблица) ================= */
+const SEND_ON = /^https:\/\/script\.google(usercontent)?\.com\//.test(GOOGLE_SHEET_URL);
+const snd = {pending:null, busy:false, tries:0, timer:null};
+function sendStatus(text, kind){ const el = $('#sendSt'); el.textContent = text; el.className = 'sendst ' + (kind||''); }
+function buildPayload(){
+  let total = 0, attempts = 0;
+  const scores = SHEETS.map(s => { const r = state.res[s.id]; attempts += r.attempts; if(r.best){ total += r.best.g; return r.best.g; } return ''; });
+  return {fio:$('#fio').value.trim().replace(/\s+/g,' '), cls:$('#cls').value, scores,
+          done:scores.filter(x=>x!=='').length, overall:Math.round(total/SHEETS.length), attempts};
+}
+function queueSend(manual){
+  if(!SEND_ON){ if(manual) sendStatus('Отправка учителю не настроена — сохраните результат в файл .txt', 'warn'); return; }
+  if(!SHEETS.some(s => state.res[s.id].attempts)){ if(manual) sendStatus('Сначала пройдите тренировку хотя бы на одном листе', 'warn'); return; }
+  const p = buildPayload();
+  if(!p.fio || !p.cls){ sendStatus('Впишите фамилию, имя и выберите класс — тогда результат сохранится у учителя', 'warn'); return; }
+  snd.pending = p; snd.tries = 0; clearTimeout(snd.timer); trySend();
+}
+async function trySend(){
+  if(snd.busy || !snd.pending) return;
+  if(!navigator.onLine){ sendStatus('Нет интернета — результат отправится сам, когда связь появится', 'warn'); return; }
+  snd.busy = true; const p = snd.pending; let ok = false, busy = false;
+  sendStatus('Отправка результата учителю…', 'wait');
+  try{
+    const resp = await fetch(GOOGLE_SHEET_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(p)});
+    const j = await resp.json(); ok = !!(j && j.ok === true); busy = !!(j && j.busy);
+  }catch(e){ ok = false; }
+  snd.busy = false;
+  if(ok){
+    if(snd.pending === p) snd.pending = null;
+    snd.tries = 0; sendStatus('Результат сохранён у учителя ✓', 'ok');
+    if(snd.pending) trySend();   // пока шла отправка, появился новый результат
+    return;
+  }
+  snd.tries++;
+  if(snd.tries >= 5){ sendStatus('Не удалось сохранить результат у учителя. На листе «Итог» нажмите «Отправить учителю» ещё раз или сохраните .txt', 'warn'); return; }
+  const delays = [2000, 4000, 7000, 12000];
+  const d = delays[snd.tries-1] + Math.floor(Math.random()*1500);
+  sendStatus(`${busy ? 'Таблица учителя занята' : 'Нет ответа'} — повтор через ${Math.round(d/1000)} с (попытка ${snd.tries+1} из 5)`, 'warn');
+  snd.timer = setTimeout(trySend, d);
+}
+window.addEventListener('online', () => { if(snd.pending){ snd.tries = 0; trySend(); } });
+window.addEventListener('beforeunload', e => { if(snd.pending){ e.preventDefault(); e.returnValue = ''; } });
+
+render();
+</script>
+</body>
+</html>
