@@ -80,6 +80,8 @@ table.xl.terms{width:100%;font-family:"Times New Roman",Times,serif;font-size:19
 .opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .opt{font:inherit;font-size:19px;padding:7px 16px;border:1px solid #8fae9a;border-radius:3px;background:#fff;cursor:pointer;color:var(--ink)}
 .opt:hover:not(:disabled){background:var(--green2);border-color:var(--green)}
+.opt.sel{background:var(--green3);border:2px solid var(--green)}
+.btn:disabled{opacity:.45;cursor:default}
 .opt.good{background:var(--okbg);border:2px solid var(--ok)}.opt.bad{background:var(--warnbg);border:2px solid var(--warn)}
 .opt:disabled{cursor:default}
 .btn{font:inherit;font-size:19px;padding:7px 18px;border:1px solid var(--green);border-radius:3px;background:var(--green);color:#fff;cursor:pointer}
@@ -392,35 +394,53 @@ function renderTask(){
   if(s.done){ return renderEnd(); }
   const t = s.tasks[s.i];
   let ctl = '';
-  if(t.type==='choice') ctl = `<div class="opts">${t.options.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
-  if(t.type==='cols' && t.multi) ctl = `<div class="row"><button class="btn" id="chk">Проверить</button></div>`;
-  if(t.type==='marks') ctl = `<div class="row"><button class="btn" id="chk">Проверить</button></div>`;
+  const chkBtn = `<div class="row"><button class="btn" id="chk" disabled>Проверить</button><span class="note">${t.type==='cols'&&t.multi||t.type==='marks'?'':'Выберите ответ (можно передумать) и нажмите «Проверить»'}</span></div>`;
+  if(t.type==='choice') ctl = `<div class="opts">${t.options.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>` + chkBtn;
+  if(t.type==='cols' || t.type==='cells' || t.type==='marks') ctl = chkBtn;
   if(t.type==='input') ctl = `<div class="row"><label>Верных прогнозов: <input id="inOk" inputmode="numeric"></label><label>Точность, %: <input id="inPct" inputmode="numeric"></label><button class="btn" id="chk">Проверить</button></div>`;
   box.innerHTML = `<div class="train-h"><b>Тренировка</b><span class="prog">Задание ${s.i+1} из ${n} · верно: ${s.correct}</span></div>
     <div class="bar"><i style="width:${s.i/n*100}%"></i></div>${t.html}${ctl}<div id="fb"></div><div class="row" id="nx"></div>`;
 
   const fillAsk = () => { const c = $('#ask'); if(c && t.fill!==undefined){ c.textContent = t.fill; c.classList.add('filled'); } };
-  const finish = (ok, paint) => { if(s.answered) return; s.answered = true; s.lastOk = ok; if(ok) s.correct++; paint(); fillAsk(); showFb(); };
+  const finish = (ok, paint) => { if(s.answered) return; s.answered = true; s.lastOk = ok; if(ok) s.correct++; paint(); fillAsk();
+    const cb = $('#chk'); if(cb) cb.disabled = true; showFb(); };
   function showFb(){
     $('#fb').innerHTML = `<div class="fb ${s.lastOk?'ok':'no'}"><b>${s.lastOk?'Верно!':'Не совсем.'}</b> ${t.explain}</div>`;
     const last = s.i===n-1;
     $('#nx').innerHTML = `<button class="btn" id="nxb">${last?'Завершить':'Дальше →'}</button>`;
     $('#nxb').onclick = () => { s.answered = false; if(last) endSess(); else { s.i++; renderTask(); } };
   }
-  if(t.type==='choice') box.querySelectorAll('.opt').forEach(b => b.onclick = () => finish(b.dataset.o===String(t.answer), () => {
-    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if(x.dataset.o===String(t.answer)) x.classList.add('good'); });
-    if(b.dataset.o!==String(t.answer)) b.classList.add('bad'); }));
+  if(t.type==='choice'){
+    let chosen = null;
+    box.querySelectorAll('.opt').forEach(b => b.onclick = () => { if(s.answered) return;
+      chosen = (chosen === b) ? null : b;                       // повторный щелчок снимает выбор
+      box.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === chosen));
+      $('#chk').disabled = !chosen; });
+    $('#chk').onclick = () => { if(!chosen) return; const b = chosen;
+      finish(b.dataset.o===String(t.answer), () => {
+        box.querySelectorAll('.opt').forEach(x => { x.disabled = true; x.classList.remove('sel'); if(x.dataset.o===String(t.answer)) x.classList.add('good'); });
+        if(b.dataset.o!==String(t.answer)) b.classList.add('bad'); }); };
+  }
   if(t.type==='cols'){
     const sel = new Set();
     const mark = c => box.querySelectorAll('tr.hd td[data-col]').forEach(td => { const k=+td.dataset.col; td.classList.remove('c-sel');
       if(t.answer.includes(k)) td.classList.add('c-good'); else if(k===c || sel.has(k)) td.classList.add('c-bad'); });
     box.querySelectorAll('tr.hd td.click').forEach(td => td.onclick = () => { if(s.answered) return; const c=+td.dataset.col;
-      if(!t.multi) return finish(t.answer.includes(c), () => mark(c));
-      sel.has(c)?sel.delete(c):sel.add(c); td.classList.toggle('c-sel'); });
-    if(t.multi) $('#chk').onclick = () => finish(sel.size===t.answer.length && t.answer.every(a=>sel.has(a)), () => mark(-1));
+      if(!t.multi && !sel.has(c)){ sel.clear(); box.querySelectorAll('tr.hd td.c-sel').forEach(x=>x.classList.remove('c-sel')); }
+      sel.has(c)?sel.delete(c):sel.add(c); td.classList.toggle('c-sel', sel.has(c));
+      $('#chk').disabled = !sel.size; });
+    $('#chk').onclick = () => { if(!sel.size) return; const one = [...sel][0];
+      finish(t.multi ? (sel.size===t.answer.length && t.answer.every(a=>sel.has(a))) : t.answer.includes(one), () => mark(t.multi ? -1 : one)); };
   }
-  if(t.type==='cells') box.querySelectorAll('td[data-cell]').forEach(td => td.onclick = () => { if(s.answered) return;
-    finish(td.dataset.cell===t.answer, () => { box.querySelector(`td[data-cell="${t.answer}"]`).classList.add('c-good'); if(td.dataset.cell!==t.answer) td.classList.add('c-bad'); }); });
+  if(t.type==='cells'){
+    let chosen = null;
+    box.querySelectorAll('td[data-cell]').forEach(td => td.onclick = () => { if(s.answered) return;
+      chosen = (chosen === td) ? null : td;
+      box.querySelectorAll('td[data-cell]').forEach(x => x.classList.toggle('c-sel', x === chosen));
+      $('#chk').disabled = !chosen; });
+    $('#chk').onclick = () => { if(!chosen) return; const td = chosen;
+      finish(td.dataset.cell===t.answer, () => { td.classList.remove('c-sel'); box.querySelector(`td[data-cell="${t.answer}"]`).classList.add('c-good'); if(td.dataset.cell!==t.answer) td.classList.add('c-bad'); }); };
+  }
   if(t.type==='input') $('#chk').onclick = () => { if(s.answered) return;
     const a = $('#inOk').value.trim(), p = $('#inPct').value.trim().replace('%','').replace(',','.');
     if(a===''||p===''){ $('#fb').innerHTML = '<div class="fb no">Заполните оба поля.</div>'; return; }
@@ -428,7 +448,8 @@ function renderTask(){
   if(t.type==='marks'){
     const val = {};
     box.querySelectorAll('td[data-row]').forEach(td => td.querySelectorAll('.mk').forEach(b => b.onclick = () => { if(s.answered) return;
-      td.querySelectorAll('.mk').forEach(x=>x.classList.remove('on')); b.classList.add('on'); val[td.dataset.row] = +b.dataset.v; }));
+      td.querySelectorAll('.mk').forEach(x=>x.classList.remove('on')); b.classList.add('on'); val[td.dataset.row] = +b.dataset.v;
+      $('#chk').disabled = Object.keys(val).length < t.answer.length; }));
     $('#chk').onclick = () => { if(s.answered) return;
       if(Object.keys(val).length < t.answer.length){ $('#fb').innerHTML = '<div class="fb no">Поставьте 1 или 0 в каждой строке.</div>'; return; }
       finish(t.answer.every((v,i)=>val[i]===v), () => box.querySelectorAll('td[data-row]').forEach(td => { const i=+td.dataset.row;
