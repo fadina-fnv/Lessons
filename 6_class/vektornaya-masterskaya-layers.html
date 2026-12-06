@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Векторная мастерская: сборочный цех</title>
+<script>
+/* ===== Адрес веб-приложения Google Apps Script — вставьте между кавычками ===== */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbycDEH6vQohm_UyRd_LkmMS5F_lj58cgBc7d7Ka7misjrfxk9oMsstd54BadCAt9dL4Ug/exec";
+</script>
+<style>
+:root{--main:#14857A;--main2:#DDF2EE;--gold:#F5B700;--coral:#FF7043;--green:#2E9D4A;--violet:#8E5BD0;--ink:#1F2A37;--ink2:#3B5560;--line:#CBE2DD;--bg:#F2F9F7;--warn:#E08A00;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:20px;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:3px solid var(--line);padding:14px 22px;display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.logo{display:flex;align-items:center;gap:12px}
+.logo h1{margin:0;font-size:34px;color:var(--main);letter-spacing:.5px}
+.logo small{display:block;font-size:18px;color:var(--ink2)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fields label{font-weight:bold;color:var(--ink2)}
+input[type=text],select{font:inherit;font-size:20px;padding:6px 10px;border:2px solid #A3C7BF;border-radius:8px;background:#fff}
+input[type=text]{width:290px}
+.ladder{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.rank{padding:5px 11px;border-radius:20px;border:2px solid var(--line);background:#fff;font-size:17px;color:#7A9089;white-space:nowrap}
+.rank.on{border-color:var(--gold);background:#FFF4CC;color:var(--ink);font-weight:bold}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px 0}
+nav button{font:inherit;font-size:19px;padding:8px 14px;border:2px solid var(--line);border-bottom:none;border-radius:12px 12px 0 0;background:#fff;color:var(--ink2);cursor:pointer;display:flex;gap:8px;align-items:center}
+nav button svg{width:34px;height:30px}
+nav button.on{background:var(--main);color:#fff;border-color:var(--main)}
+nav button.sor{background:#F3EDFB;border-color:#D5C3EE;color:#5B3A8A}
+nav button.sor.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+nav button.check{margin-left:auto;background:#E8F6EC;border-color:#9ED3AE;color:#1B6B32;font-weight:bold}
+nav button.check.on{background:var(--green);color:#fff;border-color:var(--green)}
+main{background:#fff;border-top:4px solid var(--main);margin:0 22px 22px;padding:20px;border-radius:0 0 12px 12px;min-height:520px}
+.panel{display:none}.panel.on{display:block}
+.order{display:grid;grid-template-columns:minmax(300px,410px) 1fr;gap:24px}
+@media (max-width:1050px){.order{grid-template-columns:1fr}}
+.card{border:2px solid var(--line);border-radius:14px;padding:14px 18px;background:#fff}
+.tz{background:var(--main2);border-color:#B5DDD5}
+.tz h2{margin:0 0 4px;font-size:28px;color:var(--ink)}
+.tz .note{display:inline-block;background:var(--gold);color:var(--ink);border-radius:8px;padding:1px 9px;font-size:17px;font-weight:bold}
+.tz .note.master{background:var(--violet);color:#fff}
+.tz p{margin:8px 0}
+.sample{display:flex;gap:14px;align-items:center;margin:10px 0}
+.sample svg{width:170px;height:150px;background:#fff;border-radius:12px;border:2px dashed #9CCFC5;padding:6px}
+.crit{margin-top:12px}
+.crit h3{margin:0 0 6px;font-size:21px}
+.crit ol{margin:0;padding-left:24px}
+.crit li{margin:4px 0}
+.pts{float:right;background:#fff;border:2px solid var(--gold);border-radius:10px;padding:0 8px;font-weight:bold;font-size:18px}
+.demo h3{margin:0 0 8px;font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo svg.mock{width:100%;max-width:760px;display:block;border:2px solid #C9D3DD;border-radius:8px;background:#fff;user-select:none}
+.btn{font:inherit;font-size:19px;padding:7px 16px;border-radius:10px;border:2px solid var(--main);background:var(--main);color:#fff;cursor:pointer}
+.btn.light{background:#fff;color:var(--main)}
+.btn:disabled{opacity:.45;cursor:default}
+.steps{margin:10px 0 0;padding-left:28px;max-width:760px}
+.steps li{padding:3px 8px;border-radius:8px;margin:2px 0}
+.steps li.cur{background:#FFF4CC;font-weight:bold}
+.steps li.done{color:#6B8079}
+.help h2{font-size:26px;margin:20px 0 8px;color:var(--main)}
+.help h2:first-child{margin-top:0}
+.help .row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.help figure{margin:0;text-align:center;font-size:18px}
+.help figure svg{width:220px;height:160px;background:#FAFDFC;border:2px solid var(--line);border-radius:10px}
+.help table{border-collapse:collapse;margin:6px 0}
+.help td,.help th{border:2px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.help th{background:var(--main2)}
+.help p{margin:6px 0;max-width:980px}
+kbd{font-family:Arial;font-size:16px;border:1px solid #9AA;border-bottom-width:3px;border-radius:5px;padding:0 5px;background:#fff}
+.drop{border:3px dashed #9ED3AE;border-radius:14px;padding:22px;text-align:center;background:#F3FBF5;margin:12px 0}
+.drop.over{background:#DDF3E3}
+.msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:bold}
+.msg.info{background:var(--main2)}
+.msg.warn{background:#FFF1D6;color:#7A4B00}
+.msg.ok{background:#E3F6E8;color:#1B6B32}
+.total{display:flex;gap:20px;flex-wrap:wrap;align-items:center;border:3px solid var(--gold);background:#FFFBEA;border-radius:16px;padding:16px 22px;margin:14px 0}
+.total .big{font-size:44px;font-weight:bold;color:var(--main)}
+.total .rk{font-size:30px;font-weight:bold}
+.badge{background:var(--violet);color:#fff;border-radius:20px;padding:4px 14px;font-weight:bold}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.res .card h3{margin:0 0 8px;font-size:22px;display:flex;justify-content:space-between;gap:8px}
+.res .pv{display:flex;gap:12px}
+.res .pv svg{width:170px;height:150px;flex:none;background:#FAFDFC;border:2px solid var(--line);border-radius:10px}
+.res ul{list-style:none;margin:0;padding:0;font-size:18px}
+.res li{margin:4px 0;padding-left:28px;position:relative}
+.res li::before{position:absolute;left:0;top:-2px;font-size:22px;font-weight:bold}
+.res li.y::before{content:"✔";color:var(--green)}
+.res li.n::before{content:"✗";color:var(--warn)}
+.res li.n .h{display:block;color:#7A4B00;font-size:17px}
+.legend{font-size:16px;color:#5B6B66;margin-top:4px}
+.sendst{font-weight:bold}
+/* подготовка к СОР */
+.sor{max-width:980px}
+.sor .dots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.sor .dot{width:34px;height:34px;border-radius:50%;border:2px solid #CDBDE6;display:flex;align-items:center;justify-content:center;font-size:17px;background:#fff;color:#7D6A9A}
+.sor .dot.cur{border-color:var(--violet);background:#F3EDFB;color:var(--ink);font-weight:bold}
+.sor .dot.y{background:#E3F6E8;border-color:#7CC492;color:#1B6B32}
+.sor .dot.n{background:#FFF1D6;border-color:#F0B860;color:#7A4B00}
+.sor .q{font-size:24px;font-weight:bold;margin:6px 0 12px}
+.sor .qpic svg{width:260px;height:170px;border:2px solid var(--line);border-radius:10px;background:#FAFDFC;margin-bottom:10px}
+.sor .opt{display:block;width:100%;text-align:left;font:inherit;font-size:21px;padding:10px 14px;margin:8px 0;border:2px solid #D8CCEB;border-radius:12px;background:#fff;cursor:pointer}
+.sor .opt:hover:not(:disabled){background:#F8F4FD}
+.sor .opt.y{background:#E3F6E8;border-color:#7CC492}
+.sor .opt.n{background:#FFF1D6;border-color:#F0B860}
+.sor .opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.sor .why{background:#F3EDFB;border-radius:12px;padding:10px 14px;margin:10px 0}
+.sor .fin{font-size:30px;font-weight:bold;color:var(--violet)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="58" height="58" viewBox="0 0 60 60"><path d="M30 38 L54 46 L30 56 L6 46 Z" fill="#DDF2EE" stroke="#14857A" stroke-width="2.5"/><path d="M30 24 L54 32 L30 42 L6 32 Z" fill="#FFE7A3" stroke="#B07D00" stroke-width="2.5"/><path d="M30 6 L54 16 L30 26 L6 16 Z" fill="#FFB199" stroke="#D0542B" stroke-width="2.5"/></svg>
+    <div><h1>Векторная мастерская</h1><small>Сборочный цех: группировка и работа со слоями</small></div>
+  </div>
+  <div class="fields">
+    <label for="fio">Фамилия, имя:</label><input type="text" id="fio" autocomplete="off" spellcheck="false">
+    <label for="cls">Класс:</label>
+    <select id="cls"><option value="">—</option><option>6А</option><option>6Б</option><option>6В</option></select>
+  </div>
+  <div class="ladder" id="ladder"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const DEMO={"aq": {"objs": [{"id": 0, "name": "Песок", "x": 53.0, "y": 366.4, "w": 398.9, "h": 41.0, "fill": "#F2D58A", "svg": "<g transform=\"scale(0.72)\"><path d=\"M0 15 C90 0 180 30 277 15 C370 0 460 30 554 15 L554 57 L0 57 Z \" fill-rule=\"evenodd\" fill=\"#F2D58A\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 1, "name": "Камень", "x": 353.2, "y": 348.4, "w": 72.0, "h": 39.6, "fill": "#9AA5B1", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"50.0\" cy=\"27.5\" rx=\"50.0\" ry=\"27.5\" fill=\"#9AA5B1\" stroke=\"#6B7785\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 2, "name": "Водоросль", "x": 194.8, "y": 186.4, "w": 50.4, "h": 194.4, "fill": "#3BAA5C", "svg": "<g transform=\"scale(0.72)\"><path d=\"M30 270 C0 205 60 155 25 105 C0 62 40 30 35 0 C62 40 45 72 55 105 C70 155 22 205 50 270 Z \" fill-rule=\"evenodd\" fill=\"#3BAA5C\" stroke=\"#23793D\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 3, "name": "Рыбка", "x": 144.4, "y": 244.0, "w": 126.0, "h": 64.8, "fill": "#FF8A3D", "svg": "<g transform=\"scale(0.72)\"><path d=\"M48 45 C75 4 145 0 175 45 C145 90 75 86 48 45 Z M0 10 L55 45 L0 80 Z \" fill-rule=\"evenodd\" fill=\"#FF8A3D\" stroke=\"#C85A12\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 4, "name": "Пузырёк", "x": 310.0, "y": 193.6, "w": 18.7, "h": 18.7, "fill": "#E8F7FF", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"13.0\" cy=\"13.0\" rx=\"13.0\" ry=\"13.0\" fill=\"#E8F7FF\" stroke=\"#6CB8E0\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 5, "name": "Пузырёк", "x": 323.0, "y": 166.2, "w": 13.0, "h": 13.0, "fill": "#E8F7FF", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"9.0\" cy=\"9.0\" rx=\"9.0\" ry=\"9.0\" fill=\"#E8F7FF\" stroke=\"#6CB8E0\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 6, "name": "Пузырёк", "x": 308.6, "y": 144.6, "w": 9.4, "h": 9.4, "fill": "#E8F7FF", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"6.5\" cy=\"6.5\" rx=\"6.5\" ry=\"6.5\" fill=\"#E8F7FF\" stroke=\"#6CB8E0\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 7, "name": "Вода", "x": 50.8, "y": 121.6, "w": 403.2, "h": 288.0, "fill": "#9FD8F2", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"400\" rx=\"0\" fill=\"#9FD8F2\" stroke=\"#3A8FC0\" stroke-width=\"3.9989999999999997\" stroke-linejoin=\"round\"/></g>", "grp": null}], "groups": {}}, "tr": {"objs": [{"id": 0, "name": "Море", "x": 43.6, "y": 121.6, "w": 417.6, "h": 288.0, "fill": "#7CC8EE", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"580\" height=\"400\" rx=\"0\" fill=\"#7CC8EE\" stroke=\"#3A8FC0\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 1, "name": "Остров", "x": 79.6, "y": 262.0, "w": 352.8, "h": 129.6, "fill": "#F2D58A", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"245.0\" cy=\"90.0\" rx=\"245.0\" ry=\"90.0\" fill=\"#F2D58A\" stroke=\"#D2A84E\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 2, "name": "Пальма", "x": 119.2, "y": 172.0, "w": 36.0, "h": 151.2, "fill": "#A0703C", "svg": "<g transform=\"scale(0.72)\"><path d=\"M10 210 C20 140 30 60 22 0 L38 0 C48 60 40 140 42 210 Z \" fill-rule=\"evenodd\" fill=\"#A0703C\" stroke=\"#6E4A22\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 3, "name": "Листья", "x": 79.6, "y": 139.6, "w": 122.4, "h": 64.8, "fill": "#3BAA5C", "svg": "<g transform=\"scale(0.72)\"><path d=\"M85 50 C60 10 20 10 0 40 C35 30 55 40 85 50 C70 70 50 85 30 90 C60 90 80 75 85 50 C100 75 120 90 150 90 C130 80 110 65 85 50 C115 40 140 30 170 40 C150 10 110 10 85 50 Z \" fill-rule=\"evenodd\" fill=\"#3BAA5C\" stroke=\"#23793D\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 4, "name": "Ключ", "x": 261.0, "y": 277.1, "w": 74.9, "h": 31.7, "fill": "#F5B700", "svg": "<g transform=\"scale(0.72)\"><path d=\"M22 2 C33.046 2 42 10.954 42 22 C42 33.046 33.046 42 22 42 C10.954 42 2 33.046 2 22 C2 10.954 10.954 2 22 2 Z M40 17 L104 17 L104 27 L40 27 Z M82 27 L90 27 L90 41 L82 41 Z M95 27 L104 27 L104 37 L95 37 Z \" fill-rule=\"evenodd\" fill=\"#F5B700\" stroke=\"#B07D00\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 5, "name": "Сундук", "x": 238.0, "y": 251.2, "w": 122.4, "h": 86.4, "fill": "#A0522D", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"170\" height=\"120\" rx=\"20.003999999999998\" fill=\"#A0522D\" stroke=\"#6B3410\" stroke-width=\"3.9989999999999997\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 6, "name": "Замок", "x": 292.0, "y": 285.8, "w": 15.8, "h": 18.7, "fill": "#F5B700", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"22\" height=\"26\" rx=\"0\" fill=\"#F5B700\" stroke=\"#B07D00\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 7, "name": "Монета", "x": 392.8, "y": 308.8, "w": 28.8, "h": 28.8, "fill": "#FFC83D", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"20.0\" cy=\"20.0\" rx=\"20.0\" ry=\"20.0\" fill=\"#FFC83D\" stroke=\"#B8860B\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 8, "name": "Камень", "x": 367.6, "y": 294.4, "w": 79.2, "h": 57.6, "fill": "#8D99A6", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"55.0\" cy=\"40.0\" rx=\"55.0\" ry=\"40.0\" fill=\"#8D99A6\" stroke=\"#5E6A76\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": null}], "groups": {}}, "sn": {"objs": [{"id": 0, "name": "Нижний ком", "x": 191.2, "y": 294.4, "w": 115.2, "h": 115.2, "fill": "#FFFFFF", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"80.0\" cy=\"80.0\" rx=\"80.0\" ry=\"80.0\" fill=\"#FFFFFF\" stroke=\"#8FA9C4\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 1, "name": "Средний ком", "x": 205.6, "y": 218.8, "w": 86.4, "h": 86.4, "fill": "#FFFFFF", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"60.0\" cy=\"60.0\" rx=\"60.0\" ry=\"60.0\" fill=\"#FFFFFF\" stroke=\"#8FA9C4\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 2, "name": "Пуговица", "x": 244.5, "y": 280.0, "w": 8.6, "h": 8.6, "fill": "#1F2A37", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"6.0\" cy=\"6.0\" rx=\"6.0\" ry=\"6.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 3, "name": "Пуговица", "x": 244.5, "y": 298.0, "w": 8.6, "h": 8.6, "fill": "#1F2A37", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"6.0\" cy=\"6.0\" rx=\"6.0\" ry=\"6.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 4, "name": "Пуговица", "x": 244.5, "y": 341.2, "w": 8.6, "h": 8.6, "fill": "#1F2A37", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"6.0\" cy=\"6.0\" rx=\"6.0\" ry=\"6.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 5, "name": "Нос", "x": 245.2, "y": 188.6, "w": 28.8, "h": 11.5, "fill": "#FF8A3D", "svg": "<g transform=\"scale(0.72)\"><path d=\"M0 0 L40 8 L0 16 Z \" fill-rule=\"evenodd\" fill=\"#FF8A3D\" stroke=\"#C85A12\" stroke-width=\"1.333\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 6, "name": "Голова", "x": 216.4, "y": 159.0, "w": 64.8, "h": 64.8, "fill": "#FFFFFF", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"45.0\" cy=\"45.0\" rx=\"45.0\" ry=\"45.0\" fill=\"#FFFFFF\" stroke=\"#8FA9C4\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 7, "name": "Глаз", "x": 229.4, "y": 179.2, "w": 7.2, "h": 7.2, "fill": "#1F2A37", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"5.0\" cy=\"5.0\" rx=\"5.0\" ry=\"5.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 8, "name": "Глаз", "x": 251.0, "y": 179.2, "w": 7.2, "h": 7.2, "fill": "#1F2A37", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"5.0\" cy=\"5.0\" rx=\"5.0\" ry=\"5.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 9, "name": "Ведро", "x": 220.0, "y": 130.2, "w": 57.6, "h": 37.4, "fill": "#6C7A89", "svg": "<g transform=\"scale(0.72)\"><path d=\"M15 0 L65 0 L80 52 L0 52 Z \" fill-rule=\"evenodd\" fill=\"#6C7A89\" stroke=\"#47525E\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}, {"id": 10, "name": "Шарф", "x": 209.2, "y": 215.2, "w": 79.2, "h": 56.2, "fill": "#3F7FD8", "svg": "<g transform=\"scale(0.72)\"><path d=\"M0 5 C35 15 75 15 110 5 L110 22 C75 32 35 32 0 22 Z M70 20 L92 20 L98 78 L76 78 Z \" fill-rule=\"evenodd\" fill=\"#3F7FD8\" stroke=\"#2A5CA8\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></g>", "grp": "g1"}], "groups": {"g1": "Снеговик"}}, "lg": {"objs": [{"id": 0, "name": "Значок", "x": 238.0, "y": 312.4, "w": 79.2, "h": 43.2, "fill": null, "svg": "<g transform=\"scale(0.72)\"><text x=\"55.0\" y=\"30.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"42.656\" font-weight=\"bold\" fill=\"#1F6FB2\" text-anchor=\"middle\" dominant-baseline=\"central\">&lt;/&gt;</text></g>", "grp": null}, {"id": 1, "name": "Шестерёнка", "x": 356.8, "y": 272.8, "w": 93.6, "h": 93.6, "fill": "#FFFFFF", "svg": "<g transform=\"scale(0.72)\"><path d=\"M115.07579886817348 57.068772622460294 L129.74266925170002 59.221870703681304 L129.74266925170002 70.7781292963187 L115.07579886817348 72.9312273775397 L112.33252762340814 83.16925504194673 L123.95786092894522 92.36732786888692 L118.17973163262653 102.3753413828131 L104.40130024586843 96.90654382622677 L96.90654382622677 104.40130024586841 L102.3753413828131 118.17973163262653 L92.36732786888692 123.95786092894522 L83.16925504194673 112.33252762340814 L72.93122737753971 115.07579886817348 L70.77812929631871 129.74266925170002 L59.221870703681304 129.74266925170002 L57.0687726224603 115.07579886817348 L46.83074495805329 112.33252762340814 L37.63267213111308 123.95786092894522 L27.624658617186917 118.17973163262654 L33.09345617377325 104.40130024586844 L25.598699754131573 96.90654382622677 L11.820268367373465 102.37534138281309 L6.042139071054784 92.36732786888693 L17.667472376591867 83.16925504194673 L14.924201131826521 72.93122737753971 L0.25733074829997804 70.7781292963187 L0.25733074829997804 59.22187070368132 L14.924201131826514 57.0687726224603 L17.66747237659186 46.83074495805329 L6.042139071054777 37.63267213111308 L11.820268367373458 27.624658617186924 L25.598699754131566 33.093456173773255 L33.09345617377322 25.598699754131587 L27.62465861718688 11.820268367373487 L37.63267213111304 6.042139071054798 L46.83074495805325 17.667472376591874 L57.06877262246029 14.924201131826521 L59.221870703681304 0.25733074829997804 L70.77812929631867 0.25733074829997804 L72.9312273775397 14.924201131826514 L83.16925504194673 17.667472376591867 L92.36732786888693 6.042139071054784 L102.3753413828131 11.820268367373473 L96.90654382622677 25.59869975413158 L104.40130024586841 33.09345617377322 L118.17973163262651 27.62465861718688 L123.9578609289452 37.63267213111304 L112.33252762340811 46.830744958053245 Z \" fill-rule=\"evenodd\" fill=\"#FFFFFF\" stroke=\"#9DB9D6\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 2, "name": "Кольцо", "x": 256.0, "y": 118.0, "w": 141.1, "h": 141.1, "fill": null, "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"98.0\" cy=\"98.0\" rx=\"98.0\" ry=\"98.0\" fill=\"none\" stroke=\"#FFD54F\" stroke-width=\"7.997999999999999\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 3, "name": "Фон", "x": 50.8, "y": 193.6, "w": 165.6, "h": 165.6, "fill": "#1F6FB2", "svg": "<g transform=\"scale(0.72)\"><ellipse cx=\"115.0\" cy=\"115.0\" rx=\"115.0\" ry=\"115.0\" fill=\"#1F6FB2\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/></g>", "grp": null}], "groups": {}}, "sc": {"objs": [{"id": 0, "name": "Блок 1", "x": 43.6, "y": 143.2, "w": 108.0, "h": 57.6, "fill": "#CDE8F7", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"80\" rx=\"13.335999999999999\" fill=\"#CDE8F7\" stroke=\"#3A8FC0\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 1, "name": "Блок 2", "x": 184.0, "y": 215.2, "w": 126.0, "h": 57.6, "fill": "#FFE3B3", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"175\" height=\"80\" rx=\"13.335999999999999\" fill=\"#FFE3B3\" stroke=\"#D08A00\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 2, "name": "Блок 3", "x": 342.4, "y": 164.8, "w": 111.6, "h": 57.6, "fill": "#D6F0D8", "svg": "<g transform=\"scale(0.72)\"><rect x=\"0\" y=\"0\" width=\"155\" height=\"80\" rx=\"13.335999999999999\" fill=\"#D6F0D8\" stroke=\"#2E9D4A\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></g>", "grp": null}, {"id": 3, "name": "Подпись 1", "x": 50.8, "y": 352.0, "w": 108.0, "h": 36.0, "fill": null, "svg": "<g transform=\"scale(0.72)\"><text x=\"75.0\" y=\"25.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"31.991999999999997\" font-weight=\"bold\" fill=\"#1F2A37\" text-anchor=\"middle\" dominant-baseline=\"central\">Ввод</text></g>", "grp": null}, {"id": 4, "name": "Подпись 2", "x": 198.4, "y": 352.0, "w": 122.4, "h": 36.0, "fill": null, "svg": "<g transform=\"scale(0.72)\"><text x=\"85.0\" y=\"25.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"31.991999999999997\" font-weight=\"bold\" fill=\"#1F2A37\" text-anchor=\"middle\" dominant-baseline=\"central\">Обработка</text></g>", "grp": null}, {"id": 5, "name": "Подпись 3", "x": 346.0, "y": 352.0, "w": 108.0, "h": 36.0, "fill": null, "svg": "<g transform=\"scale(0.72)\"><text x=\"75.0\" y=\"25.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"31.991999999999997\" font-weight=\"bold\" fill=\"#1F2A37\" text-anchor=\"middle\" dominant-baseline=\"central\">Вывод</text></g>", "grp": null}], "groups": {}}};
+const SAMPLES={"aq": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"630 190 580 420\"><rect x=\"640\" y=\"200\" rx=\"0\" fill=\"#9FD8F2\" stroke=\"#3A8FC0\" stroke-width=\"3.9989999999999997\" stroke-linejoin=\"round\"/><path d=\"M643 555 C733 540 823 570 920 555 C1013 540 1103 570 1197 555 L1197 597 L643 597 Z \" fill-rule=\"evenodd\" fill=\"#F2D58A\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><ellipse cx=\"1110.0\" cy=\"542.5\" rx=\"50.0\" ry=\"27.5\" fill=\"#9AA5B1\" stroke=\"#6B7785\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><path d=\"M818 415 C845 374 915 370 945 415 C915 460 845 456 818 415 Z M770 380 L825 415 L770 450 Z \" fill-rule=\"evenodd\" fill=\"#FF8A3D\" stroke=\"#C85A12\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><path d=\"M870 560 C840 495 900 445 865 395 C840 352 880 320 875 290 C902 330 885 362 895 395 C910 445 862 495 890 560 Z \" fill-rule=\"evenodd\" fill=\"#3BAA5C\" stroke=\"#23793D\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><ellipse cx=\"1013.0\" cy=\"313.0\" rx=\"13.0\" ry=\"13.0\" fill=\"#E8F7FF\" stroke=\"#6CB8E0\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><ellipse cx=\"1027.0\" cy=\"271.0\" rx=\"9.0\" ry=\"9.0\" fill=\"#E8F7FF\" stroke=\"#6CB8E0\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><ellipse cx=\"1004.5\" cy=\"238.5\" rx=\"6.5\" ry=\"6.5\" fill=\"#E8F7FF\" stroke=\"#6CB8E0\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></svg>", "tr": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"620 190 600 420\"><rect x=\"630\" y=\"200\" rx=\"0\" fill=\"#7CC8EE\" stroke=\"#3A8FC0\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><ellipse cx=\"925.0\" cy=\"485.0\" rx=\"245.0\" ry=\"90.0\" fill=\"#F2D58A\" stroke=\"#D2A84E\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><path d=\"M745 480 C755 410 765 330 757 270 L773 270 C783 330 775 410 777 480 Z \" fill-rule=\"evenodd\" fill=\"#A0703C\" stroke=\"#6E4A22\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><path d=\"M765 275 C740 235 700 235 680 265 C715 255 735 265 765 275 C750 295 730 310 710 315 C740 315 760 300 765 275 C780 300 800 315 830 315 C810 305 790 290 765 275 C795 265 820 255 850 265 C830 235 790 235 765 275 Z \" fill-rule=\"evenodd\" fill=\"#3BAA5C\" stroke=\"#23793D\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><rect x=\"900\" y=\"380\" rx=\"20.003999999999998\" fill=\"#A0522D\" stroke=\"#6B3410\" stroke-width=\"3.9989999999999997\" stroke-linejoin=\"round\"/><rect x=\"975\" y=\"428\" rx=\"0\" fill=\"#F5B700\" stroke=\"#B07D00\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><ellipse cx=\"1135.0\" cy=\"480.0\" rx=\"55.0\" ry=\"40.0\" fill=\"#8D99A6\" stroke=\"#5E6A76\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><path d=\"M954 418 C965.046 418 974 426.954 974 438 C974 449.046 965.046 458 954 458 C942.954 458 934 449.046 934 438 C934 426.954 942.954 418 954 418 Z M972 433 L1036 433 L1036 443 L972 443 Z M1014 443 L1022 443 L1022 457 L1014 457 Z M1027 443 L1036 443 L1036 453 L1027 453 Z \" fill-rule=\"evenodd\" fill=\"#F5B700\" stroke=\"#B07D00\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><ellipse cx=\"1135.0\" cy=\"480.0\" rx=\"20.0\" ry=\"20.0\" fill=\"#FFC83D\" stroke=\"#B8860B\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/></svg>", "sn": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"825 202 180 408\"><ellipse cx=\"915.0\" cy=\"520.0\" rx=\"80.0\" ry=\"80.0\" fill=\"#FFFFFF\" stroke=\"#8FA9C4\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><ellipse cx=\"915.0\" cy=\"395.0\" rx=\"60.0\" ry=\"60.0\" fill=\"#FFFFFF\" stroke=\"#8FA9C4\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><ellipse cx=\"915.0\" cy=\"426.0\" rx=\"6.0\" ry=\"6.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><ellipse cx=\"915.0\" cy=\"451.0\" rx=\"6.0\" ry=\"6.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><ellipse cx=\"915.0\" cy=\"511.0\" rx=\"6.0\" ry=\"6.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><ellipse cx=\"915.0\" cy=\"297.0\" rx=\"45.0\" ry=\"45.0\" fill=\"#FFFFFF\" stroke=\"#8FA9C4\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><path d=\"M910 293 L950 301 L910 309 Z \" fill-rule=\"evenodd\" fill=\"#FF8A3D\" stroke=\"#C85A12\" stroke-width=\"1.333\" stroke-linejoin=\"round\"/><ellipse cx=\"893.0\" cy=\"285.0\" rx=\"5.0\" ry=\"5.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><ellipse cx=\"923.0\" cy=\"285.0\" rx=\"5.0\" ry=\"5.0\" fill=\"#1F2A37\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><path d=\"M890 212 L940 212 L955 264 L875 264 Z \" fill-rule=\"evenodd\" fill=\"#6C7A89\" stroke=\"#47525E\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/><path d=\"M860 335 C895 345 935 345 970 335 L970 352 C935 362 895 362 860 352 Z M930 350 L952 350 L958 408 L936 408 Z \" fill-rule=\"evenodd\" fill=\"#E53935\" stroke=\"#A82320\" stroke-width=\"1.9994999999999998\" stroke-linejoin=\"round\"/></svg>", "lg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"790 275 250 250\"><ellipse cx=\"915.0\" cy=\"400.0\" rx=\"115.0\" ry=\"115.0\" fill=\"#1F6FB2\" stroke=\"none\" stroke-width=\"0.0\" stroke-linejoin=\"round\"/><ellipse cx=\"915.0\" cy=\"400.0\" rx=\"98.0\" ry=\"98.0\" fill=\"none\" stroke=\"#FFD54F\" stroke-width=\"7.997999999999999\" stroke-linejoin=\"round\"/><path d=\"M965.0757988681735 392.0687726224603 L979.7426692517 394.2218707036813 L979.7426692517 405.7781292963187 L965.0757988681735 407.9312273775397 L962.3325276234082 418.1692550419467 L973.9578609289453 427.36732786888695 L968.1797316326265 437.3753413828131 L954.4013002458685 431.90654382622677 L946.9065438262268 439.4013002458684 L952.3753413828131 453.1797316326265 L942.367327868887 458.95786092894525 L933.1692550419467 447.33252762340817 L922.9312273775397 450.0757988681735 L920.7781292963188 464.7426692517 L909.2218707036814 464.7426692517 L907.0687726224603 450.0757988681735 L896.8307449580533 447.33252762340817 L887.632672131113 458.95786092894525 L877.6246586171869 453.17973163262656 L883.0934561737732 439.40130024586847 L875.5986997541315 431.90654382622677 L861.8202683673735 437.3753413828131 L856.0421390710547 427.36732786888695 L867.6674723765918 418.1692550419467 L864.9242011318265 407.9312273775397 L850.2573307483 405.7781292963187 L850.2573307483 394.2218707036813 L864.9242011318265 392.0687726224603 L867.6674723765918 381.8307449580533 L856.0421390710547 372.63267213111305 L861.8202683673735 362.6246586171869 L875.5986997541315 368.09345617377323 L883.0934561737732 360.5986997541316 L877.6246586171869 346.8202683673735 L887.632672131113 341.0421390710548 L896.8307449580533 352.6674723765919 L907.0687726224603 349.9242011318265 L909.2218707036814 335.2573307483 L920.7781292963186 335.2573307483 L922.9312273775397 349.9242011318265 L933.1692550419467 352.6674723765919 L942.367327868887 341.0421390710548 L952.3753413828131 346.8202683673735 L946.9065438262268 360.5986997541316 L954.4013002458685 368.09345617377323 L968.1797316326265 362.62465861718687 L973.9578609289451 372.63267213111305 L962.3325276234082 381.83074495805323 Z \" fill-rule=\"evenodd\" fill=\"#FFFFFF\" stroke=\"#9DB9D6\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><text x=\"915.0\" y=\"400.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"42.656\" font-weight=\"bold\" fill=\"#1F6FB2\" text-anchor=\"middle\" dominant-baseline=\"central\">&lt;/&gt;</text></svg>", "sc": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"620 290 590 100\"><rect x=\"630\" y=\"300\" rx=\"13.335999999999999\" fill=\"#CDE8F7\" stroke=\"#3A8FC0\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><text x=\"705.0\" y=\"340.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"31.991999999999997\" font-weight=\"bold\" fill=\"#1F2A37\" text-anchor=\"middle\" dominant-baseline=\"central\">Ввод</text><rect x=\"825\" y=\"300\" rx=\"13.335999999999999\" fill=\"#FFE3B3\" stroke=\"#D08A00\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><text x=\"914.5\" y=\"340.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"31.991999999999997\" font-weight=\"bold\" fill=\"#1F2A37\" text-anchor=\"middle\" dominant-baseline=\"central\">Обработка</text><rect x=\"1045\" y=\"300\" rx=\"13.335999999999999\" fill=\"#D6F0D8\" stroke=\"#2E9D4A\" stroke-width=\"2.666\" stroke-linejoin=\"round\"/><text x=\"1122.5\" y=\"340.0\" font-family=\"Liberation Serif, Times New Roman, serif\" font-size=\"31.991999999999997\" font-weight=\"bold\" fill=\"#1F2A37\" text-anchor=\"middle\" dominant-baseline=\"central\">Вывод</text></svg>"};
+
+
+/* ================= Звания ================= */
+const RANKS = [
+  {min:0, name:'Стажёр', ico:'🔰'}, {min:3, name:'Сборщик', ico:'🔧'}, {min:5, name:'Подмастерье', ico:'🛠️'},
+  {min:8, name:'Мастер', ico:'🎨'}, {min:10, name:'Главный мастер', ico:'👑'}];
+function rankOf(p){ let r=RANKS[0]; RANKS.forEach(x=>{ if(p>=x.min) r=x; }); return r; }
+function drawLadder(p){
+  const cur = p==null ? RANKS[0] : rankOf(p);
+  document.getElementById('ladder').innerHTML = RANKS.map(r=>`<span class="rank ${r===cur?'on':''}">${r.ico} ${r.name}</span>`).join('');
+}
+
+/* ================= Меню PowerPoint для показа ================= */
+const SHAPE_MENU = ['Вырезать','Копировать','Вставить','-','Группировать ›','На передний план ›','На задний план ›','-','Формат фигуры…'];
+const SUB = {'Группировать ›':['Группировать','Разгруппировать','Перегруппировать'],
+             'На передний план ›':['На передний план','Переместить вперед'],
+             'На задний план ›':['На задний план','Переместить назад']};
+const FWD_DD = ['Переместить вперед','На передний план'];
+const BWD_DD = ['Переместить назад','На задний план'];
+const ALIGN_DD = ['Выровнять по левому краю','Выровнять по центру','Выровнять по правому краю','-','Выровнять по верхнему краю','Выровнять по середине','Выровнять по нижнему краю','-','Распределить по горизонтали','Распределить по вертикали','-','Выровнять относительно слайда','✓ Выровнять выделенные объекты'];
+const GROUP_DD = ['Группировать','~Перегруппировать','Разгруппировать'];
+const FILL_DD = ['Нет заливки','-',{t:'Белый',c:'#FFFFFF'},{t:'Жёлтый',c:'#FFC000'},{t:'Красный',c:'#E53935'},{t:'Зелёный',c:'#2E9D4A'},{t:'Синий',c:'#2F6FB0'},'-','Другие цвета заливки…'];
+const RIB = {fill:{x:12,y:34,w:162,t:'◩ Заливка фигуры ▾'}, line:{x:12,y:55,w:162,t:'▭ Контур фигуры ▾'}, eff:{x:12,y:76,w:162,t:'◪ Эффекты фигуры ▾'},
+  fwd:{x:300,y:34,w:182,t:'⬒ Переместить вперед ▾'}, bwd:{x:300,y:55,w:182,t:'⬓ Переместить назад ▾'}, pane:{x:300,y:76,w:182,t:'☰ Область выделения'},
+  align:{x:490,y:34,w:140,t:'⇹ Выровнять ▾'}, grp:{x:490,y:55,w:140,t:'▣ Группировать ▾'}, rot:{x:490,y:76,w:140,t:'⟳ Повернуть ▾'}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+const clone = o => JSON.parse(JSON.stringify(o));
+const F='font-family:Segoe UI,Arial,sans-serif';
+
+class Scene{
+  constructor(host,cfg){
+    this.cfg=cfg; this.host=host; this.token=0;
+    host.innerHTML=`<h3>Как это сделать <button class="btn play">▶ Показать</button><button class="btn light stop">↺ Сначала</button></h3>`;
+    this.svg=el('svg',{viewBox:'0 0 720 440',class:'mock'},host);
+    this.list=document.createElement('ol'); this.list.className='steps'; host.appendChild(this.list);
+    this.list.innerHTML=cfg.steps.map(s=>`<li>${s.cap}</li>`).join('');
+    host.querySelector('.play').onclick=()=>this.play();
+    host.querySelector('.stop').onclick=()=>this.reset();
+    this.build(); this.reset();
+  }
+  build(){
+    const g=this.svg;
+    el('rect',{x:0,y:0,width:720,height:30,fill:'#fff'},g);
+    const tabs=['Файл','Главная','Вставка','Конструктор','Переходы','Анимация','Формат фигуры']; let x=12;
+    tabs.forEach((t,i)=>{ const last=i===tabs.length-1; const tx=el('text',{x,y:20,style:F+';font-size:13px',fill:last?'#2F6FB0':'#333'},g); tx.textContent=t;
+      const w=t.length*7.4+10; if(last){ el('rect',{x:x-2,y:26,width:w-6,height:3,fill:'#2F6FB0'},g); } x+=w+6; });
+    el('rect',{x:0,y:30,width:720,height:72,fill:'#F7F7F7'},g); el('line',{x1:0,y1:102,x2:720,y2:102,stroke:'#D0D0D0'},g);
+    for(const k in RIB){ const b=RIB[k]; el('rect',{x:b.x,y:b.y,width:b.w,height:19,fill:'#fff',stroke:'#C9C9C9',rx:2},g);
+      const t=el('text',{x:b.x+6,y:b.y+14,style:F+';font-size:12px',fill:'#222'},g); t.textContent=b.t; }
+    ['Абв','Абв','Абв'].forEach((s,i)=>{ el('rect',{x:186+i*34,y:42,width:28,height:34,rx:5,fill:'#fff',stroke:['#222','#2F6FB0','#ED7D31'][i],"stroke-width":1.5},g);
+      const q=el('text',{x:192+i*34,y:63,style:F+';font-size:10px',fill:'#222'},g); q.textContent=s; });
+    [[180,36],[292,36],[638,36]].forEach(([x,y])=>el('line',{x1:x,y1:y,x2:x,y2:100,stroke:'#DDD'},g));
+    let t=el('text',{x:90,y:100,style:F+';font-size:9.5px',fill:'#888'},g); t.textContent='Стили фигур';
+    t=el('text',{x:430,y:100,style:F+';font-size:9.5px',fill:'#888'},g); t.textContent='Упорядочить';
+    t=el('text',{x:650,y:56,style:F+';font-size:11px',fill:'#555'},g); t.textContent='↕ 4,6 см'; t=el('text',{x:650,y:78,style:F+';font-size:11px',fill:'#555'},g); t.textContent='↔ 6,6 см';
+    t=el('text',{x:660,y:100,style:F+';font-size:9.5px',fill:'#888'},g); t.textContent='Размер';
+    el('rect',{x:0,y:103,width:720,height:337,fill:'#E4E7EB'},g);
+    el('rect',{x:16,y:110,width:688,height:324,fill:'#fff',stroke:'#CCC'},g);
+    this.gObj=el('g',{},g); this.gSel=el('g',{},g); this.gPane=el('g',{},g); this.gMq=el('g',{},g);
+    this.gMenu=el('g',{},g); this.gFx=el('g',{},g); this.gKey=el('g',{},g);
+    this.cur=el('g',{},g); el('path',{d:'M0 0 L0 19 L5 14 L9 22 L12.5 20.5 L8.5 13 L15 13 Z',fill:'#fff',stroke:'#000',"stroke-width":1.3},this.cur);
+  }
+  reset(){ this.token++; this.o=clone(this.cfg.scene.objs); this.order=this.o.map(x=>x.id); this.gnames=clone(this.cfg.scene.groups); this.gn=Object.keys(this.gnames).length;
+    this.sel=[]; this.pane=false; this.mq=null; this.cx=640; this.cy=400; this.gMenu.innerHTML=''; this.gKey.innerHTML='';
+    [...this.list.children].forEach(li=>li.className=''); this.render(); }
+  /* ---- поиск объектов ---- */
+  id(name,k=0){ return this.o.filter(o=>o.name===name)[k].id; }
+  ob(name,k=0){ return this.o[this.id(name,k)]; }
+  unit(id){ const g=this.o[id].grp; return g? this.order.filter(i=>this.o[i].grp===g) : [id]; }
+  bbox(ids){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; ids.forEach(i=>{ const o=this.o[i]; x0=Math.min(x0,o.x); y0=Math.min(y0,o.y); x1=Math.max(x1,o.x+o.w); y1=Math.max(y1,o.y+o.h); });
+    return {x:x0,y:y0,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}; }
+  units(ids){ const seen=new Set(), res=[]; ids.forEach(i=>{ const u=this.unit(i); const key=u.join(','); if(!seen.has(key)){ seen.add(key); res.push(u); } }); return res; }
+  blocks(){ const res=[]; let i=0; while(i<this.order.length){ const u=this.unit(this.order[i]); res.push(u); i+=u.length; } return res; }
+  /* ---- операции PowerPoint ---- */
+  toFront(ids){ const s=new Set(ids.flatMap(i=>this.unit(i))); this.order=[...this.order.filter(i=>!s.has(i)),...this.order.filter(i=>s.has(i))]; }
+  toBack(ids){ const s=new Set(ids.flatMap(i=>this.unit(i))); this.order=[...this.order.filter(i=>s.has(i)),...this.order.filter(i=>!s.has(i))]; }
+  step(ids,d){ const s=new Set(ids.flatMap(i=>this.unit(i))); const B=this.blocks(); const k=B.findIndex(b=>s.has(b[0])); const j=k+d;
+    if(k<0||j<0||j>=B.length) return; [B[k],B[j]]=[B[j],B[k]]; this.order=B.flat(); }
+  group(ids,name){ const all=ids.flatMap(i=>this.unit(i)); const s=new Set(all); const gid='n'+(++this.gn); this.gnames[gid]=name||('Группа '+this.gn);
+    const top=Math.max(...all.map(i=>this.order.indexOf(i))); const before=this.order.slice(0,top+1).filter(i=>!s.has(i)), after=this.order.slice(top+1);
+    const mem=this.order.filter(i=>s.has(i)); mem.forEach(i=>this.o[i].grp=gid); this.order=[...before,...mem,...after]; return gid; }
+  ungroup(ids){ ids.forEach(i=>this.o[i].grp=null); }
+  recolor(id,c){ const o=this.o[id]; if(o.fill) o.svg=o.svg.split(`fill="${o.fill}"`).join(`fill="${c}"`); o.fill=c; }
+  /* ---- рисование ---- */
+  render(){
+    this.gObj.innerHTML=this.order.map(i=>{ const o=this.o[i]; return `<g transform="translate(${o.x},${o.y})">${o.svg}</g>`; }).join('');
+    this.gSel.innerHTML='';
+    const many=this.sel.length>4;
+    this.units(this.sel).forEach(u=>{ const b=this.bbox(u);
+      el('rect',{x:b.x-2,y:b.y-2,width:b.w+4,height:b.h+4,fill:'none',stroke:'#666',"stroke-dasharray":'3 3'},this.gSel);
+      if(!many) [[0,0],[.5,0],[1,0],[0,.5],[1,.5],[0,1],[.5,1],[1,1]].forEach(p=>el('circle',{cx:b.x-2+(b.w+4)*p[0],cy:b.y-2+(b.h+4)*p[1],r:4,fill:'#fff',stroke:'#666'},this.gSel)); });
+    this.gPane.innerHTML=''; this.rows={};
+    if(this.pane){ const g=this.gPane; el('rect',{x:522,y:104,width:197,height:335,fill:'#fff',stroke:'#BBB'},g);
+      let t=el('text',{x:530,y:126,style:F+';font-size:16px',fill:'#C43E1C'},g); t.textContent='Выделение';
+      t=el('text',{x:702,y:124,style:F+';font-size:14px',fill:'#777'},g); t.textContent='×';
+      [['Показать все',526,78],['Скрыть все',607,66]].forEach(([s,x,w])=>{ el('rect',{x,y:133,width:w,height:17,fill:'#fff',stroke:'#AAA'},g); const q=el('text',{x:x+4,y:146,style:F+';font-size:10px',fill:'#222'},g); q.textContent=s; });
+      [['▲',676],['▼',694]].forEach(([s,x])=>{ el('rect',{x,y:133,width:15,height:17,fill:'#fff',stroke:'#AAA'},g); const q=el('text',{x:x+3,y:146,style:F+';font-size:9px',fill:'#555'},g); q.textContent=s; });
+      let y=156; const rows=[];
+      [...this.blocks()].reverse().forEach(u=>{ const g0=this.o[u[0]].grp;
+        if(g0){ rows.push({key:'g:'+g0,name:this.gnames[g0],ind:0,ids:u}); [...u].reverse().forEach(i=>rows.push({key:i,name:this.o[i].name,ind:1,ids:[i]})); }
+        else rows.push({key:u[0],name:this.o[u[0]].name,ind:0,ids:u}); });
+      const H=rows.length>13?18:21;
+      rows.forEach(r=>{ const on=r.ids.length&&r.ids.every(i=>this.sel.includes(i))&&(this.sel.length===r.ids.length||String(r.key).startsWith('g:')||!this.o[r.ids[0]].grp);
+        if(on) el('rect',{x:526,y,width:189,height:H-2,fill:'#F9CDB9'},g);
+        const tx=el('text',{x:534+r.ind*16,y:y+H-7,style:F+';font-size:12.5px',fill:'#222'},g); tx.textContent=(String(r.key).startsWith('g:')?'▾ ':'')+r.name;
+        const ey=el('text',{x:696,y:y+H-7,style:F+';font-size:11px',fill:'#999'},g); ey.textContent='👁';
+        this.rows[r.key]={x:600,y:y+H/2}; y+=H; }); }
+    this.gMq.innerHTML=''; if(this.mq){ const m=this.mq, x=Math.min(m.x,this.cx), y=Math.min(m.y,this.cy);
+      el('rect',{x,y,width:Math.abs(this.cx-m.x),height:Math.abs(this.cy-m.y),fill:'rgba(47,111,176,.08)',stroke:'#2F6FB0',"stroke-dasharray":'4 3'},this.gMq); }
+    this.cur.setAttribute('transform',`translate(${this.cx},${this.cy})`);
+  }
+  /* ---- движения ---- */
+  wait(ms){ const t=this.token; return new Promise((res,rej)=>setTimeout(()=>t===this.token?res():rej('stop'),ms)); }
+  async anim(ms,fn){ const t=this.token, t0=performance.now();
+    await new Promise((res,rej)=>{ const step=now=>{ if(t!==this.token) return rej('stop'); let k=Math.min(1,(now-t0)/ms); k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; fn(k); this.render(); if(k<1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); }); }
+  async move(x,y,ms=650){ const x0=this.cx,y0=this.cy; await this.anim(ms,k=>{ this.cx=x0+(x-x0)*k; this.cy=y0+(y-y0)*k; }); await this.wait(150); }
+  async fx(color){ const c=el('circle',{cx:this.cx,cy:this.cy,r:4,fill:'none',stroke:color,"stroke-width":3},this.gFx);
+    await this.anim(350,k=>{ c.setAttribute('r',4+16*k); c.setAttribute('opacity',1-k); }); c.remove(); }
+  click(){ return this.fx('#2F80C9'); }
+  rclick(){ return this.fx('#E08A00'); }
+  async key(txt,ms=900){ this.gKey.innerHTML=''; const w=txt.length*9+18; const g=el('g',{},this.gKey);
+    el('rect',{x:this.cx+18,y:this.cy-34,width:w,height:24,rx:5,fill:'#fff',stroke:'#555',"stroke-width":1.5},g);
+    const t=el('text',{x:this.cx+18+w/2,y:this.cy-17,style:F+';font-size:13px;font-weight:bold','text-anchor':'middle',fill:'#222'},g); t.textContent=txt;
+    await this.wait(ms); this.gKey.innerHTML=''; }
+  menu(x,y,items){ const W=items.some(i=>(i.t||i).length>26)?262:226,H=items.reduce((h,t)=>h+(t==='-'?9:24),8);
+    if(x+W>716) x=716-W; if(y+H>436) y=436-H; const g=el('g',{},this.gMenu);
+    el('rect',{x:x+3,y:y+3,width:W,height:H,fill:'rgba(0,0,0,.18)'},g); el('rect',{x,y,width:W,height:H,fill:'#fff',stroke:'#AAA'},g);
+    const pos={}; let yy=y+4;
+    items.forEach(it=>{ if(it==='-'){ el('line',{x1:x+8,y1:yy+4,x2:x+W-8,y2:yy+4,stroke:'#DDD'},g); yy+=9; return; }
+      const obj=typeof it==='object', t=obj?it.t:it, dis=t[0]==='~', name=dis?t.slice(1):t;
+      const hl=el('rect',{x:x+2,y:yy,width:W-4,height:24,fill:'transparent'},g);
+      if(obj) el('rect',{x:x+10,y:yy+5,width:14,height:14,fill:it.c,stroke:'#888'},g);
+      const tx=el('text',{x:x+30,y:yy+17,style:F+';font-size:12.5px',fill:dis?'#AAA':'#222'},g); tx.textContent=name;
+      pos[name]={x:x+90,y:yy+12,hl,right:x+W,top:yy}; yy+=24; });
+    return pos; }
+  async choose(pos,name){ const p=pos[name]; await this.move(p.x,p.y,450); p.hl.setAttribute('fill','#D6E7F8'); await this.wait(300); await this.click(); }
+  async ctx(path){ await this.rclick(); const p1=this.menu(this.cx+6,this.cy+6,SHAPE_MENU); await this.wait(300); await this.choose(p1,path[0]);
+    const s=p1[path[0]]; const p2=this.menu(s.right-4,s.top,SUB[path[0]]); await this.wait(300); await this.choose(p2,path[1]); this.gMenu.innerHTML=''; }
+  async rib(k,items,name){ const b=RIB[k]; await this.move(b.x+b.w/2,b.y+10); await this.click();
+    if(items){ const p=this.menu(b.x,b.y+21,items); await this.wait(300); await this.choose(p,name); this.gMenu.innerHTML=''; } }
+  async clickAt(x,y,ids){ await this.move(x,y); await this.click(); this.sel=ids?ids.flatMap(i=>this.unit(i)):[]; this.render(); await this.wait(200); }
+  async pick(name,k=0,dx=.5,dy=.5){ const o=this.ob(name,k); await this.clickAt(o.x+o.w*dx,o.y+o.h*dy,[o.id]); }
+  async paneClick(name){ const id=this.id(name); const r=this.rows[id]; await this.move(r.x,r.y); await this.click(); this.sel=[id]; this.render(); await this.wait(200); }
+  async drag(ids,tx,ty,ms=900){ const b=this.bbox(ids); await this.move(b.cx,b.cy); this.sel=ids.slice(); this.render(); await this.wait(150);
+    const st=ids.map(i=>[this.o[i].x,this.o[i].y]), dx=tx-b.cx, dy=ty-b.cy, c0=[this.cx,this.cy];
+    await this.anim(ms,k=>{ ids.forEach((i,j)=>{ this.o[i].x=st[j][0]+dx*k; this.o[i].y=st[j][1]+dy*k; }); this.cx=c0[0]+dx*k; this.cy=c0[1]+dy*k; }); await this.wait(200); }
+  async marquee(x0,y0,x1,y1,ids){ await this.move(x0,y0); this.sel=[]; this.mq={x:x0,y:y0}; await this.move(x1,y1,900);
+    this.mq=null; this.sel=ids.flatMap(i=>this.unit(i)); this.render(); await this.wait(300); }
+  async align(mode){ const U=this.units(this.sel), B=this.bbox(this.sel);
+    const st=U.map(u=>({u,b:this.bbox(u),p:u.map(i=>[this.o[i].x,this.o[i].y])}));
+    await this.anim(700,k=>{ st.forEach(s=>{ const dx=mode==='c'?B.cx-s.b.cx:0, dy=mode==='m'?B.cy-s.b.cy:0;
+      s.u.forEach((i,j)=>{ this.o[i].x=s.p[j][0]+dx*k; this.o[i].y=s.p[j][1]+dy*k; }); }); }); await this.wait(200); }
+  async away(){ await this.move(470,420); await this.click(); this.sel=[]; this.render(); }
+  async play(){ this.reset(); const lis=[...this.list.children];
+    try{ await this.wait(300);
+      for(let i=0;i<this.cfg.steps.length;i++){ lis.forEach((li,j)=>li.className=j<i?'done':j===i?'cur':''); await this.cfg.steps[i].run(this); await this.wait(500); }
+      lis.forEach(li=>li.className='done');
+    }catch(e){ if(e!=='stop') console.error(e); } }
+}
+
+/* ================= Заказы ================= */
+const TASKS = [
+ {n:1, key:'aq', title:'Заказ №1 «Аквариум»', note:'делаем вместе', client:'зоомагазин «Золотая рыбка»',
+  task:'вода закрыла весь аквариум. Отправь воду на задний план, а рыбку спрячь за водоросль.',
+  tools:'на передний / задний план, переместить вперёд / назад',
+  crit:[{t:'Вода — на заднем плане, все обитатели аквариума видны', s:'вода не на заднем плане', h:'Выдели воду → ПКМ → «На задний план» → «На задний план».'},
+        {t:'Рыбка плывёт за водорослью, но перед водой', s:'рыбка не за водорослью', h:'Выдели рыбку → «Переместить назад» один раз. Если рыбка пропала — она ушла за воду: нажми «Переместить вперед».'}],
+  demo:[
+   {cap:'Вода закрыла весь аквариум. Щёлкни по воде — она выделится.', run:async D=>D.pick('Вода',0,.3,.3)},
+   {cap:'ПКМ по воде → «На задний план» → «На задний план». Появились рыбка и водоросль.', run:async D=>{ await D.ctx(['На задний план ›','На задний план']); D.toBack(D.sel); D.render(); }},
+   {cap:'Рыбка плывёт перед водорослью. Выдели рыбку.', run:async D=>D.pick('Рыбка',0,.78,.5)},
+   {cap:'Формат фигуры → «Переместить назад» → «Переместить назад». Рыбка уплыла за водоросль, но осталась перед водой.', run:async D=>{ await D.rib('bwd',BWD_DD,'Переместить назад'); D.step(D.sel,-1); D.render(); }},
+   {cap:'Щёлкни мимо — заказ готов!', run:async D=>D.away()} ]},
+ {n:2, key:'tr', title:'Заказ №2 «Остров сокровищ»', client:'игра «Кладоискатели»',
+  task:'на острове спрятаны ключ и монета. Найди их в «Области выделения» и выведи на передний план.',
+  tools:'область выделения, на передний план',
+  crit:[{t:'Ключ виден (лежит на переднем плане)', s:'ключ не виден', h:'Формат фигуры → «Область выделения» → щёлкни «Ключ» → «Переместить вперед» → «На передний план».'},
+        {t:'Монета видна (лежит на переднем плане)', s:'монета не видна', h:'В «Области выделения» щёлкни «Монета» → «Переместить вперед» → «На передний план».'}],
+  demo:[
+   {cap:'Формат фигуры → «Область выделения». Справа появился список всех объектов: чем выше в списке, тем ближе объект к нам.', run:async D=>{ await D.rib('pane'); D.pane=true; D.render(); await D.wait(400); }},
+   {cap:'В списке есть «Ключ», а на слайде его не видно. Щёлкни «Ключ» в списке — он выделится за сундуком.', run:async D=>D.paneClick('Ключ')},
+   {cap:'«Переместить вперед» → «На передний план». Ключ появился!', run:async D=>{ await D.rib('fwd',FWD_DD,'На передний план'); D.toFront(D.sel); D.render(); }},
+   {cap:'Так же: щёлкни «Монета» в списке → «На передний план».', run:async D=>{ await D.paneClick('Монета'); await D.rib('fwd',FWD_DD,'На передний план'); D.toFront(D.sel); D.render(); }},
+   {cap:'Щёлкни мимо — сокровища найдены!', run:async D=>D.away()} ]},
+ {n:3, key:'sn', title:'Заказ №3 «Снеговик»', client:'новогодняя открытка',
+  task:'перекрась шарф в красный цвет, верни нос на передний план и снова сгруппируй снеговика.',
+  tools:'разгруппировать, заливка, порядок, группировать',
+  crit:[{t:'Шарф красный', s:'шарф не красный', h:'Разгруппируй снеговика, выдели шарф → «Заливка фигуры» → красный.'},
+        {t:'Нос виден — он перед головой', s:'нос не виден', h:'«Область выделения» → щёлкни «Нос» → «Переместить вперед» → «На передний план».'},
+        {t:'Снеговик снова одна группа (все детали вместе)', s:'не сгруппирован', h:'Обведи снеговика рамкой → ПКМ → «Группировать» → «Группировать» (или Ctrl + G).'}],
+  demo:[
+   {cap:'Щёлкни по снеговику — выделится вся группа.', run:async D=>D.pick('Нижний ком',0,.5,.7)},
+   {cap:'ПКМ → «Группировать» → «Разгруппировать». Теперь каждая деталь — отдельный объект.', run:async D=>{ await D.ctx(['Группировать ›','Разгруппировать']); const s=D.sel.slice(); D.ungroup(s); D.sel=s; D.render(); await D.wait(500); }},
+   {cap:'Щёлкни мимо, потом — по шарфу.', run:async D=>{ await D.away(); await D.pick('Шарф',0,.78,.8); }},
+   {cap:'Формат фигуры → «Заливка фигуры» → «Красный».', run:async D=>{ await D.rib('fill',FILL_DD,'Красный'); D.recolor(D.sel[0],'#E53935'); D.render(); }},
+   {cap:'Носа не видно — он за головой. «Область выделения» → щёлкни «Нос».', run:async D=>{ await D.rib('pane'); D.pane=true; D.render(); await D.wait(300); await D.paneClick('Нос'); }},
+   {cap:'«Переместить вперед» → «На передний план». Нос на месте!', run:async D=>{ await D.rib('fwd',FWD_DD,'На передний план'); D.toFront(D.sel); D.render(); }},
+   {cap:'Обведи снеговика рамкой: нажми мышь слева сверху и протяни вправо вниз.', run:async D=>{ const ids=D.o.map(o=>o.id), b=D.bbox(ids); await D.marquee(b.x-14,b.y-8,b.x+b.w+14,b.y+b.h+4,ids); }},
+   {cap:'ПКМ → «Группировать» → «Группировать». Снеговик снова одна группа.', run:async D=>{ await D.ctx(['Группировать ›','Группировать']); D.group(D.sel,'Снеговик'); D.render(); await D.wait(400); await D.away(); }} ]},
+ {n:4, key:'lg', master:true, title:'Заказ №4 «Логотип»', note:'задание мастера', client:'клуб юных программистов',
+  task:'собери логотип по образцу: все детали видны и стоят точно по центру фона, логотип — одна группа.',
+  tools:'порядок слоёв, выравнивание, группировка',
+  crit:[{t:'Все детали на фоне и видны: фон — внизу, значок «</>» — над шестерёнкой', s:'неверный порядок слоёв', h:'Фон → «На задний план». Значок «</>» → «На передний план».'},
+        {t:'Кольцо, шестерёнка и значок стоят точно по центру фона', s:'не по центру', h:'Обведи все детали рамкой → «Выровнять» → «Выровнять по центру», затем «Выровнять по середине».'},
+        {t:'Логотип — одна группа из всех четырёх деталей', s:'не сгруппирован', h:'Обведи логотип рамкой → ПКМ → «Группировать» → «Группировать».'}],
+  demo:[
+   {cap:'Перетащи кольцо, шестерёнку и значок на фон. Они исчезли — фон лежит сверху!', run:async D=>{ const B=D.ob('Фон'); const cx=B.x+B.w/2, cy=B.y+B.h/2;
+        await D.drag([D.id('Кольцо')],cx+5,cy-4); await D.drag([D.id('Шестерёнка')],cx-6,cy+6); await D.drag([D.id('Значок')],cx+4,cy+3); }},
+   {cap:'Щёлкни по фону → ПКМ → «На задний план» → «На задний план».', run:async D=>{ const B=D.ob('Фон'); await D.clickAt(B.x+B.w*.5,B.y+B.h*.5,[B.id]); await D.ctx(['На задний план ›','На задний план']); D.toBack(D.sel); D.render(); }},
+   {cap:'Значок «&lt;/&gt;» под шестерёнкой. «Область выделения» → «Значок» → «На передний план».', run:async D=>{ await D.rib('pane'); D.pane=true; D.render(); await D.wait(300); await D.paneClick('Значок'); await D.rib('fwd',FWD_DD,'На передний план'); D.toFront(D.sel); D.render(); }},
+   {cap:'Обведи все детали рамкой → «Выровнять» → «Выровнять по центру».', run:async D=>{ const ids=D.o.map(o=>o.id), b=D.bbox(ids); await D.marquee(b.x-12,b.y-12,b.x+b.w+12,b.y+b.h+12,ids); await D.rib('align',ALIGN_DD,'Выровнять по центру'); await D.align('c'); }},
+   {cap:'«Выровнять» → «Выровнять по середине». Все детали точно в центре.', run:async D=>{ await D.rib('align',ALIGN_DD,'Выровнять по середине'); await D.align('m'); }},
+   {cap:'ПКМ → «Группировать» → «Группировать». Логотип — один объект!', run:async D=>{ const B=D.ob('Фон'); await D.move(B.x+B.w*.2,B.y+B.h*.5); await D.ctx(['Группировать ›','Группировать']); D.group(D.sel,'Логотип'); D.render(); await D.wait(400); await D.away(); }} ]},
+ {n:5, key:'sc', bonus:true, title:'Бонус-заказ ★ «Схема»', note:'по желанию', client:'учебник информатики',
+  task:'положи подписи на блоки, сгруппируй каждый блок с его подписью и выровняй три блока по середине.',
+  tools:'выделение нескольких объектов, группировка, выравнивание',
+  crit:[{t:'Три группы «блок + подпись», блоки выровнены по середине', s:'не выполнено', h:'Подпись — на блок, Shift + щелчок по блоку → Ctrl + G. Потом выдели три группы → «Выровнять по середине».'}],
+  demo:[
+   {cap:'Перетащи подпись «Ввод» на первый блок.', run:async D=>{ const b=D.ob('Блок 1'); await D.drag([D.id('Подпись 1')],b.x+b.w/2,b.y+b.h/2); }},
+   {cap:'Shift + щелчок по краю блока — выделены оба → Ctrl + G (Группировать).', run:async D=>{ const b=D.ob('Блок 1'); await D.move(b.x+b.w/2,b.y+6); await D.key('Shift',500); await D.click();
+        D.sel=[D.id('Подпись 1'),b.id]; D.render(); await D.wait(300); await D.key('Ctrl + G'); D.group(D.sel); D.render(); }},
+   {cap:'Так же — подписи «Обработка» и «Вывод».', run:async D=>{ for(const k of [2,3]){ const b=D.ob('Блок '+k); await D.drag([D.id('Подпись '+k)],b.x+b.w/2,b.y+b.h/2,700);
+        await D.move(b.x+b.w/2,b.y+6,400); await D.key('Shift',350); await D.click(); D.sel=[D.id('Подпись '+k),b.id]; D.render(); await D.key('Ctrl + G',600); D.group(D.sel); D.render(); } }},
+   {cap:'Shift + щелчок по трём блокам → «Выровнять» → «Выровнять по середине».', run:async D=>{ await D.pick('Блок 1',0,.5,.12); for(const k of [2,3]){ const b=D.ob('Блок '+k); await D.move(b.x+b.w/2,b.y+6,450); await D.key('Shift',300); await D.click(); D.sel=[...D.sel,...D.unit(b.id)]; D.render(); }
+        await D.rib('align',ALIGN_DD,'Выровнять по середине'); await D.align('m'); await D.away(); }} ]}
+];
+const PTS = t => t.bonus ? 0 : t.crit.length;
+const MAXP = TASKS.reduce((s,t)=>s+PTS(t),0);
+
+/* ================= Интерфейс ================= */
+const nav=document.getElementById('nav'), main=document.getElementById('main');
+function addTab(label,id,cls,icon){ const b=document.createElement('button'); b.innerHTML=(icon||'')+label; b.dataset.id=id; if(cls) b.className=cls;
+  b.onclick=()=>show(id); nav.appendChild(b); }
+function show(id){ [...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id)); [...main.children].forEach(p=>p.classList.toggle('on',p.id===id)); }
+TASKS.forEach(t=>{
+  addTab(t.bonus?'Бонус ★':'Заказ '+t.n,'p'+t.n,'',SAMPLES[t.key]);
+  const p=document.createElement('section'); p.className='panel'; p.id='p'+t.n;
+  p.innerHTML=`<div class="order"><div>
+    <div class="card tz"><h2>${t.title}</h2>${t.note?`<span class="note ${t.master?'master':''}">${t.note}</span>`:''}
+      <p><b>Заказчик:</b> ${t.client}.</p><p><b>Задача:</b> ${t.task}</p><p><b>Инструменты:</b> ${t.tools}.</p>
+      <div class="sample">${SAMPLES[t.key]}<div><b>Образец</b><br>Слайд ${t.n+1} твоей презентации</div></div></div>
+    <div class="card crit"><h3>Критерии ${t.bonus?'<span class="pts">значок «Инженер»</span>':`<span class="pts">${PTS(t)} балл${PTS(t)<5?'а':'ов'}</span>`}</h3>
+      <ol>${t.crit.map(c=>`<li>${c.t.replace('</>','&lt;/&gt;')}${t.bonus?'':' — 1 балл'}</li>`).join('')}</ol></div>
+    </div><div class="demo"></div></div>`;
+  main.appendChild(p); new Scene(p.querySelector('.demo'),{scene:DEMO[t.key],steps:t.demo});
+});
+addTab('Справка','help','','');
+addTab('📝 Подготовка к СОР','sorp','sor','');
+addTab('✔ Сдать работу','send','check','');
+
+main.insertAdjacentHTML('beforeend',`<section class="panel help" id="help">
+<h2>Слои: кто кого закрывает</h2>
+<div class="row">
+<figure><svg viewBox="0 0 220 160"><rect x="20" y="30" width="120" height="90" fill="#9FD8F2" stroke="#3A8FC0" stroke-width="2"/><circle cx="130" cy="85" r="45" fill="#FFC83D" stroke="#B8860B" stroke-width="2"/><path d="M150 40 L200 130 L100 130 Z" fill="#FF8A3D" stroke="#C85A12" stroke-width="2"/>
+<text x="24" y="24" font-size="13" fill="#3B5560">нижний</text><text x="160" y="24" font-size="13" fill="#3B5560">верхний</text></svg><figcaption>Треугольник — на переднем плане,<br>прямоугольник — на заднем</figcaption></figure>
+<div style="flex:1;min-width:320px">
+<p>В векторном рисунке каждый объект лежит на своём <b>слое</b> — как вырезанные из бумаги фигуры, положенные друг на друга. Объект, нарисованный позже, лежит выше и закрывает те, что под ним.</p>
+<p>Порядок слоёв можно менять, при этом сами фигуры не портятся — меняется только то, кто кого закрывает.</p>
+</div></div>
+<table>
+<tr><th>На передний план</th><td>объект поднимается выше всех</td><td rowspan="4">ПКМ по объекту → «На передний план ›» или «На задний план ›»<br>или вкладка <b>Формат фигуры</b> → «Переместить вперед ▾» / «Переместить назад ▾»</td></tr>
+<tr><th>Переместить вперед</th><td>объект поднимается на один слой</td></tr>
+<tr><th>На задний план</th><td>объект опускается ниже всех</td></tr>
+<tr><th>Переместить назад</th><td>объект опускается на один слой</td></tr>
+</table>
+
+<h2>Область выделения</h2>
+<div class="row">
+<figure><svg viewBox="0 0 220 160"><rect x="10" y="10" width="200" height="140" fill="#fff" stroke="#BBB"/><text x="20" y="30" font-size="14" font-weight="bold" fill="#333">Выделение</text>
+<rect x="14" y="40" width="192" height="22" fill="#D6E7F8"/><text x="22" y="56" font-size="13">Ключ</text><text x="22" y="80" font-size="13">Сундук</text><text x="22" y="104" font-size="13">Остров</text><text x="22" y="128" font-size="13">Море</text>
+<g font-size="11" fill="#999"><text x="188" y="56">👁</text><text x="188" y="80">👁</text><text x="188" y="104">👁</text><text x="188" y="128">👁</text></g></svg><figcaption>Сверху списка — верхний слой</figcaption></figure>
+<div style="flex:1;min-width:320px">
+<p><b>Как открыть:</b> вкладка <b>Формат фигуры</b> → «Область выделения» (или <b>Главная</b> → «Выделить» → «Область выделения», или <kbd>Alt</kbd> + <kbd>F10</kbd>).</p>
+<p>Здесь видны <b>все</b> объекты слайда, даже спрятанные за другими. Щелчок по имени выделяет объект. Порядок можно менять, перетаскивая имена в списке.</p>
+<p>Значок 👁 скрывает объект. Не забудь показать его обратно — скрытый объект в работе не засчитывается.</p>
+<p>Кнопки ▲ ▼ вверху области поднимают и опускают выделенный объект на один слой.</p>
+<p>Двойной щелчок по имени — можно переименовать объект.</p>
+</div></div>
+
+<h2>Как выделить несколько объектов</h2>
+<table>
+<tr><th>Shift + щелчок</th><td>добавить объект к выделению (<kbd>Ctrl</kbd> + щелчок тоже работает)</td></tr>
+<tr><th>Рамка</th><td>нажми мышь на пустом месте и обведи объекты рамкой — выделятся те, что целиком внутри</td></tr>
+<tr><th><kbd>Ctrl</kbd> + <kbd>A</kbd></th><td>выделить всё на слайде</td></tr>
+</table>
+
+<h2>Группировка</h2>
+<div class="row">
+<figure><svg viewBox="0 0 220 160"><rect x="50" y="16" width="120" height="132" fill="none" stroke="#666" stroke-dasharray="4 3"/>
+<circle cx="110" cy="118" r="28" fill="#fff" stroke="#8FA9C4" stroke-width="2"/><circle cx="110" cy="72" r="21" fill="#fff" stroke="#8FA9C4" stroke-width="2"/><circle cx="110" cy="38" r="16" fill="#fff" stroke="#8FA9C4" stroke-width="2"/><path d="M90 86 L130 86 L130 92 L90 92Z" fill="#E53935"/>
+<g fill="#fff" stroke="#666"><circle cx="50" cy="16" r="4"/><circle cx="170" cy="16" r="4"/><circle cx="50" cy="148" r="4"/><circle cx="170" cy="148" r="4"/><circle cx="110" cy="16" r="4"/><circle cx="110" cy="148" r="4"/><circle cx="50" cy="82" r="4"/><circle cx="170" cy="82" r="4"/></g></svg><figcaption>Группа — одна рамка выделения</figcaption></figure>
+<div style="flex:1;min-width:320px">
+<p><b>Группировка</b> — объединение нескольких объектов в один. Группу можно перемещать, копировать, поворачивать и менять её размер целиком — детали не «разъедутся».</p>
+<p><b>Разгруппировка</b> снова делает каждую деталь отдельным объектом — так можно изменить одну деталь (перекрасить, переместить, поменять слой). Потом рисунок снова группируют.</p>
+</div></div>
+<table>
+<tr><th>Группировать</th><td>выдели объекты → ПКМ → «Группировать ›» → «Группировать» или <kbd>Ctrl</kbd> + <kbd>G</kbd></td></tr>
+<tr><th>Разгруппировать</th><td>выдели группу → ПКМ → «Группировать ›» → «Разгруппировать» или <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd></td></tr>
+<tr><th>Перегруппировать</th><td>снова собрать ту же группу после изменений</td></tr>
+<tr><th>Одна деталь в группе</th><td>щёлкни по группе, затем ещё раз по нужной детали — она выделится, не разрушая группу</td></tr>
+</table>
+
+<h2>Выравнивание</h2>
+<p>Выдели объекты → вкладка <b>Формат фигуры</b> → «Выровнять ▾». Внизу меню проверь галочку: <b>«Выровнять выделенные объекты»</b> — объекты выравниваются друг относительно друга; <b>«Выровнять относительно слайда»</b> — по краям и середине слайда. Если выделен один объект, он всегда выравнивается относительно слайда.</p>
+<div class="row">
+<figure><svg viewBox="0 0 220 160"><line x1="110" y1="10" x2="110" y2="150" stroke="#E08A00" stroke-dasharray="4 3"/><rect x="60" y="20" width="100" height="36" fill="#CDE8F7" stroke="#3A8FC0" stroke-width="2"/><rect x="85" y="68" width="50" height="30" fill="#FFE3B3" stroke="#D08A00" stroke-width="2"/><rect x="70" y="110" width="80" height="34" fill="#D6F0D8" stroke="#2E9D4A" stroke-width="2"/></svg><figcaption>«Выровнять по центру» —<br>середины на одной вертикали</figcaption></figure>
+<figure><svg viewBox="0 0 220 160"><line x1="10" y1="80" x2="210" y2="80" stroke="#E08A00" stroke-dasharray="4 3"/><rect x="16" y="50" width="56" height="60" fill="#CDE8F7" stroke="#3A8FC0" stroke-width="2"/><rect x="84" y="62" width="50" height="36" fill="#FFE3B3" stroke="#D08A00" stroke-width="2"/><rect x="146" y="40" width="60" height="80" fill="#D6F0D8" stroke="#2E9D4A" stroke-width="2"/></svg><figcaption>«Выровнять по середине» —<br>середины на одной горизонтали</figcaption></figure>
+<figure><svg viewBox="0 0 220 160"><circle cx="110" cy="80" r="62" fill="#1F6FB2"/><circle cx="110" cy="80" r="52" fill="none" stroke="#FFD54F" stroke-width="6"/><circle cx="110" cy="80" r="32" fill="#fff"/><line x1="110" y1="10" x2="110" y2="150" stroke="#E08A00" stroke-dasharray="4 3"/><line x1="30" y1="80" x2="190" y2="80" stroke="#E08A00" stroke-dasharray="4 3"/></svg><figcaption>По центру + по середине —<br>точно в центре друг друга</figcaption></figure>
+</div>
+<table>
+<tr><th>По левому / по правому краю</th><td>левые (правые) края на одной линии</td></tr>
+<tr><th>По верхнему / по нижнему краю</th><td>верхние (нижние) края на одной линии</td></tr>
+<tr><th>Распределить по горизонтали / по вертикали</th><td>одинаковые расстояния между объектами (нужно 3 и больше)</td></tr>
+</table>
+
+<h2>Повторение: узлы и контуры</h2>
+<table>
+<tr><th>Узел</th><td>опорная точка контура (чёрный квадратик в режиме изменения узлов)</td></tr>
+<tr><th>Сегмент</th><td>часть контура между двумя соседними узлами (прямой или искривлённый)</td></tr>
+<tr><th>Изменение узлов</th><td>ПКМ по фигуре → «Начать изменение узлов»</td></tr>
+<tr><th>Типы узлов</th><td>гладкий, прямой, угловой (угловой даёт острый угол)</td></tr>
+<tr><th>Контур</th><td>замкнутый (начало и конец совпадают) или разомкнутый (у линии два конца)</td></tr>
+</table>
+</section>`);
+
+/* ================= Подготовка к СОР ================= */
+const QP = {
+ layers:`<svg viewBox="0 0 260 170"><rect x="40" y="40" width="110" height="90" fill="#9FD8F2" stroke="#3A8FC0" stroke-width="2"/><circle cx="160" cy="95" r="50" fill="#FFC83D" stroke="#B8860B" stroke-width="2"/><text x="85" y="30" font-size="15">А</text><text x="200" y="40" font-size="15">Б</text></svg>`,
+ pane:`<svg viewBox="0 0 260 170"><rect x="40" y="10" width="180" height="150" fill="#fff" stroke="#BBB"/><text x="50" y="32" font-size="15" font-weight="bold">Выделение</text><text x="54" y="62" font-size="15">Солнце</text><text x="54" y="92" font-size="15">Облако</text><text x="54" y="122" font-size="15">Небо</text></svg>`,
+ nodes:`<svg viewBox="0 0 260 170"><path d="M40 140 L70 40 L130 90 L190 30 L220 140 Z" fill="#E3F0FB" stroke="#D21" stroke-width="2"/><g fill="#111"><rect x="35" y="135" width="10" height="10"/><rect x="65" y="35" width="10" height="10"/><rect x="125" y="85" width="10" height="10"/><rect x="185" y="25" width="10" height="10"/><rect x="215" y="135" width="10" height="10"/></g></svg>`,
+ sel:`<svg viewBox="0 0 260 170"><rect x="30" y="30" width="200" height="120" fill="none" stroke="#666" stroke-dasharray="4 3"/><circle cx="90" cy="90" r="40" fill="#FF8A3D"/><rect x="140" y="60" width="70" height="60" fill="#3BAA5C"/><g fill="#fff" stroke="#666"><circle cx="30" cy="30" r="4"/><circle cx="230" cy="30" r="4"/><circle cx="30" cy="150" r="4"/><circle cx="230" cy="150" r="4"/><circle cx="130" cy="30" r="4"/><circle cx="130" cy="150" r="4"/></g></svg>`,
+ align:`<svg viewBox="0 0 260 170"><line x1="20" y1="85" x2="240" y2="85" stroke="#E08A00" stroke-dasharray="4 3"/><rect x="25" y="55" width="60" height="60" fill="#CDE8F7" stroke="#3A8FC0" stroke-width="2"/><circle cx="130" cy="85" r="25" fill="#FFE3B3" stroke="#D08A00" stroke-width="2"/><rect x="175" y="40" width="60" height="90" fill="#D6F0D8" stroke="#2E9D4A" stroke-width="2"/></svg>`
+};
+const QB = [
+ {q:'Из чего состоит векторное изображение?', o:['Из объектов (фигур), которые описаны координатами узлов, цветом и контуром','Из множества цветных точек — пикселей','Из одних только букв','Из фотографий'], w:'Векторный рисунок хранит описание фигур, а не точки.'},
+ {q:'Что происходит с векторным рисунком при сильном увеличении?', o:['Он остаётся чётким','Появляются «ступеньки» из пикселей','Рисунок становится размытым','Пропадают цвета'], w:'Фигуры перестраиваются по описанию, поэтому чёткость не теряется.'},
+ {q:'Что происходит с растровым рисунком при сильном увеличении?', o:['Становятся видны пиксели — «ступеньки»','Он остаётся таким же чётким','Он превращается в векторный','Он уменьшается в размере файла'], w:'Растровое изображение — сетка пикселей; при увеличении каждый пиксель становится заметным квадратом.'},
+ {q:'Какой недостаток есть у векторной графики?', o:['Трудно передать фотографию с плавными переходами цветов','Рисунок портится при увеличении','Файл всегда очень большой','Нельзя менять цвет фигур'], w:'Фотографию с тысячами оттенков трудно описать фигурами — для неё подходит растр.'},
+ {q:'Логотип нужно напечатать и на ручке, и на большом баннере. Какую графику лучше выбрать?', o:['Векторную','Растровую','Любую — разницы нет','Фотографию логотипа'], w:'Векторный логотип можно увеличить до любого размера без потери качества.'},
+ {q:'Для фотографии заката лучше подходит…', o:['растровая графика','векторная графика','только чёрно-белая графика','графика из автофигур'], w:'Плавные переходы цветов и мелкие детали хорошо передаёт растр.'},
+ {q:'Какой формат файла — векторный?', o:['SVG','PNG','JPG','BMP'], w:'SVG — формат векторной графики. PNG, JPG и BMP — растровые форматы.'},
+ {q:'Как обычно хранится векторный рисунок в компьютере?', o:['Как описание фигур: координаты узлов, цвет заливки и контура','Как цвет каждой точки по отдельности','Как текст без чисел','Как звук'], w:'Компьютер хранит «инструкцию», как нарисовать фигуры.'},
+ {q:'Что такое узел?', o:['Опорная точка контура фигуры','Цвет заливки','Группа объектов','Толщина линии'], w:'Узлы — опорные точки; перемещая их, меняют форму фигуры.'},
+ {q:'Что такое сегмент?', o:['Часть контура между двумя соседними узлами','Самый верхний слой','Цвет контура','Название фигуры'], w:'Сегмент соединяет два соседних узла и бывает прямым или искривлённым.'},
+ {q:'Как в PowerPoint начать изменять узлы фигуры?', o:['ПКМ по фигуре → «Начать изменение узлов»','Дважды нажать Delete','Вставка → Рисунок','Ctrl + G'], w:'Можно также: Формат фигуры → «Изменить фигуру» → «Начать изменение узлов».'},
+ {q:'Какой тип узла нужен, чтобы получить острый уголок?', o:['Угловой','Гладкий','Прямой','Любой — у всех узлов углы острые'], w:'У углового узла маркеры двигаются отдельно друг от друга.'},
+ {q:'У какого узла маркеры лежат на одной прямой и одинаковой длины?', o:['У гладкого','У углового','У прямого','У любого'], w:'Гладкий узел даёт плавный изгиб; у прямого узла маркеры на одной прямой, но разной длины.'},
+ {q:'Сколько узлов у контура на рисунке?', pic:'nodes', o:['5','4','3','6'], w:'Узлы — чёрные квадратики; их пять.'},
+ {q:'Какой контур называют разомкнутым?', o:['У линии есть два конца — начало и конец не совпадают','Контур, у которого есть заливка','Контур красного цвета','Контур с угловыми узлами'], w:'Замкнутый контур начинается и заканчивается в одной точке.'},
+ {q:'Чем отличается заливка от контура?', o:['Заливка — цвет внутри фигуры, контур — линия её границы','Заливка — линия границы, контур — цвет внутри','Это одно и то же','Заливка бывает только у текста'], w:'В PowerPoint: «Заливка фигуры» и «Контур фигуры» на вкладке «Формат фигуры».'},
+ {q:'Что такое группировка объектов?', o:['Объединение нескольких объектов в один, чтобы работать с ними вместе','Удаление лишних объектов','Изменение цвета всех фигур','Перевод рисунка в растр'], w:'Группу перемещают, копируют и меняют её размер целиком.'},
+ {q:'Какое сочетание клавиш группирует выделенные объекты?', o:['Ctrl + G','Ctrl + Z','Ctrl + S','Ctrl + C'], w:'Ctrl + G — группировать, Ctrl + Shift + G — разгруппировать.'},
+ {q:'Какое сочетание клавиш разгруппировывает объекты?', o:['Ctrl + Shift + G','Ctrl + G','Ctrl + Shift + S','Alt + F4'], w:'Ctrl + Shift + G разделяет группу на отдельные объекты.'},
+ {q:'Как выделить сразу несколько объектов?', o:['Щёлкать по ним, удерживая Shift, или обвести их рамкой','Дважды щёлкнуть по одному объекту','Нажать Delete','Нажать Ctrl + Z'], w:'Ещё можно выделить всё на слайде: Ctrl + A.'},
+ {q:'Вставили SVG-картинку. Как перекрасить только одну её деталь?', o:['Разгруппировать картинку и выделить нужную деталь','Удалить картинку и нарисовать заново','Нажать Ctrl + G','Перекрасить можно только всю картинку целиком'], w:'После изменений детали можно снова сгруппировать.'},
+ {q:'На рисунке выделено несколько объектов одной общей рамкой. Что это значит?', pic:'sel', o:['Объекты сгруппированы','Объекты удалены','Объекты разгруппированы','Объекты скрыты'], w:'У группы одна общая рамка выделения с маркерами.'},
+ {q:'Что такое слой в векторном рисунке?', o:['Уровень, на котором лежит объект: верхние объекты закрывают нижние','Цвет фона слайда','Толщина контура','Узел фигуры'], w:'Каждый объект лежит на своём слое, как бумажные фигуры друг на друге.'},
+ {q:'Какой объект на рисунке лежит на переднем плане?', pic:'layers', o:['Б — круг','А — прямоугольник','Они на одном слое','Определить нельзя'], w:'Круг закрывает часть прямоугольника, значит он выше.'},
+ {q:'Что делает команда «На передний план»?', o:['Поднимает объект выше всех остальных','Поднимает объект на один слой','Опускает объект ниже всех','Удаляет объект'], w:'На один слой поднимает команда «Переместить вперед».'},
+ {q:'Что делает команда «Переместить назад»?', o:['Опускает объект на один слой','Опускает объект ниже всех','Перемещает объект влево','Скрывает объект'], w:'Ниже всех опускает команда «На задний план».'},
+ {q:'Объект полностью спрятался за другим. Как его найти и выделить?', o:['Через «Область выделения» — там видны все объекты','Это невозможно','Нажать Ctrl + G','Удалить верхний объект'], w:'Формат фигуры → «Область выделения» (Alt + F10).'},
+ {q:'В «Области выделения» список такой (сверху вниз). Какой объект лежит ниже всех?', pic:'pane', o:['Небо','Солнце','Облако','Все на одном слое'], w:'В области выделения сверху — передний план, снизу — задний.'},
+ {q:'Что делает значок «глаз» в «Области выделения»?', o:['Скрывает или показывает объект','Удаляет объект','Группирует объекты','Меняет цвет объекта'], w:'Скрытый объект не виден на слайде, но остаётся в файле.'},
+ {q:'Как поставить круг точно в центр квадрата?', o:['Выделить оба → «Выровнять по центру» и «Выровнять по середине»','Двигать круг на глаз','Сгруппировать их','Отправить круг на задний план'], w:'«По центру» совмещает середины по горизонтали, «по середине» — по вертикали.'},
+ {q:'Какая команда выровняла фигуры на рисунке?', pic:'align', o:['«Выровнять по середине»','«Выровнять по левому краю»','«Выровнять по верхнему краю»','«Распределить по горизонтали»'], w:'Середины всех фигур стоят на одной горизонтальной линии.'},
+ {q:'Что будет, если увеличить сгруппированный рисунок?', o:['Все детали увеличатся вместе и не «разъедутся»','Увеличится только одна деталь','Группа распадётся','Рисунок станет растровым'], w:'Группа ведёт себя как один объект.'},
+];
+const TOPICS=['Векторная и растровая графика','Узлы и контуры','Заливка и контур','Группировка','Слои','Выравнивание'];
+QB.forEach((q,i)=>q.topic=TOPICS[i<=7?0:i<=14?1:i===15?2:i<=21?3:i<=28?4:i<=30?5:3]);
+const SOR_N=10;
+let sorSet=[], sorI=0, sorRes=[], sorAns=[], sorAttempt=0, sorSent=false;
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function sorNew(){ sorSet=shuffle(QB).slice(0,SOR_N).map(q=>{ const opts=shuffle(q.o.map((t,i)=>({t,ok:i===0}))); return {...q,opts}; }); sorI=0; sorRes=Array(SOR_N).fill(null); sorAns=Array(SOR_N).fill(''); sorSent=false; sorDraw(); }
+function sorDraw(){ const box=document.getElementById('sorbox');
+  const dots=sorSet.map((q,i)=>`<div class="dot ${sorRes[i]===true?'y':sorRes[i]===false?'n':''} ${i===sorI&&sorI<SOR_N?'cur':''}">${i+1}</div>`).join('');
+  if(sorI>=SOR_N){ const k=sorRes.filter(Boolean).length;
+    if(!sorSent){ sorAttempt++; }
+    box.innerHTML=`<div class="dots">${dots}</div><div class="fin">Верно: ${k} из ${SOR_N}</div>
+      <div class="sendst" id="sorst" style="margin:6px 0"></div>
+      <p>${k>=9?'Отлично! Ты готов к СОР.':k>=6?'Хорошо! Повтори темы, где были ошибки, — загляни во вкладку «Справка».':'Повтори «Справку» и попробуй ещё раз — вопросы будут другие.'}</p>
+      <button class="btn" style="border-color:var(--violet);background:var(--violet)" onclick="sorNew()">Новые 10 вопросов</button>`;
+    if(!sorSent) sorSend(k); else status('✔ Результат сохранён у учителя','#1B6B32','sor'); return; }
+  const q=sorSet[sorI], ans=sorRes[sorI];
+  box.innerHTML=`<div class="dots">${dots}</div><div class="q">${sorI+1}. ${esc(q.q)}</div>${q.pic?`<div class="qpic">${QP[q.pic]}</div>`:''}
+    ${q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}<div id="sorwhy"></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const o=q.opts[+b.dataset.j]; sorRes[sorI]=o.ok; sorAns[sorI]=o.t;
+    box.querySelectorAll('.opt').forEach((x,j)=>{ x.disabled=true; if(q.opts[j].ok) x.classList.add('y'); });
+    if(!o.ok) b.classList.add('n');
+    document.getElementById('sorwhy').innerHTML=`<div class="why"><b>${o.ok?'Верно!':'Не совсем.'}</b> ${esc(q.w)}</div>
+      <button class="btn" style="border-color:var(--violet);background:var(--violet)" id="sornext">${sorI<SOR_N-1?'Дальше →':'Результат'}</button>`;
+    box.querySelectorAll('.dot')[sorI].className='dot '+(o.ok?'y':'n')+' cur';
+    document.getElementById('sornext').onclick=()=>{ sorI++; sorDraw(); }; }); }
+main.insertAdjacentHTML('beforeend',`<section class="panel sor" id="sorp">
+  <div class="card" style="background:#F8F4FD;border-color:#DCCDF0"><h2 style="margin:0 0 6px;color:#5B3A8A">Подготовка к СОР: векторная графика</h2>
+  <p style="margin:4px 0">10 случайных вопросов: виды графики, узлы и контуры, группировка и слои. После ответа сразу видно, верно ли, и почему. Результат никуда не отправляется — тренируйся сколько хочешь.</p></div>
+  <div id="sorwho"></div><div id="sorbox" style="margin-top:12px"></div></section>`);
+function sorWho(){ const w=document.getElementById('sorwho'); if(!w) return;
+  w.innerHTML=(fio.value.trim().length<3||!cls.value)?'<div class="msg warn">Сначала заполни вверху фамилию, имя и класс — результат отправится учителю.</div>':''; }
+function sorSend(k){
+  if(fio.value.trim().length<3||!cls.value){ status('Заполни вверху фамилию, имя и класс — и результат отправится','#7A4B00','sor');
+    const again=()=>{ if(!sorSent&&sorI>=SOR_N&&fio.value.trim().length>=3&&cls.value){ sorSend(k); } }; fio.addEventListener('input',again); cls.addEventListener('change',again); return; }
+  sorSent=true;
+  const topics={}; TOPICS.forEach(tp=>{ const qs=sorSet.map((q,i)=>i).filter(i=>sorSet[i].topic===tp); topics[tp]=qs.length?`${qs.filter(i=>!sorRes[i]).length} из ${qs.length}`:''; });
+  const mistakes=sorSet.map((q,i)=>sorRes[i]?null:`${q.q} → ${sorAns[i]}`).filter(Boolean).join('\n');
+  queueSend({type:'sor',fio:fio.value.trim(),cls:cls.value,attempt:sorAttempt,score:k,total:SOR_N,topics,mistakes,time:new Date().toLocaleString('ru-RU')}); }
+setTimeout(()=>{ fio.addEventListener('input',sorWho); cls.addEventListener('change',sorWho); sorWho(); },0);
+sorNew();
+
+
+main.insertAdjacentHTML('beforeend',`
+<section class="panel" id="send">
+  <div class="card tz" style="max-width:900px">
+    <h2>Сдать работу</h2>
+    <p>1. Сохрани презентацию: <kbd>Ctrl</kbd> + <kbd>S</kbd> (формат <b>.pptx</b>).</p>
+    <p>2. Заполни вверху фамилию, имя и класс.</p>
+    <p>3. Выбери файл своей презентации и нажми «Проверить». <b>Проверка — один раз</b>, поэтому сначала выполни все заказы.</p>
+  </div>
+  <div class="drop" id="dropz"><input type="file" id="file" accept=".pptx"><div id="fname" style="margin-top:8px">или перетащи файл сюда</div></div>
+  <button class="btn" id="go" disabled>Проверить</button>
+  <div id="out"></div>
+</section>`);
+show('p1'); drawLadder(null);
+
+/* ================= Чтение .pptx ================= */
+async function readZip(buf){
+  const dv=new DataView(buf); let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--) if(dv.getUint32(i,true)===0x06054b50){ e=i; break; }
+  if(e<0) throw new Error('notzip');
+  const cnt=dv.getUint16(e+10,true); let off=dv.getUint32(e+16,true); const files={}, dec=new TextDecoder();
+  for(let k=0;k<cnt;k++){ if(dv.getUint32(off,true)!==0x02014b50) break;
+    const method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true), nl=dv.getUint16(off+28,true), xl=dv.getUint16(off+30,true), cl=dv.getUint16(off+32,true), lo=dv.getUint32(off+42,true);
+    files[dec.decode(new Uint8Array(buf,off+46,nl))]={method,csize,lo}; off+=46+nl+xl+cl; }
+  return { names:Object.keys(files), async text(n){ const f=files[n]; if(!f) return null;
+    const st=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true); const data=new Uint8Array(buf,st,f.csize); let out=data;
+    if(f.method===8){ const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')); out=new Uint8Array(await new Response(s).arrayBuffer()); }
+    else if(f.method!==0) throw new Error('method');
+    return dec.decode(out); } };
+}
+const kids=(e,n)=>e?[...e.children].filter(c=>c.localName===n):[];
+const kid=(e,n)=>kids(e,n)[0];
+const desc=(e,n)=>e?[...e.getElementsByTagName('*')].filter(c=>c.localName===n):[];
+const num=(e,a,d=0)=>{ const v=e&&e.getAttribute(a); return v==null||v===''||isNaN(+v)?d:+v; };
+const SCHEME={accent1:'#4472C4',accent2:'#ED7D31',accent3:'#A5A5A5',accent4:'#FFC000',accent5:'#5B9BD5',accent6:'#70AD47',tx1:'#000000',dk1:'#000000',bg1:'#FFFFFF',lt1:'#FFFFFF',dk2:'#44546A',lt2:'#E7E6E6',tx2:'#44546A',bg2:'#E7E6E6'};
+let THEME={};
+function colorOf(e){ if(!e) return null; const s=kid(e,'srgbClr'); if(s) return '#'+s.getAttribute('val').toUpperCase(); const c=kid(e,'schemeClr'); if(c){ const v=c.getAttribute('val'); return THEME[v]||SCHEME[v]||'#8899AA'; }
+  const p=kid(e,'prstClr'); if(p){ const v=p.getAttribute('val'); return {red:'#FF0000',black:'#000000',white:'#FFFFFF',blue:'#0000FF',green:'#008000',yellow:'#FFFF00'}[v]||'#8899AA'; } return null; }
+function readXf(x){ const o=kid(x,'off'), e=kid(x,'ext');
+  return {x:num(o,'x'),y:num(o,'y'),cx:num(e,'cx'),cy:num(e,'cy'),rot:num(x,'rot')/60000,fh:x.getAttribute('flipH')==='1',fv:x.getAttribute('flipV')==='1',
+    chx:num(kid(x,'chOff'),'x'),chy:num(kid(x,'chOff'),'y'),chcx:num(kid(x,'chExt'),'cx'),chcy:num(kid(x,'chExt'),'cy')}; }
+function xfMap(f,parent){ const cx=f.x+f.cx/2, cy=f.y+f.cy/2, a=f.rot*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  return (X,Y)=>{ let x=f.x+X, y=f.y+Y; if(f.fh) x=2*cx-x; if(f.fv) y=2*cy-y; const dx=x-cx, dy=y-cy; return parent(cx+dx*c-dy*s, cy+dx*s+dy*c); }; }
+const K=0.5523;
+function presetPath(prst,w,h){ const k=K, L=(x,y)=>({x,y});
+  if(prst==='ellipse'){ const rx=w/2, ry=h/2, cx=rx, cy=ry;
+    return [{segs:[{t:'C',p0:L(cx,0),c1:L(cx+rx*k,0),c2:L(w,cy-ry*k),p1:L(w,cy)},{t:'C',p0:L(w,cy),c1:L(w,cy+ry*k),c2:L(cx+rx*k,h),p1:L(cx,h)},
+      {t:'C',p0:L(cx,h),c1:L(cx-rx*k,h),c2:L(0,cy+ry*k),p1:L(0,cy)},{t:'C',p0:L(0,cy),c1:L(0,cy-ry*k),c2:L(cx-rx*k,0),p1:L(cx,0)}],closed:true}]; }
+  let pts=[[0,0],[w,0],[w,h],[0,h]];
+  if(prst==='rtTriangle') pts=[[0,0],[w,h],[0,h]]; else if(prst==='triangle') pts=[[w/2,0],[w,h],[0,h]];
+  else if(prst==='rightArrow') pts=[[0,h*.25],[w*.6,h*.25],[w*.6,0],[w,h/2],[w*.6,h],[w*.6,h*.75],[0,h*.75]];
+  else if(prst==='diamond') pts=[[w/2,0],[w,h/2],[w/2,h],[0,h/2]];
+  else if(prst==='line') return [{segs:[{t:'L',p0:L(0,0),p1:L(w,h)}],closed:false}];
+  return [{segs:pts.map((p,i)=>{ const q=pts[(i+1)%pts.length]; return {t:'L',p0:L(...p),p1:L(...q)}; }),closed:true}]; }
+function custPaths(cg,f){ const out=[];
+  for(const p of desc(cg,'path')){ const pw=num(p,'w',f.cx)||f.cx||1, ph=num(p,'h',f.cy)||f.cy||1, sx=f.cx/pw, sy=f.cy/ph;
+    const P=pt=>({x:num(pt,'x')*sx,y:num(pt,'y')*sy}); let cur=null, start=null, sub=null;
+    const newSub=()=>{ sub={segs:[],closed:false}; out.push(sub); };
+    for(const c of p.children){ const n=c.localName, pts=kids(c,'pt');
+      if(n==='moveTo'){ newSub(); cur=start=P(pts[0]); }
+      else if(n==='lnTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const q=P(pts[0]); sub.segs.push({t:'L',p0:cur,p1:q}); cur=q; }
+      else if(n==='cubicBezTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const [a,b,q]=pts.map(P); sub.segs.push({t:'C',p0:cur,c1:a,c2:b,p1:q}); cur=q; }
+      else if(n==='quadBezTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const [a,q]=pts.map(P);
+        sub.segs.push({t:'C',p0:cur,c1:{x:cur.x+2/3*(a.x-cur.x),y:cur.y+2/3*(a.y-cur.y)},c2:{x:q.x+2/3*(a.x-q.x),y:q.y+2/3*(a.y-q.y)},p1:q}); cur=q; }
+      else if(n==='arcTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const wr=num(c,'wR')*sx, hr=num(c,'hR')*sy, st=num(c,'stAng')/60000*Math.PI/180, sw=num(c,'swAng')/60000*Math.PI/180;
+        const ccx=cur.x-wr*Math.cos(st), ccy=cur.y-hr*Math.sin(st); const nSeg=Math.max(1,Math.ceil(Math.abs(sw)/(Math.PI/2)));
+        for(let i=0;i<nSeg;i++){ const a0=st+sw*i/nSeg, a1=st+sw*(i+1)/nSeg, kk=4/3*Math.tan((a1-a0)/4);
+          const p0={x:ccx+wr*Math.cos(a0),y:ccy+hr*Math.sin(a0)}, p1={x:ccx+wr*Math.cos(a1),y:ccy+hr*Math.sin(a1)};
+          sub.segs.push({t:'C',p0,c1:{x:p0.x-kk*wr*Math.sin(a0),y:p0.y+kk*hr*Math.cos(a0)},c2:{x:p1.x+kk*wr*Math.sin(a1),y:p1.y-kk*hr*Math.cos(a1)},p1}); cur=p1; } }
+      else if(n==='close'){ if(sub&&start){ if(Math.hypot(cur.x-start.x,cur.y-start.y)>1) sub.segs.push({t:'L',p0:cur,p1:start}); sub.closed=true; cur=start; } }
+    } }
+  return out.filter(s=>s.segs.length); }
+
+const SKIP=/^(Заголовок|Оформление|Задание|Надпись|Подсказка|Инструкция|Образец)/;
+function parseSlide(doc){ const items=[], groups={}; let gc=0; const texts=desc(doc,'t').map(t=>t.textContent).join(' ');
+  const walk=(node,map,top)=>{ for(const ch of node.children){ const ln=ch.localName;
+    if(ln==='grpSp'){ const gx=kid(kid(ch,'grpSpPr'),'xfrm'); const gid=top||('g'+(++gc));
+      if(!gx){ walk(ch,map,gid); continue; } const f=readXf(gx);
+      const sx=f.chcx?f.cx/f.chcx:1, sy=f.chcy?f.cy/f.chcy:1, inner=xfMap(f,map); walk(ch,(x,y)=>inner((x-f.chx)*sx,(y-f.chy)*sy),gid); }
+    else if(ln==='sp'||ln==='cxnSp'){ const nv=kid(ch,ln==='sp'?'nvSpPr':'nvCxnSpPr'), cnv=kid(nv,'cNvPr'), csp=kid(nv,'cNvSpPr'), name=(cnv?cnv.getAttribute('name')||'':'').trim();
+      if(desc(kid(nv,'nvPr'),'ph').length) continue;
+      const sp=kid(ch,'spPr'), x=kid(sp,'xfrm'); if(!x) continue;
+      const txt=desc(ch,'t').map(t=>t.textContent).join('').trim(), isTxt=(csp&&csp.getAttribute('txBox')==='1');
+      if(SKIP.test(name)&&!top) continue;
+      const f=readXf(x), m=xfMap(f,map);
+      const cs=[[0,0],[f.cx,0],[f.cx,f.cy],[0,f.cy]].map(p=>m(p[0],p[1])); const xs=cs.map(p=>p[0]), ys=cs.map(p=>p[1]);
+      const bb={x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}; bb.w=bb.x1-bb.x0; bb.h=bb.y1-bb.y0; bb.cx=(bb.x0+bb.x1)/2; bb.cy=(bb.y0+bb.y1)/2;
+      const cg=kid(sp,'custGeom'), pg=kid(sp,'prstGeom'), prst=pg?pg.getAttribute('prst'):null;
+      let paths=cg?custPaths(cg,f):presetPath(ln==='cxnSp'?'line':prst,f.cx,f.cy);
+      paths.forEach(s=>s.segs.forEach(g=>['p0','c1','c2','p1'].forEach(k=>{ if(g[k]){ const [X,Y]=m(g[k].x,g[k].y); g[k]={x:X,y:Y}; } })));
+      const style=kid(ch,'style'); let fill=true, fillColor=null;
+      if(kid(sp,'noFill')) fill=false; else if(kid(sp,'solidFill')) fillColor=colorOf(kid(sp,'solidFill'));
+      else if(kid(sp,'gradFill')||kid(sp,'blipFill')||kid(sp,'pattFill')) fillColor='#B8C7D6';
+      else if(kid(sp,'grpFill')) fillColor='#B8C7D6';
+      else { const fr=kid(style,'fillRef'); if(!fr||fr.getAttribute('idx')==='0') fill=false; else fillColor=colorOf(fr); }
+      if(isTxt&&!kid(sp,'solidFill')) fill=false;
+      if(ln==='cxnSp') fill=false;
+      const lnE=kid(sp,'ln'), lr=kid(style,'lnRef'); let line=!!(lnE||lr), lw=num(lnE,'w',lr?12700:0), lineColor=colorOf(kid(lnE,'solidFill'))||colorOf(lr)||'#3A4A5C';
+      if(lnE&&kid(lnE,'noFill')) line=false; if(isTxt&&!(lnE&&kid(lnE,'solidFill'))) line=false;
+      const rp=desc(ch,'rPr')[0]; const tsz=rp?num(rp,'sz',1800):1800; const tcol=rp?colorOf(kid(rp,'solidFill'))||'#222':'#222';
+      items.push({name,low:name.toLowerCase(),kind:isTxt?'txt':'sp',text:txt,bb,fill,fillColor:fillColor||'#9DB3C8',line,lw,lineColor,paths,top:top||null,z:items.length,
+        hidden:cnv&&cnv.getAttribute('hidden')==='1',tsz,tcol}); }
+  } };
+  const tree=desc(doc,'spTree')[0]; if(tree) walk(tree,(x,y)=>[x,y],null);
+  return {texts,items}; }
+
+/* ================= Проверка заказов ================= */
+const is=(it,role)=>it.low.startsWith(role.toLowerCase());
+const all=(S,role)=>S.items.filter(it=>is(it,role));
+const one=(S,role)=>all(S,role)[0]||null;
+const inside=(p,bb)=>p.cx>=bb.x0&&p.cx<=bb.x1&&p.cy>=bb.y0&&p.cy<=bb.y1;
+function ovl(a,b){ const w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0), h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0); return w>0&&h>0?w*h:0; }
+const cover=(T,o)=>ovl(T.bb,o.bb)/Math.max(1,T.bb.w*T.bb.h);
+function visible(S,T){ return !!T && !T.hidden && !S.items.some(o=>o!==T && o.z>T.z && !o.hidden && o.fill && cover(T,o)>0.3); }
+function hsv(hex){ const n=parseInt(hex.slice(1),16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
+  let h=0; if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0) h+=360; } return {h,s:mx?d/mx:0,v:mx}; }
+const isRed=c=>{ if(!c) return false; const q=hsv(c); return (q.h<=18||q.h>=340)&&q.s>=0.5&&q.v>=0.45; };
+function judge(t,S){
+  if(t.key==='aq'){ const W=one(S,'Вода'), Fi=one(S,'Рыбка'), weeds=all(S,'Водоросль');
+    const life=S.items.filter(it=>['Песок','Камень','Водоросль','Рыбка','Пузыр'].some(r=>is(it,r)));
+    return [!!W && life.length>0 && life.every(o=>o.z>W.z),
+            !!(W&&Fi) && Fi.z>W.z && weeds.some(w=>w.z>Fi.z && ovl(w.bb,Fi.bb)>0)]; }
+  if(t.key==='tr'){ return [visible(S,one(S,'Ключ')), visible(S,one(S,'Монета'))]; }
+  if(t.key==='sn'){ const sc=all(S,'Шарф'), N=one(S,'Нос'), H=one(S,'Голова');
+    const parts=S.items.filter(it=>['Нижний ком','Средний ком','Голова','Нос','Шарф','Ведро','Глаз','Пуговица'].some(r=>is(it,r)));
+    const need=['Нижний ком','Средний ком','Голова','Нос','Шарф','Ведро'].every(r=>parts.some(p=>is(p,r)));
+    return [sc.length>0 && sc.every(s=>s.fill&&isRed(s.fillColor)),
+            !!(N&&H) && N.z>H.z && !N.hidden && ovl(N.bb,H.bb)>0,
+            need && parts.every(p=>p.top && p.top===parts[0].top) && (sc.every(s=>s.fill&&isRed(s.fillColor)) || (N&&H&&N.z>H.z))]; }
+  if(t.key==='lg'){ const B=one(S,'Фон'), R=one(S,'Кольцо'), G=one(S,'Шестерёнка'), T=one(S,'Значок')||S.items.find(it=>it.text.replace(/\s/g,'')==='</>');
+    const ok=!!(B&&R&&G&&T), parts=ok?[R,G,T]:[];
+    const c1=ok && parts.every(p=>inside(p.bb,B.bb) && p.z>B.z) && T.z>G.z;
+    const c2=ok && parts.every(p=>Math.abs(p.bb.cx-B.bb.cx)<=0.04*B.bb.w && Math.abs(p.bb.cy-B.bb.cy)<=0.04*B.bb.h);
+    const c3=ok && !!B.top && parts.every(p=>p.top===B.top);
+    return [c1,c2,c3]; }
+  if(t.key==='sc'){ const blocks=all(S,'Блок'), caps=S.items.filter(it=>it.kind==='txt'&&(is(it,'Подпись')||['Ввод','Обработка','Вывод'].includes(it.text)));
+    const good=blocks.filter(b=>b.top && caps.some(c=>c.top===b.top && inside(c.bb,b.bb)));
+    const tops=new Set(good.map(b=>b.top));
+    const ys=good.map(b=>b.bb.cy), hh=good.length?Math.max(...good.map(b=>b.bb.h)):1;
+    return [good.length>=3 && tops.size>=3 && Math.max(...ys)-Math.min(...ys)<=0.12*hh]; }
+}
+
+/* ================= Предпросмотр слайда ================= */
+function pathD(it){ let d=''; it.paths.forEach(p=>{ if(!p.segs.length) return; d+=`M${p.segs[0].p0.x} ${p.segs[0].p0.y}`;
+  p.segs.forEach(g=>{ d+=g.t==='L'?` L${g.p1.x} ${g.p1.y}`:` C${g.c1.x} ${g.c1.y} ${g.c2.x} ${g.c2.y} ${g.p1.x} ${g.p1.y}`; }); if(p.closed) d+=' Z'; }); return d; }
+function previewSVG(S){ const its=S?S.items.filter(it=>!it.hidden):[];
+  if(!its.length) return `<svg viewBox="0 0 10 10"><text x="5" y="6" font-size="1.6" text-anchor="middle" fill="#999">пусто</text></svg>`;
+  const x0=Math.min(...its.map(i=>i.bb.x0)), y0=Math.min(...its.map(i=>i.bb.y0)), x1=Math.max(...its.map(i=>i.bb.x1)), y1=Math.max(...its.map(i=>i.bb.y1));
+  const pad=Math.max(x1-x0,y1-y0)*0.04, u=Math.max(x1-x0,y1-y0)/300;
+  let s=`<svg viewBox="${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}">`;
+  its.forEach(it=>{ if(it.kind==='txt'){ s+=`<text transform="translate(${it.bb.cx} ${it.bb.cy}) scale(1000)" x="0" y="0" font-size="${it.tsz*0.127}" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="${it.tcol}" font-family="Times New Roman">${esc(it.text)}</text>`; return; }
+    s+=`<path d="${pathD(it)}" fill="${it.fill?it.fillColor:'none'}" stroke="${it.line?it.lineColor:'none'}" stroke-width="${it.line?Math.max(it.lw,u*1.2):0}" fill-rule="evenodd"/>`; });
+  const G={}; its.forEach(it=>{ if(it.top){ const b=G[it.top]||{x0:1e15,y0:1e15,x1:-1e15,y1:-1e15}; b.x0=Math.min(b.x0,it.bb.x0); b.y0=Math.min(b.y0,it.bb.y0); b.x1=Math.max(b.x1,it.bb.x1); b.y1=Math.max(b.y1,it.bb.y1); G[it.top]=b; } });
+  Object.values(G).forEach(b=>{ s+=`<rect x="${b.x0-u*3}" y="${b.y0-u*3}" width="${b.x1-b.x0+u*6}" height="${b.y1-b.y0+u*6}" fill="none" stroke="#8E5BD0" stroke-width="${u*2}" stroke-dasharray="${u*8} ${u*5}"/>`; });
+  return s+'</svg>'; }
+
+/* ================= Сдача ================= */
+const fio=document.getElementById('fio'), cls=document.getElementById('cls'), fileI=document.getElementById('file'), go=document.getElementById('go'), out=document.getElementById('out');
+fio.value=''; let checked=false, file=null;
+function upd(){ go.disabled = checked || !file || fio.value.trim().length<3 || !cls.value; }
+fio.oninput=upd; cls.onchange=upd;
+fileI.onchange=()=>{ file=fileI.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:'или перетащи файл сюда'; upd(); };
+const dz=document.getElementById('dropz');
+dz.ondragover=e=>{ e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{ e.preventDefault(); dz.classList.remove('over'); if(checked) return; file=e.dataTransfer.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:''; upd(); };
+const msg=(c,t)=>`<div class="msg ${c}">${t}</div>`;
+
+async function readSlides(f){
+  const z=await readZip(await f.arrayBuffer()), dp=new DOMParser(), slides=[];
+  try{ const th=dp.parseFromString(await z.text('ppt/theme/theme1.xml'),'application/xml'); const cs=desc(th,'clrScheme')[0];
+    THEME={}; if(cs) [...cs.children].forEach(c=>{ const v=colorOf(c); if(v) THEME[c.localName]=v; });
+    THEME.tx1=THEME.dk1; THEME.bg1=THEME.lt1; THEME.tx2=THEME.dk2; THEME.bg2=THEME.lt2; }catch(e){ THEME={}; }
+  const pres=dp.parseFromString(await z.text('ppt/presentation.xml'),'application/xml'), rels=dp.parseFromString(await z.text('ppt/_rels/presentation.xml.rels'),'application/xml');
+  const tgt={}; desc(rels,'Relationship').forEach(r=>tgt[r.getAttribute('Id')]=r.getAttribute('Target'));
+  for(const s of desc(pres,'sldId')){ const t=tgt[s.getAttribute('r:id')]; if(!t) continue; const path='ppt/'+t.replace(/^\/?ppt\//,'').replace(/^\.\//,'');
+    const x=await z.text(path); if(x) slides.push(parseSlide(dp.parseFromString(x,'application/xml'))); }
+  return slides; }
+
+go.onclick=async()=>{
+  out.innerHTML=msg('info','Проверяю…');
+  if(!/\.pptx$/i.test(file.name)){ out.innerHTML=msg('warn','Нужен файл презентации в формате .pptx. Сохрани презентацию как «Презентация PowerPoint (.pptx)».'); return; }
+  if(typeof DecompressionStream==='undefined'){ out.innerHTML=msg('warn','Этот браузер слишком старый для проверки. Открой модуль в Chrome или Edge.'); return; }
+  let slides=[];
+  try{ slides=await readSlides(file); }
+  catch(e){ console.error(e); out.innerHTML=msg('warn','Не получилось открыть файл. Проверь, что это презентация .pptx, и что она сохранена.'); return; }
+  const map={}, used=new Set();
+  slides.forEach((s,i)=>{ const m=s.texts.match(/Заказ\s*№\s*([1-4])/); if(m&&!map[m[1]]){ map[m[1]]=s; used.add(i); }
+    else if(/Бонус/.test(s.texts)&&!map[5]){ map[5]=s; used.add(i); } });
+  TASKS.forEach(t=>{ const i=t.n; if(!map[i]&&slides[i]&&!used.has(i)){ map[i]=slides[i]; used.add(i); } });
+  let total=0; const R=TASKS.map(t=>{ const s=map[t.n]; const ok=s?judge(t,s):t.crit.map(()=>false); const p=t.bonus?0:ok.filter(Boolean).length; total+=p; return {t,s,ok,p}; });
+  const bonus=R[4].ok[0];
+  if(total===0&&!bonus){ out.innerHTML=msg('warn','В файле не найдено ни одного выполненного заказа. Выполни заказы, сохрани презентацию (Ctrl + S) и загрузи файл ещё раз.'); return; }
+  checked=true; upd(); fio.readOnly=true; cls.disabled=true; fileI.disabled=true;
+  const rk=rankOf(total); drawLadder(total);
+  out.innerHTML=`<div class="total"><div class="big">${total} из ${MAXP}</div><div><div>Звание:</div><div class="rk">${rk.ico} ${rk.name}</div></div>${bonus?'<span class="badge">📐 Инженер</span>':''}
+     <div style="margin-left:auto;text-align:right"><div class="sendst" id="sendst"></div><button class="btn light" id="txt" style="margin-top:6px">Сохранить результат (.txt)</button>
+     <button class="btn" id="next" style="margin-top:6px">Следующий ученик</button></div></div>
+    <div class="msg info" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#F3EDFB">Работа сдана. Теперь подготовься к СОР: 10 вопросов по всему разделу.
+      <button class="btn" style="border-color:var(--violet);background:var(--violet)" onclick="show('sorp');window.scrollTo(0,0)">📝 Перейти к подготовке к СОР →</button></div>
+    <div class="res">${R.map(r=>`<div class="card"><h3><span>${r.t.title}</span><span>${r.t.bonus?(r.ok[0]?'📐':'—'):r.p+' / '+PTS(r.t)}</span></h3>
+      <div class="pv"><div>${previewSVG(r.s)}<div class="legend">пунктир — группа</div></div><ul>${!r.s?'<li class="n">Слайд с заказом не найден</li>':''}${r.t.crit.map((c,i)=>`<li class="${r.ok[i]?'y':'n'}">${esc(c.t)}${r.ok[i]?'':`<span class="h">Как исправить: ${esc(c.h)}</span>`}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+  const detail=r=>r.t.bonus?(r.ok[0]?'выполнен':'—'):`${r.p}/${PTS(r.t)}`+(r.p<PTS(r.t)?' ('+r.t.crit.filter((c,i)=>!r.ok[i]).map(c=>c.s).join(', ')+')':'');
+  const payload={type:'work',fio:fio.value.trim(),cls:cls.value,points:total,grade:total,rank:rk.name,bonus:bonus?'Инженер (схема)':'',
+    t1:detail(R[0]),t2:detail(R[1]),t3:detail(R[2]),t4:detail(R[3]),file:'Сборочный цех: '+file.name,time:new Date().toLocaleString('ru-RU')};
+  document.getElementById('txt').onclick=()=>{ const lines=[`Векторная мастерская: сборочный цех`,`Ученик: ${payload.fio}`,`Класс: ${payload.cls}`,`Дата: ${payload.time}`,`Баллы: ${total} из ${MAXP}`,`Звание: ${rk.name}`,
+      ...R.map(r=>`${r.t.title}: ${detail(r)}`),`Файл: ${file.name}`];
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'})); a.download=`Сборочный цех — ${payload.fio}.txt`; a.click(); };
+  document.getElementById('next').onclick=()=>location.reload();
+  queueSend(payload);
+};
+
+/* ================= Надёжная отправка ================= */
+const QKEY='vm2_pending_v1';
+const getQ=()=>{ try{ return JSON.parse(localStorage.getItem(QKEY)||'[]'); }catch(e){ return []; } };
+const setQ=q=>{ try{ localStorage.setItem(QKEY,JSON.stringify(q)); }catch(e){} };
+function status(t,c,type){ if(!type){ const q=getQ(); type=q.length&&q[0].type==='sor'?'sor':'work'; } const s=document.getElementById(type==='sor'?'sorst':'sendst'); if(s){ s.textContent=t; s.style.color=c||''; } }
+function queueSend(p){ p.id=Date.now()+'_'+Math.random().toString(36).slice(2,7); const q=getQ(); q.push(p); setQ(q); flush(); }
+let busy=false, tries=0; const DELAYS=[2000,4000,7000,11000,16000];
+async function flush(){
+  if(busy) return; const q=getQ(); if(!q.length) return;
+  if(!/^https:\/\/script\.google/.test(GOOGLE_SHEET_URL)){ status('Ссылка на таблицу не задана — сохрани результат в файл','#7A4B00'); return; }
+  const ty=q[0].type==='sor'?'sor':'work';
+  busy=true; status('Отправляю учителю…','#14857A',ty);
+  let ok=false;
+  try{ const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',body:JSON.stringify(q[0])}); const j=await r.json(); ok=!!(j&&j.ok); }catch(e){ ok=false; }
+  busy=false;
+  if(ok){ tries=0; setQ(getQ().filter(x=>x.id!==q[0].id)); status('✔ Результат сохранён у учителя','#1B6B32',ty); if(getQ().length) flush(); return; }
+  if(tries<DELAYS.length){ status('Сервер занят или нет связи — пробую ещё раз…','#7A4B00',ty); setTimeout(flush,DELAYS[tries++]); }
+  else { tries=0; status('Не удалось отправить. Отправлю, когда появится интернет.','#7A4B00',ty); }
+}
+window.addEventListener('online',()=>{ tries=0; flush(); });
+flush();
+</script>
+</body>
+</html>
