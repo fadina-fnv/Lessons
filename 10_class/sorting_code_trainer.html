@@ -118,6 +118,7 @@ main.wide{max-width:1300px}
 .outv{font-family:Consolas,monospace;color:#1a4fd6}
 pre.pcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px;background:#fffcfe;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.5;overflow-x:auto}
 pre.pout{font-family:Consolas,monospace;font-size:18px;color:#1a4fd6;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 12px;margin:4px 0}
+table.rub td,table.rub th{font-size:18px;padding:5px 10px}
 </style>
 </head>
 <body>
@@ -149,7 +150,7 @@ pre.pout{font-family:Consolas,monospace;font-size:18px;color:#1a4fd6;background:
 <script>
 // ===== GOOGLE_SHEET_URL =====
 // Вставьте между кавычками адрес веб-приложения Google Apps Script (заканчивается на /exec)
-const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzqMA4FNKND19Xj_Sis7fTWTa_f97qTD8RH_cgwr_ffdkbTIHCr-mEeT5szId6vVUZN/exec';
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxNUs0njzpG3pEJKSomQIDHlAWzfsiLHqfr7hwRKtrgJCeVT09mjq0aqKd6Oa6u7p9N/exec';
 // ============================
 
 /* ================= Общие функции ================= */
@@ -416,35 +417,48 @@ function copyCode(id,btn){
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fallback); else fallback();
 }
 const IDLE_T=[
- {id:'t1',lvl:'базовый',title:'Оценки по убыванию — заполни пропуски',
+ {id:'t1',pts:'5 баллов',lvl:'обязательная',title:'Оценки по убыванию — заполни пропуски',
   txt:'Это пузырьковая сортировка. Скопируйте заготовку в IDLE и замените каждый <code>___</code> так, чтобы оценки отсортировались <b>по убыванию</b>.',
   code:'marks = [7, 10, 5, 9, 8, 6, 10, 4]\nn = len(marks)\nfor i in range(n - 1):\n    for j in range(___):\n        if marks[j] ___ marks[j + 1]:\n            marks[j], marks[j + 1] = marks[j + 1], marks[j]\nprint(marks)',
   out:'[10, 10, 9, 8, 7, 6, 5, 4]'},
- {id:'t2',lvl:'базовый',title:'Три самых низких — заполни пропуски',
+ {id:'t2',pts:'5 баллов',lvl:'обязательная',title:'Три самых низких — заполни пропуски',
   txt:'Это сортировка выбором. Замените <code>___</code>: отсортируйте рост учеников по возрастанию и выведите три самых маленьких значения.',
   code:'h = [165, 172, 158, 180, 169, 161, 175]\nn = len(h)\nfor i in range(n - 1):\n    m = ___\n    for j in range(i + 1, n):\n        if h[j] < h[m]:\n            m = ___\n    if m != i:\n        h[i], h[m] = h[m], h[i]\nprint(h[___])',
   out:'[158, 161, 165]'},
- {id:'t3',lvl:'средний',title:'Слова по алфавиту — расставь строки',
+ {id:'t3',pts:'5 баллов',lvl:'обязательная',title:'Слова по алфавиту — расставь строки',
   txt:'Это сортировка вставками. Строки перепутаны, отступы верные. Наберите программу в IDLE, расставив строки в правильном порядке. Строки тоже можно сравнивать знаком <code>&gt;</code>: <code>\'арбуз\' &lt; \'банан\'</code> — это <code>True</code>.',
   code:"w = ['груша', 'айва', 'слива', 'вишня', 'банан']\nn = len(w)\n        j -= 1\n    w[j + 1] = word\nfor i in range(1, n):\n        w[j + 1] = w[j]\n    j = i - 1\n    while j >= 0 and w[j] > word:\n    word = w[i]\nprint(w)",
   out:"['айва', 'банан', 'вишня', 'груша', 'слива']",
   note:'Первая и последняя строки уже на своих местах.'},
- {id:'t4',lvl:'средний',title:'Своя функция — заполни пропуски',
+ {id:'t4',pts:'5 баллов',lvl:'обязательная',title:'Своя функция — заполни пропуски',
   txt:'Сортировка оформлена как функция. Замените <code>___</code>: функция получает список, сортирует его и возвращает. Затем она вызывается для двух разных списков.',
   code:'def sort_list(___):\n    n = len(lst)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if lst[j] > lst[j + 1]:\n                lst[j], lst[j + 1] = lst[j + 1], lst[j]\n    return ___\n\nprint(sort_list([4, 1, 3]))\nprint(sort_list([9, 2, 7, 5]))',
   out:'[1, 3, 4]\n[2, 5, 7, 9]'},
- {id:'t5',lvl:'повышенный*',title:'Считаем сравнения — допиши одну строку',
+ {id:'t5',pts:'5 баллов',lvl:'обязательная',title:'Считаем сравнения — допиши одну строку',
   txt:'Вставьте строку <code>cmp += 1</code> в нужное место, чтобы считалось каждое сравнение. Запустите программу для почти отсортированного списка, затем замените его на <code>[6, 5, 4, 3, 2, 1]</code>. Изменилось ли число сравнений? Почему? Ответ запишите комментарием в конце программы.',
   code:'a = [1, 2, 3, 5, 4, 6]\nn = len(a)\ncmp = 0\nfor i in range(n - 1):\n    for j in range(n - 1 - i):\n        if a[j] > a[j + 1]:\n            a[j], a[j + 1] = a[j + 1], a[j]\nprint(a)\nprint(\'Сравнений:\', cmp)',
   out:'[1, 2, 3, 4, 5, 6]\nСравнений: 15'}
 ];
 function renderIdle(){
   let h='<div class="card"><h2>Задачи в IDLE</h2>'+
-   '<p>Нажмите «Скопировать заготовку», вставьте её в новое окно IDLE (File → New File, затем Ctrl+V), доделайте и запустите (F5). Каждую задачу сохраните отдельным файлом с фамилией в имени, например <code>Иванов_задача1.py</code>, и сдайте по ссылке учителя.</p>'+
-   '<div class="key"><code>___</code> — это пропуск: на его место нужно написать своё. Если оставить <code>___</code>, Python выдаст ошибку <code>NameError</code>. Подсказка — во вкладке «Справка».</div>'+
-   '<p class="lbl">Задачи 1–2 — обязательные, 3–4 — по желанию и по времени, 5* — для тех, кто хочет больше.</p></div>';
+   '<div class="key"><b>Перед началом:</b> на рабочем столе создайте папку <code>Фамилия_Имя</code>. Все задачи сохраняйте <b>только в эту папку</b>, каждую отдельным файлом: <code>Фамилия_задача1.py</code>, <code>Фамилия_задача2.py</code> и так далее.</div>'+
+   '<p>Нажмите «Скопировать заготовку», вставьте её в новое окно IDLE (File → New File, затем Ctrl+V), доделайте и запустите (F5).</p>'+
+   '<div class="note"><code>___</code> — это пропуск: на его место нужно написать своё. Если оставить <code>___</code>, Python выдаст ошибку <code>NameError</code>. Подсказка — во вкладке «Справка».</div>'+
+   '<h3>Как оцениваются задачи</h3>'+
+   '<p>Все пять задач обязательные. Каждая — до 5 баллов, всего 25. Засчитывается и частичное решение.</p>'+
+   '<table class="rub"><tr><th class="l">Задача</th><th class="l">За что баллы</th><th>Баллы</th></tr>'+
+   '<tr><td class="l">1. Оценки по убыванию</td><td class="l">верный range во внутреннем цикле — 2; верный знак сравнения — 2; программа выводит верный результат — 1</td><td>5</td></tr>'+
+   '<tr><td class="l">2. Три самых низких</td><td class="l">m = i — 1; m = j — 1; верный срез — 2; программа выводит верный результат — 1</td><td>5</td></tr>'+
+   '<tr><td class="l">3. Слова по алфавиту</td><td class="l">все строки на своих местах с верными отступами — 5; одна ошибка — 3; две ошибки — 1</td><td>5</td></tr>'+
+   '<tr><td class="l">4. Своя функция</td><td class="l">верный параметр — 2; верный return — 2; программа выводит верный результат — 1</td><td>5</td></tr>'+
+   '<tr><td class="l">5. Считаем сравнения</td><td class="l">счётчик стоит в нужном месте — 4 (если считает только обмены — 2); ответ на вопрос записан комментарием — 1</td><td>5</td></tr>'+
+   '<tr><th class="l" colspan="2">Всего</th><th>25</th></tr>'+
+   '</table>'+
+   '<table class="rub" style="width:auto;margin-top:10px"><tr><th>Баллы из 25</th><td>24–25</td><td>22–23</td><td>19–21</td><td>17–18</td><td>14–16</td><td>12–13</td><td>9–11</td><td>7–8</td><td>4–6</td><td>0–3</td></tr>'+
+   '<tr><th>Оценка из 10</th><td>10</td><td>9</td><td>8</td><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr></table>'+
+   '<p class="lbl">Оценка из 10 = баллы × 10 ÷ 25, округлённо.</p></div>';
   IDLE_T.forEach((t,k)=>{
-    h+='<div class="task"><div class="tn">Задача '+(k+1)+'. '+t.title+'<span class="lvl">'+t.lvl+'</span></div><p>'+t.txt+'</p>'+
+    h+='<div class="task"><div class="tn">Задача '+(k+1)+'. '+t.title+'<span class="lvl">'+t.lvl+'</span><span class="lvl">'+t.pts+'</span></div><p>'+t.txt+'</p>'+
      (t.note?'<p class="lbl">'+t.note+'</p>':'')+
      '<pre class="pcode" id="'+t.id+'">'+hl(t.code)+'</pre>'+
      '<div class="row"><button class="btn sec" onclick="copyCode(\''+t.id+'\',this)">Скопировать заготовку</button></div>'+
@@ -557,7 +571,7 @@ function updProgress(m){
 /* ================= Навигация ================= */
 const PARTS=[
  {n:1,label:'Урок 1',pages:[...MODS.filter(m=>m.part===1).map(m=>({id:m.id,t:m.short,mod:m})),{id:'res1',t:'Итог'}]},
- {n:2,label:'Урок 2',pages:[...MODS.filter(m=>m.part===2).map(m=>({id:m.id,t:m.short,mod:m})),{id:'res2',t:'Итог'},{id:'idle',t:'Задачи в IDLE'}]}
+ {n:2,label:'Урок 2',pages:[{id:'idle',t:'Задачи в IDLE'},...MODS.filter(m=>m.part===2).map(m=>({id:m.id,t:m.short,mod:m})),{id:'res2',t:'Итог'}]}
 ];
 let cur='help';
 function renderNav(){
