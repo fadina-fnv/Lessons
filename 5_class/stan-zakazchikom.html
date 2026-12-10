@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стань заказчиком</title>
+<style>
+:root{--red:#e53935;--green:#4caf30;--yellow:#f5b400;--orange:#ef8a1f;--wood:#d9a66b;--sky1:#3b8fd0;--sky2:#d6ecfb;--ink:#1e3a5f}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Times New Roman',Times,serif;font-size:21px;color:#1f2937;background:linear-gradient(180deg,#9ccbef 0%,#d6ecfb 45%,#eef7fe 100%);min-height:100vh}
+header{background:linear-gradient(90deg,var(--sky1),#7dbbe9 60%,var(--sky2));border-bottom:5px solid;border-image:linear-gradient(90deg,var(--red),var(--green),var(--yellow),var(--orange)) 1;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:31px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sub{font-size:18px;color:#f3f9ff}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:bold;color:var(--ink)}
+.who input,.who select{font:inherit;font-weight:normal;padding:6px 10px;border:2px solid var(--orange);border-radius:8px;background:#fff}
+.who input{width:250px}
+.warn{border-color:var(--red) !important;background:#fff0ee !important}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,1.1fr);gap:20px;padding:18px 20px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}}
+.box{background:#fff;border:3px solid var(--red);border-radius:18px;padding:14px 18px;box-shadow:0 4px 14px rgba(59,143,208,.18)}
+.box+.box{border-color:var(--green)}
+h2{margin:0 0 10px;color:var(--ink);font-size:24px}
+.box h2::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50% 45% 55% 40%;margin-right:8px;background:var(--red);vertical-align:middle}
+.box+.box h2::before{background:var(--green)}
+.box h2.y::before{background:var(--yellow)}
+.drop{border:3px dashed var(--wood);border-radius:14px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;color:#6b5a45;cursor:pointer;background:#fffaf2;overflow:hidden}
+.drop.over{border-color:var(--orange);background:#fff3e2}
+.drop img{width:100%;height:100%;object-fit:contain;background:#fff}
+.btn{font:inherit;font-size:20px;padding:10px 20px;border-radius:12px;border:none;cursor:pointer;font-weight:bold;margin:6px 6px 0 0}
+.btn.alt{background:linear-gradient(180deg,#f7a744,var(--orange));color:#fff;box-shadow:0 3px 0 #c56c10}
+.btn.light{background:#fff;color:var(--ink);border:2px solid var(--wood)}
+.field{margin:10px 0 12px;padding-left:12px;border-left:5px solid var(--c,#ccc)}
+.field:nth-of-type(2){--c:var(--red)}.field:nth-of-type(3){--c:var(--green)}.field:nth-of-type(4){--c:var(--yellow)}.field:nth-of-type(5){--c:var(--orange)}.field:nth-of-type(6){--c:var(--sky1)}
+.field label{display:block;font-weight:bold;color:var(--ink);font-size:21px}
+.field label span{font-weight:normal;color:#6b7280;font-size:17px}
+.field input,.field textarea{width:100%;font:inherit;font-size:21px;padding:8px 10px;border:2px solid #d9cbb8;border-radius:10px;margin-top:4px;background:#fff}
+.field textarea{min-height:64px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--c)}
+.chips{margin-top:4px;user-select:none;-webkit-user-select:none}
+.chips::before{content:"Подсказка: ";font-size:16px;color:#6b7280}
+.chip{display:inline-block;font-size:17px;padding:2px 10px;margin:3px 3px 0 0;border-radius:14px;border:1.5px dashed #d9cbb8;background:#fdfaf5;color:#4b5563;cursor:default;pointer-events:none}
+.prompt{font-size:24px;font-weight:bold;color:var(--ink);background:#fff8dc;border:3px solid var(--yellow);border-radius:14px;padding:12px 16px;min-height:70px}
+.prompt.empty{color:#9ca3af;font-weight:normal}
+.check{margin:10px 0 0;padding:0;list-style:none;font-size:19px}
+.check li{margin:4px 0}
+.meter{font-weight:bold;color:var(--orange);margin-top:8px}
+.msg{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:18px;display:none}
+.msg.show{display:block}
+.msg.info{background:#fff6e0;border:1px solid var(--yellow)}
+.msg.ok{background:#eefbe8;border:1px solid var(--green)}
+.hint{background:#fffbea;border:2px dashed var(--yellow);border-radius:10px;padding:8px 12px;font-size:18px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>📝 Стань заказчиком</h1><div class="sub">Напиши для нейросети такой запрос, чтобы она нарисовала точно твою машинку</div></div>
+  <div class="who">
+    <label>Фамилия, имя: <input id="fio" type="text" autocomplete="off" spellcheck="false"></label>
+    <label>Класс: <select id="cls"><option value="">—</option><option>5А</option><option>5Б</option><option>5В</option></select></label>
+  </div>
+</header>
+<main>
+  <section class="box">
+    <h2>1. Загрузи свою машинку</h2>
+    <div class="drop" id="drop">Нажми сюда или перетащи свой рисунок<br>(файл «Фамилия Имя»)</div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <h2 class="y" style="margin-top:16px">3. Твой запрос для нейросети</h2>
+    <div class="prompt empty" id="prompt">Заполни поля справа — здесь появится запрос</div>
+    <div class="meter" id="meter"></div>
+    <ul class="check" id="check"></ul>
+    <button class="btn alt" id="save">💾 Сохранить карточку</button>
+    <button class="btn light" id="reset">🔄 Начать заново</button>
+    <div class="msg" id="msg"></div>
+  </section>
+  <section class="box">
+    <h2>2. Опиши свою машинку</h2>
+    <div class="hint">Смотри на свой рисунок и <b>сам напечатай</b> ответы на вопросы. Подсказки только показывают, какие слова можно использовать. Чем точнее ответы, тем больше рисунок нейросети будет похож на твой.</div>
+    <div class="field"><label>Что? <span>(машина, грузовик, автобус…)</span></label><input id="f-what" autocomplete="off">
+      <div class="chips" data-for="f-what"><span class="chip">машина</span><span class="chip">грузовик</span><span class="chip">автобус</span><span class="chip">гоночная машина</span><span class="chip">пожарная машина</span></div></div>
+    <div class="field"><label>Цвет <span>(какого цвета машинка?)</span></label><input id="f-color" autocomplete="off">
+      <div class="chips" data-for="f-color"><span class="chip">красная</span><span class="chip">синяя</span><span class="chip">жёлтая</span><span class="chip">зелёная</span><span class="chip">оранжевая</span><span class="chip">чёрная</span></div></div>
+    <div class="field"><label>Где? <span>(где стоит или едет машинка?)</span></label><input id="f-where" autocomplete="off">
+      <div class="chips" data-for="f-where"><span class="chip">на дороге</span><span class="chip">в городе</span><span class="chip">на траве</span><span class="chip">на снегу</span><span class="chip">на белом фоне</span></div></div>
+    <div class="field"><label>Когда? <span>(день или ночь?)</span></label><input id="f-when" autocomplete="off">
+      <div class="chips" data-for="f-when"><span class="chip">днём</span><span class="chip">ночью</span><span class="chip">утром</span><span class="chip">вечером</span></div></div>
+    <div class="field"><label>Детали <span>(колёса, фары, окна, солнце… сколько их и какого цвета?)</span></label><textarea id="f-det" autocomplete="off"></textarea>
+      <div class="chips" data-for="f-det"><span class="chip">два чёрных колеса</span><span class="chip">жёлтые фары</span><span class="chip">голубые окна</span><span class="chip">светит солнце</span></div></div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let img=null,imgName='';
+function loadFile(f){if(!f||!f.type.startsWith('image/'))return;imgName=f.name.replace(/\.[^.]+$/,'');const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;$('drop').innerHTML='';$('drop').appendChild(im.cloneNode());if(!$('fio').value.trim())$('fio').value=imgName};im.src=url}
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');loadFile(e.dataTransfer.files[0])};
+document.querySelectorAll('.chips').forEach(c=>{c.oncopy=e=>e.preventDefault();c.oncontextmenu=e=>e.preventDefault()});
+['f-what','f-color','f-where','f-when','f-det'].forEach(id=>{$(id).onpaste=e=>e.preventDefault();$(id).ondrop=e=>e.preventDefault()});
+['f-what','f-color','f-where','f-when','f-det'].forEach(id=>$(id).addEventListener('input',update));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function vals(){return{what:$('f-what').value.trim(),color:$('f-color').value.trim(),where:$('f-where').value.trim(),when:$('f-when').value.trim(),det:$('f-det').value.trim().replace(/[.\s]+$/,'')}}
+function promptText(){const v=vals();const first=[v.color,v.what,v.where,v.when].filter(Boolean).join(' ');let t='';if(first)t=cap(first)+'.';if(v.det)t+=(t?' ':'')+cap(v.det)+'.';return t}
+function update(){
+ const v=vals(),t=promptText();
+ $('prompt').textContent=t||'Заполни поля справа — здесь появится запрос';$('prompt').classList.toggle('empty',!t);
+ const items=[['Что',v.what],['Цвет',v.color],['Где',v.where],['Когда',v.when],['Детали',v.det]];
+ const n=items.filter(x=>x[1]).length;
+ $('meter').textContent=`Запрос готов: ${n} из 5`;
+ $('check').innerHTML=items.map(([k,x])=>x?`<li>✅ ${k} — указано</li>`:`<li>🎲 ${k} — не указано, нейросеть угадает сама</li>`).join('');
+}
+function msg(t,c){const m=$('msg');m.className='msg show '+c;m.textContent=t}
+function wrap(ctx,text,maxW){const words=text.split(' ');const lines=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);return lines}
+$('save').onclick=()=>{
+ const fio=$('fio').value.trim();$('fio').classList.toggle('warn',!fio);
+ if(!img){msg('Сначала загрузи свою машинку.','info');return}
+ if(!fio){msg('Напиши вверху фамилию и имя.','info');return}
+ const t=promptText();if(!t){msg('Сначала напиши запрос.','info');return}
+ const W=1000,pad=40,imgH=520;const c=document.createElement('canvas');const ctx=c.getContext('2d');
+ ctx.font='bold 38px "Times New Roman", serif';const lines=wrap(ctx,'«'+t+'»',W-2*pad);
+ const H=pad+50+imgH+30+lines.length*48+70;c.width=W;c.height=H;
+ ctx.fillStyle='#fff8dc';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#ef8a1f';ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8);
+ ctx.fillStyle='#1e3a5f';ctx.font='bold 34px "Times New Roman", serif';ctx.fillText('📝 Запрос для нейросети',pad,pad+30);
+ const s=Math.min((W-2*pad)/img.width,imgH/img.height),iw=img.width*s,ih=img.height*s,ix=(W-iw)/2,iy=pad+50;
+ ctx.fillStyle='#fff';ctx.fillRect(pad,iy,W-2*pad,imgH);ctx.drawImage(img,ix,iy+(imgH-ih)/2,iw,ih);
+ ctx.fillStyle='#1f2937';ctx.font='bold 38px "Times New Roman", serif';lines.forEach((l,i)=>ctx.fillText(l,pad,iy+imgH+60+i*48));
+ ctx.fillStyle='#4b5563';ctx.font='28px "Times New Roman", serif';ctx.fillText(`Заказчик: ${fio}${$('cls').value?', '+$('cls').value:''}`,pad,H-34);
+ c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${fio} запрос.png`;a.click();msg('✅ Карточка сохранена.','ok')});
+};
+$('reset').onclick=()=>{if(!confirm('Очистить всё и начать заново?'))return;img=null;$('drop').innerHTML='Нажми сюда или перетащи свой рисунок<br>(файл «Фамилия Имя»)';['f-what','f-color','f-where','f-when','f-det','fio'].forEach(id=>$(id).value='');$('f-what').value='';$('cls').value='';$('msg').className='msg';update()};
+update();
+</script>
+</body>
+</html>
