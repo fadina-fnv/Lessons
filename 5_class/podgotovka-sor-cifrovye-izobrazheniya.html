@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цифровые изображения: подготовка к СОР</title>
+<script>
+// ===== GOOGLE_SHEET_URL — сюда вставить ссылку развёртывания Google Apps Script =====
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxKJXvuKKGC2ks0ECkdpFUzXOEoi1cQjK843QnGG62wX0ZrlxGdgWDECgx0h6KbrAX-/exec';
+// ===================================================================================
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Times New Roman',Times,serif;font-size:20px;color:#1f2937;background:#f4f7fb;line-height:1.35}
+header{background:linear-gradient(90deg,#e3f1ff,#f3ecff);border-bottom:3px solid #7c9be8;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:29px;color:#1b4f8a}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:bold;color:#1b4f8a}
+.who input,.who select{font:inherit;font-weight:normal;padding:6px 10px;border:2px solid #8fb3e3;border-radius:8px;background:#fff;color:#1f2937}
+.who input{width:250px;max-width:70vw}
+.who .warn{border-color:#ea7a1a;background:#fff4e6}
+.steps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 4px}
+.steps button{font:inherit;font-size:18px;text-align:left;padding:8px 12px;border-radius:12px;border:2px solid #c9d8ec;background:#fff;cursor:pointer;min-width:150px;color:#1b4f8a}
+.steps button .n{font-weight:bold}
+.steps button .s{display:block;font-size:15px;color:#6b7280;margin-top:2px}
+.steps button.on{border-color:#2f7de1;box-shadow:0 0 0 3px #cfe3fb;background:#f3f9ff}
+.steps button.st-part .s{color:#a16207}
+.steps button.st-done{background:#effaf2;border-color:#4fb36d}
+.steps button.st-done .s{color:#1f7a3a}
+main{background:#fff;margin:6px 20px 20px;border:2px solid #2f7de1;border-radius:12px;padding:18px 22px;min-height:60vh}
+@media(max-width:800px){body{font-size:18px}main{margin:6px 6px 10px;padding:12px 10px}.steps{padding:8px 6px 2px;gap:6px}.steps button{min-width:0;flex:1 1 46%;font-size:16px;padding:6px 8px}.steps button .s{font-size:13px}header{padding:10px}h1{font-size:22px}h2{font-size:21px}h3{font-size:19px}.who input{width:100%}.who label{width:100%}table.t{font-size:15px}table.t th,table.t td{padding:5px 6px}.qtext{font-size:19px}.opt{font-size:17px;padding:9px 10px}.ordlist li{font-size:17px}.orditem{font-size:16px}.btn{font-size:17px;padding:9px 14px}.dots button{width:38px;height:38px;font-size:16px}.qcard{padding:10px}.ill figure{font-size:15px}}
+h2{margin:0 0 10px;color:#1b4f8a;font-size:26px}
+h3{margin:18px 0 6px;color:#1b4f8a;font-size:22px}
+.sub{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.sub button{font:inherit;font-size:20px;padding:8px 18px;border-radius:10px;border:2px solid #c9d8ec;background:#f2f7fd;cursor:pointer;color:#1b4f8a}
+.sub button.on{background:#2f7de1;color:#fff;border-color:#2f7de1;font-weight:bold}
+.btn{font:inherit;font-size:20px;padding:10px 20px;border-radius:10px;border:none;background:#2f7de1;color:#fff;cursor:pointer;font-weight:bold;margin:6px 6px 6px 0}
+.btn.alt{background:#f2b000;color:#3b2a00}
+.btn.light{background:#e9f0f8;color:#1b4f8a;border:2px solid #c9d8ec}
+.btn:disabled{opacity:.45;cursor:default}
+table.t{border-collapse:collapse;width:100%;margin:8px 0;font-size:19px}
+table.t th,table.t td{border:1px solid #cfdcec;padding:7px 10px;vertical-align:top;text-align:left}
+table.t th{background:#eaf3fd;color:#1b4f8a}
+table.t td:first-child{font-weight:bold;color:#1b4f8a;background:#f7fafe}
+.prog{font-weight:bold;color:#7a2fb5;font-size:20px}
+.key{display:inline-block;border:2px solid #9aaecb;border-bottom-width:4px;border-radius:6px;padding:0 8px;font-weight:bold;background:#fff;font-size:19px}
+.tool{font-weight:bold;color:#7a2fb5}
+.box{background:#f6f9fe;border:2px solid #d3e1f2;border-radius:12px;padding:10px 16px;margin:10px 0}
+.box.warm{background:#fffbea;border-color:#ecd27a}
+.box.pink{background:#fbf5ff;border-color:#dcc6f0}
+.ill{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:10px 0}
+.ill figure{margin:0;text-align:center;font-size:17px;color:#4b5563}
+.ill svg{display:block;margin:0 auto 4px;max-width:100%;height:auto}
+.tw{overflow-x:auto}
+ol.steps-list li,ul li{margin:4px 0}
+/* вопросы */
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px;align-items:center}
+.dots button{font:inherit;font-weight:bold;width:44px;height:44px;border-radius:50%;border:3px solid #c9d8ec;background:#fff;cursor:pointer;font-size:19px;color:#1b4f8a}
+.dots button.cur{border-color:#2f7de1;box-shadow:0 0 0 3px #cfe3fb}
+.dots button.ok{background:#c9f2d5;border-color:#2b9a4f}
+.dots button.bad{background:#ffdcbc;border-color:#e2761c}
+.dots button.ans{background:#e7d6fb;border-color:#8a4fd0}
+.qcard{border:2px solid #d3e1f2;border-radius:14px;padding:14px 18px;background:#fcfdff}
+.qnum{color:#6b7280;font-size:17px}
+.qtext{font-size:22px;font-weight:bold;margin:6px 0 10px;color:#1f2937}
+.qhint{font-size:17px;color:#6b7280;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:20px;padding:10px 14px;margin:7px 0;border:2px solid #d3e1f2;border-radius:10px;background:#fff;cursor:pointer;color:#1f2937}
+.opt:hover{border-color:#8fb3e3}
+.opt.sel{border-color:#8a4fd0;background:#f3e9ff}
+.opt.ok{border-color:#2b9a4f;background:#e3f8ea}
+.opt.bad{border-color:#e2761c;background:#fff0e0}
+.opt .mk{display:inline-block;width:26px}
+.ordarea{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.orditem{font:inherit;font-size:19px;padding:8px 12px;border:2px dashed #8fb3e3;border-radius:10px;background:#f6faff;cursor:pointer}
+.ordlist{list-style:none;padding:0;margin:8px 0;counter-reset:o}
+.ordlist li{counter-increment:o;padding:8px 12px 8px 50px;margin:6px 0;border:2px solid #c9b2ea;border-radius:10px;background:#f8f2ff;position:relative;cursor:pointer;font-size:20px}
+.ordlist li::before{content:counter(o);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#8a4fd0;color:#fff;font-weight:bold;text-align:center;line-height:28px;font-size:17px}
+.ordlist.lock li{cursor:default}
+.ordlist li.ok{border-color:#2b9a4f;background:#e3f8ea}
+.ordlist li.bad{border-color:#e2761c;background:#fff0e0}
+.fb{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:19px}
+.fb.ok{background:#e6f9ec;border:2px solid #2b9a4f}
+.fb.bad{background:#fff1e3;border:2px solid #e2761c}
+.fb.info{background:#eef5ff;border:2px solid #8fb3e3}
+.big{font-size:27px;font-weight:bold;color:#1b4f8a}
+.status{margin-top:10px;font-size:18px;padding:8px 12px;border-radius:8px;display:none}
+.status.show{display:block}
+.st-wait{background:#eef5ff;border:1px solid #8fb3e3}.st-ok{background:#e6f9ec;border:1px solid #2b9a4f}.st-err{background:#fff1e3;border:1px solid #e2761c}
+.review{margin:8px 0;padding:8px 12px;border-radius:10px;border:2px solid #d3e1f2;font-size:18px}
+.review.r-ok{border-color:#9bd8ad;background:#f3fcf6}.review.r-bad{border-color:#f3c08f;background:#fff8f1}.review.r-half{border-color:#ecd27a;background:#fffbea}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Цифровые изображения: подготовка к СОР</h1>
+  <div class="who">
+    <label>Фамилия, имя: <input id="fio" type="text" autocomplete="off" spellcheck="false"></label>
+    <label>Класс: <select id="cls"><option value="">—</option><option>5А</option><option>5Б</option><option>5В</option></select></label>
+  </div>
+</header>
+<div class="steps" id="steps"></div>
+<main id="main"></main>
+
+<script>
+/* ===================== СПРАВКА ===================== */
+function pixCircle(){let s='';const n=12,c=5.5,r=4.6;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=Math.hypot(x-c,y-c);const fill=d<=r?'#2f7de1':'#ffffff';s+=`<rect x="${x*12}" y="${y*12}" width="12" height="12" fill="${fill}" stroke="#d0d7e2" stroke-width="0.6"/>`}return`<svg width="144" height="144" viewBox="0 0 144 144">${s}</svg>`}
+const T1=`
+<h3>Что такое компьютерная графика</h3>
+<p>Компьютерная графика — это создание и обработка изображений с помощью компьютера. Есть два основных вида графики: <b>растровая</b> и <b>векторная</b>.</p>
+<div class="ill">
+ <figure>${pixCircle()}Растровый круг при увеличении:<br>видны пиксели, край «ступеньками»</figure>
+ <figure><svg width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="#fff" stroke="#d0d7e2"/><circle cx="72" cy="72" r="56" fill="#2f7de1"/></svg>Векторный круг при увеличении:<br>край ровный, качество то же</figure>
+</div>
+<div class="tw"><table class="t">
+<tr><th></th><th>Растровая графика</th><th>Векторная графика</th></tr>
+<tr><td>Из чего состоит</td><td>из <b>пикселей</b> — маленьких квадратиков, у каждого свой цвет</td><td>из <b>геометрических фигур</b> (линий, кругов, многоугольников), которые компьютер описывает формулами</td></tr>
+<tr><td>При увеличении</td><td>видны пиксели, края «ступеньками», <b>качество ухудшается</b></td><td><b>качество не меняется</b></td></tr>
+<tr><td>Хорошо подходит для</td><td>фотографий, рисунков с плавными переходами цветов</td><td>логотипов, значков, схем, чертежей</td></tr>
+<tr><td>Недостатки</td><td>при увеличении теряется качество; большие изображения занимают много места</td><td>трудно создать изображение, похожее на фотографию</td></tr>
+<tr><td>Редакторы</td><td><b class="tool">Paint, Adobe Photoshop, GIMP</b></td><td><b class="tool">CorelDRAW, Adobe Illustrator, Inkscape</b></td></tr>
+</table></div>
+<div class="box warm"><b>Пиксель</b> — самая маленькая точка растрового изображения, у которой есть свой цвет.</div>`;
+
+const T2=`
+<h3>Цветовая модель RGB — для экрана</h3>
+<p>Экран светится. Каждый цвет на экране получается <b>смешиванием света трёх цветов</b>: <b style="color:#d32f2f">R</b>ed — красный, <b style="color:#2e9d43">G</b>reen — зелёный, <b style="color:#1f5fd6">B</b>lue — синий. Если все три цвета светят в полную силу — получается <b>белый</b>, если не светит ни один — <b>чёрный</b>.</p>
+<div class="ill">
+ <figure><svg width="210" height="170" viewBox="0 0 210 170"><rect width="210" height="170" rx="10" fill="#1d2b55"/><g style="mix-blend-mode:screen"><circle cx="80" cy="68" r="44" fill="#ff0000" style="mix-blend-mode:screen"/><circle cx="130" cy="68" r="44" fill="#00ff00" style="mix-blend-mode:screen"/><circle cx="105" cy="108" r="44" fill="#0000ff" style="mix-blend-mode:screen"/></g></svg>RGB: смешиваем свет</figure>
+ <figure><svg width="210" height="170" viewBox="0 0 210 170"><rect width="210" height="170" rx="10" fill="#ffffff" stroke="#d0d7e2"/><circle cx="80" cy="68" r="44" fill="#00ffff" style="mix-blend-mode:multiply"/><circle cx="130" cy="68" r="44" fill="#ff00ff" style="mix-blend-mode:multiply"/><circle cx="105" cy="108" r="44" fill="#ffff00" style="mix-blend-mode:multiply"/></svg>CMYK: смешиваем краски</figure>
+</div>
+<h3>Цветовая модель CMYK — для печати</h3>
+<p>Принтер печатает <b>красками</b>. Цвета получаются смешиванием красок: <b style="color:#0aa5b5">C</b>yan — голубой, <b style="color:#c2189b">M</b>agenta — пурпурный, <b style="color:#b38f00">Y</b>ellow — жёлтый, <b>K</b> — чёрный.</p>
+<div class="tw"><table class="t">
+<tr><th></th><th>RGB</th><th>CMYK</th></tr>
+<tr><td>Цвета</td><td>красный, зелёный, синий</td><td>голубой, пурпурный, жёлтый, чёрный</td></tr>
+<tr><td>Как получается цвет</td><td>смешиванием <b>света</b></td><td>смешиванием <b>красок</b></td></tr>
+<tr><td>Где используется</td><td><b>на экране</b>: монитор, телефон, телевизор, проектор, интерактивная панель</td><td><b>на бумаге</b>: печать на принтере, в типографии (плакаты, буклеты, книги)</td></tr>
+</table></div>
+<div class="box warm">Как запомнить: <b>светится на экране — RGB, напечатано на бумаге — CMYK</b>.</div>`;
+
+const T3=`
+<h3>Фигуры</h3>
+<p>В группе <span class="tool">«Фигуры»</span> есть: <b>линия, кривая, овал, прямоугольник, скруглённый прямоугольник, многоугольник, треугольник</b> и другие.</p>
+<div class="box warm">Удерживай <span class="key">Shift</span>, когда рисуешь: <span class="tool">«Овал»</span> станет ровным <b>кругом</b>, <span class="tool">«Прямоугольник»</span> — <b>квадратом</b>.</div>
+<h3>Контур и заливка</h3>
+<div class="ill">
+ <figure><svg width="110" height="110"><circle cx="55" cy="55" r="40" fill="none" stroke="#222" stroke-width="5"/></svg>только контур<br>(«Без заливки»)</figure>
+ <figure><svg width="110" height="110"><circle cx="55" cy="55" r="40" fill="#2f7de1"/></svg>только заливка<br>(«Без контура»)</figure>
+ <figure><svg width="110" height="110"><circle cx="55" cy="55" r="40" fill="#2f7de1" stroke="#222" stroke-width="5"/></svg>контур + заливка</figure>
+</div>
+<p><b>Контур</b> — линия, которая ограничивает фигуру (её граница). <b>Заливка</b> — закрашивание внутренней части фигуры. У фигуры есть параметры <span class="tool">«Контур»</span> и <span class="tool">«Заливка»</span>: можно выбрать <b>«Сплошной цвет»</b> или <b>«Без контура» / «Без заливки»</b>. Цвета выбирают в палитре.</p>
+<h3>Многоугольник</h3>
+<ol class="steps-list"><li>Выбрать фигуру <span class="tool">«Многоугольник»</span>.</li><li>Нарисовать первую сторону, протянув мышь.</li><li>Щёлкать мышью в местах следующих вершин.</li><li>Щёлкнуть в начальной точке, чтобы замкнуть фигуру.</li></ol>
+<h3>Заливка цветом</h3>
+<p>Инструмент <span class="tool">«Заливка цветом»</span> (ведёрко) закрашивает <b>замкнутую</b> область. Если в контуре есть разрыв, цвет «вытечет» на весь рисунок.</p>
+<h3>Текст</h3>
+<ol class="steps-list"><li>Выбрать инструмент <span class="tool">«Текст»</span> (буква А).</li><li>Растянуть на рисунке рамку для текста.</li><li>Напечатать текст (шрифт, размер и цвет можно выбрать).</li><li>Щёлкнуть мышью вне рамки — текст закрепится.</li></ol>
+<div class="box pink">Нарисовал лишнее? Не стирай долго ластиком — <b>отмени последнее действие</b>: <span class="key">Ctrl</span> + <span class="key">Z</span>.</div>
+<h3>Сохранение в PNG</h3>
+<ol class="steps-list"><li>Открыть меню <span class="tool">«Файл»</span>.</li><li>Выбрать <span class="tool">«Сохранить как»</span>.</li><li>Выбрать <span class="tool">«Изображение PNG»</span>.</li><li>Ввести имя файла.</li><li>Нажать <span class="tool">«Сохранить»</span>.</li></ol>`;
+
+const T4=`
+<h3>Выделение и перемещение</h3>
+<p>Инструмент <span class="tool">«Выделить»</span>: <b>прямоугольная область</b> или <b>произвольная область</b> (для фрагмента неровной формы). Чтобы <b>переместить</b> часть рисунка, её выделяют и перетаскивают мышью.</p>
+<p>Если при перемещении белый фон фрагмента закрывает рисунок — включи <span class="tool">«Прозрачное выделение»</span>.</p>
+<h3>Кадрирование (обрезка)</h3>
+<p><b>Кадрирование</b> — оставить только нужную часть рисунка, а остальное убрать.</p>
+<ol class="steps-list"><li>Выбрать инструмент <span class="tool">«Выделить»</span>.</li><li>Выделить нужную часть рисунка.</li><li>Нажать <span class="tool">«Обрезать»</span>.</li><li>Сохранить рисунок.</li></ol>
+<h3>Слои</h3>
+<div class="ill"><figure><svg width="300" height="190" viewBox="0 0 300 190">
+<g transform="translate(40,120) skewX(-30)"><rect width="200" height="60" fill="#bfe3ff" opacity="0.9" stroke="#6b8fb8"/><circle cx="160" cy="30" r="14" fill="#ffd23f"/></g>
+<g transform="translate(40,75) skewX(-30)"><rect width="200" height="60" fill="#ffffff" opacity="0.55" stroke="#6b8fb8"/><polygon points="60,50 60,25 80,8 100,25 100,50" fill="#e07b39"/></g>
+<g transform="translate(40,30) skewX(-30)"><rect width="200" height="60" fill="#ffffff" opacity="0.55" stroke="#6b8fb8"/><rect x="128" y="32" width="6" height="20" fill="#7a4a21"/><circle cx="131" cy="26" r="13" fill="#3faa4a"/></g>
+<text x="250" y="52" font-size="15" fill="#1b4f8a">дерево</text><text x="250" y="98" font-size="15" fill="#1b4f8a">дом</text><text x="250" y="145" font-size="15" fill="#1b4f8a">небо и солнце</text>
+</svg>Слои — как прозрачные плёнки, наложенные друг на друга</figure></div>
+<ul>
+<li>На каждом слое — свой объект. Его можно менять и перемещать, <b>не задевая другие</b>.</li>
+<li><b>Верхний слой закрывает нижний.</b> Чтобы облако закрывало солнце, слой облака должен быть выше.</li>
+<li>Панель <span class="tool">«Слои»</span>: <b>«+»</b> — добавить слой, значок <b>«глаз»</b> — скрыть или показать слой, порядок слоёв меняют перетаскиванием.</li>
+</ul>
+<div class="box warm">При сохранении в <b>PNG</b> все слои <b>объединяются в один</b>. Чтобы слои сохранились, рисунок сохраняют как <b>проект Paint</b>.</div>`;
+
+const T5=`
+<h3>Входные данные и результат</h3>
+<div class="ill"><figure><svg width="520" height="96" viewBox="0 0 520 96">
+<rect x="4" y="18" width="150" height="60" rx="12" fill="#e3f1ff" stroke="#2f7de1" stroke-width="2"/><text x="79" y="54" text-anchor="middle" font-size="18" fill="#1b4f8a" font-weight="bold">Входные данные</text>
+<path d="M158,48 L192,48" stroke="#7a2fb5" stroke-width="4"/><polygon points="192,40 206,48 192,56" fill="#7a2fb5"/>
+<rect x="210" y="18" width="110" height="60" rx="12" fill="#f3e9ff" stroke="#8a4fd0" stroke-width="2"/><text x="265" y="54" text-anchor="middle" font-size="18" fill="#5b2a91" font-weight="bold">Обработка</text>
+<path d="M324,48 L358,48" stroke="#7a2fb5" stroke-width="4"/><polygon points="358,40 372,48 358,56" fill="#7a2fb5"/>
+<rect x="376" y="18" width="138" height="60" rx="12" fill="#fff6d8" stroke="#e0a800" stroke-width="2"/><text x="445" y="54" text-anchor="middle" font-size="18" fill="#6b4d00" font-weight="bold">Результат</text>
+</svg>Так работает любая цифровая система</figure></div>
+<p><b>Входные данные</b> — то, что мы даём программе для обработки. <b>Результат</b> — то, что программа выдаёт. Главное правило: <b>какие входные данные — такой и результат</b>.</p>
+<p><b>Искусственный интеллект (ИИ)</b> — программа, способная обучаться и решать интеллектуальные задачи.</p>
+<h3>ИИ рисует (ИИ-генератор изображений)</h3>
+<div class="tw"><table class="t"><tr><td>Входные данные</td><td>текстовый запрос (промпт)</td></tr><tr><td>Результат</td><td>изображение</td></tr></table></div>
+<p>Хороший запрос отвечает на вопросы: <b>кто или что? какого цвета? где? когда? в каком стиле? какие детали добавить?</b></p>
+<div class="box">Пример: <b>«Рыжий кот в шапке на снегу, днём, цветной рисунок»</b> — результат предсказуемый.<br>Запрос <b>«Кот»</b> — всё остальное ИИ <b>додумает сам</b>, и каждый раз картинка будет другой.<br>Лишнее или неверное слово в запросе — неверная картинка: ИИ выполняет запрос буквально (напишешь «шапка» — нарисует шапку даже на машине).</div>
+<h3>ИИ узнаёт (ИИ-распознаватель изображений)</h3>
+<div class="tw"><table class="t"><tr><td>Входные данные</td><td>изображение (фотография)</td></tr><tr><td>Результат</td><td>ответ: что изображено</td></tr></table></div>
+<p>ИИ ошибается, если изображение <b>слишком тёмное</b>, <b>размытое</b>, состоит из <b>очень малого числа пикселей</b> (мало информации) или на нём видно <b>только маленький кусочек</b> объекта.</p>
+<div class="box pink"><b>Безопасность:</b> не пиши в запросах свои личные данные (адрес, пароль), не загружай в ИИ фотографии других людей без их разрешения. Изображение от ИИ может не совпадать с реальностью — не выдавай его за настоящее фото.</div>`;
+
+/* ===================== БАНК ВОПРОСОВ ===================== */
+// t:1 — один ответ (c — верный, w — неверные), t:2 — несколько ответов, t:3 — порядок действий (s — в верном порядке)
+const SECTIONS=[
+{id:'s1',title:'Виды графики',full:'Виды компьютерной графики',theory:T1,bank:[
+{t:1,q:'Из чего состоит растровое изображение?',c:'Из пикселей — маленьких квадратиков разного цвета',w:['Из геометрических фигур: линий, кругов, многоугольников','Из букв и цифр','Из прозрачных плёнок'],e:'Растровое изображение — это мозаика из пикселей, у каждого пикселя свой цвет.'},
+{t:1,q:'Из чего состоит векторное изображение?',c:'Из геометрических фигур: линий, кругов, многоугольников',w:['Из пикселей','Из фотографий','Из одного большого пикселя'],e:'Векторное изображение строится из фигур, которые компьютер описывает формулами.'},
+{t:1,q:'Что такое пиксель?',c:'Самая маленькая точка растрового изображения, у которой есть свой цвет',w:['Линия в векторном рисунке','Название графического редактора','Цветовая модель для печати'],e:'Пиксель — наименьший элемент растрового изображения.'},
+{t:1,q:'Что произойдёт, если сильно увеличить растровое изображение?',c:'Станут видны пиксели, края станут «ступеньками», качество ухудшится',w:['Ничего не изменится, качество останется прежним','Изображение станет чёрно-белым','Изображение превратится в векторное'],e:'При увеличении каждый пиксель превращается в большой квадрат.'},
+{t:1,q:'Что произойдёт, если сильно увеличить векторное изображение?',c:'Качество не изменится',w:['Станут видны пиксели','Изображение станет размытым','Фигуры исчезнут'],e:'Компьютер заново рисует фигуры по формулам, поэтому качество не теряется.'},
+{t:1,q:'Какая графика лучше подходит для фотографии?',c:'Растровая',w:['Векторная','Никакая не подходит'],e:'Фото с плавными переходами цветов хорошо передают пиксели.'},
+{t:1,q:'Логотип школы напечатают и на маленьком значке, и на большом баннере. Какую графику выбрать?',c:'Векторную — её можно увеличить без потери качества',w:['Растровую — она лучше для больших баннеров','Растровую — в ней меньше пикселей','Неважно, качество будет одинаковое'],e:'Логотипы, значки и схемы делают в векторной графике.'},
+{t:2,q:'Выбери растровые графические редакторы.',c:['Paint','Adobe Photoshop','GIMP'],w:['CorelDRAW','Inkscape'],e:'Paint, Photoshop и GIMP работают с пикселями; CorelDRAW и Inkscape — векторные редакторы.'},
+{t:2,q:'Выбери векторные графические редакторы.',c:['CorelDRAW','Inkscape','Adobe Illustrator'],w:['Paint','Adobe Photoshop'],e:'Векторные редакторы работают с фигурами.'},
+{t:1,q:'Главный недостаток растровой графики:',c:'При увеличении теряется качество',w:['Нельзя передать фотографию','Можно использовать только два цвета','Нельзя изменить цвет пикселя'],e:'Растр «рассыпается» на пиксели при увеличении.'},
+{t:1,q:'Главный недостаток векторной графики:',c:'Трудно создать изображение, похожее на фотографию',w:['При увеличении видны пиксели','Нельзя изменить размер рисунка','Рисунок нельзя напечатать'],e:'Плавные переходы цветов, как на фото, в векторе передать сложно.'},
+{t:2,q:'Выбери преимущества векторной графики.',c:['Можно увеличивать без потери качества','Файлы обычно небольшого размера'],w:['Лучше всего подходит для фотографий','Состоит из пикселей'],e:'Вектор хранит фигуры, а не каждый пиксель.'},
+{t:1,q:'Рисунок, нарисованный в Paint, — это…',c:'Растровое изображение',w:['Векторное изображение','Трёхмерная модель'],e:'Paint — растровый редактор: он раскрашивает пиксели.'},
+{t:2,q:'Выбери, для чего лучше подходит растровая графика.',c:['Фотография класса','Снимок кота, сделанный на телефон'],w:['Логотип школы для большого баннера','Значок приложения, который часто увеличивают'],e:'Фотографии — это растровые изображения. Логотипы и значки делают в векторе, чтобы увеличивать без потери качества.'}
+]},
+{id:'s2',title:'RGB и CMYK',full:'Цветовые модели RGB и CMYK',theory:T2,bank:[
+{t:1,q:'Что означают буквы RGB?',c:'Красный, зелёный, синий',w:['Красный, серый, чёрный','Голубой, пурпурный, жёлтый','Розовый, голубой, белый'],e:'Red — красный, Green — зелёный, Blue — синий.'},
+{t:1,q:'Какие цвета входят в модель CMYK?',c:'Голубой, пурпурный, жёлтый и чёрный',w:['Красный, зелёный, синий и белый','Красный, жёлтый, синий и зелёный','Только чёрный и белый'],e:'Cyan — голубой, Magenta — пурпурный, Yellow — жёлтый, K — чёрный.'},
+{t:1,q:'Какую цветовую модель используют для изображений на экране телефона?',c:'RGB',w:['CMYK'],e:'Экран светится — цвет получается из света красного, зелёного и синего.'},
+{t:1,q:'Плакат напечатают в типографии. Какую цветовую модель выбрать?',c:'CMYK',w:['RGB'],e:'Для печати красками используют CMYK.'},
+{t:1,q:'Как получаются цвета в модели RGB?',c:'Смешиванием света трёх цветов',w:['Смешиванием красок на бумаге','Смешиванием чёрного и белого'],e:'RGB — модель для экранов, которые светятся.'},
+{t:1,q:'Как получаются цвета в модели CMYK?',c:'Смешиванием красок при печати',w:['Смешиванием света на экране','Свечением пикселей'],e:'CMYK — модель для печати.'},
+{t:1,q:'Что означает буква K в названии CMYK?',c:'Чёрный цвет',w:['Красный цвет','Коричневый цвет','Количество пикселей'],e:'K — чёрная краска принтера.'},
+{t:1,q:'Какой цвет получится в модели RGB, если все три цвета светят в полную силу?',c:'Белый',w:['Чёрный','Коричневый'],e:'Яркие красный, зелёный и синий свет вместе дают белый.'},
+{t:2,q:'Выбери изображения, для которых нужна модель RGB.',c:['Картинка на экране монитора','Фото на экране телефона','Презентация на интерактивной панели'],w:['Рисунок, напечатанный на принтере','Плакат, напечатанный на бумаге'],e:'Изображение светится на экране — RGB.'},
+{t:2,q:'Выбери изображения, для которых нужна модель CMYK.',c:['Рисунок, напечатанный на принтере','Плакат, напечатанный в типографии'],w:['Картинка на экране монитора','Фото на экране телефона','Презентация на интерактивной панели'],e:'Изображение напечатано красками на бумаге — CMYK.'},
+{t:1,q:'Иллюстрации для детской книжки будут печатать в типографии. Какую модель выбрать?',c:'CMYK',w:['RGB'],e:'Печать — CMYK.'},
+{t:1,q:'Картинку покажут на интерактивной панели в классе. Какую модель выбрать?',c:'RGB',w:['CMYK'],e:'Панель светится — RGB.'}
+]},
+{id:'s3',title:'Рисуем в Paint',full:'Рисуем в Paint: фигуры, контур, заливка, текст',theory:T3,bank:[
+{t:1,q:'Какую клавишу нужно удерживать, чтобы инструментом «Овал» нарисовать ровный круг?',c:'Shift',w:['Ctrl','Alt','Enter'],e:'С Shift «Овал» рисует круг, а «Прямоугольник» — квадрат.'},
+{t:1,q:'Как нарисовать квадрат в Paint?',c:'Выбрать «Прямоугольник» и рисовать, удерживая Shift',w:['Выбрать «Овал» и удерживать Ctrl','Нарисовать карандашом четыре линии на глаз','Выбрать «Многоугольник» и нажать Enter'],e:'Shift делает стороны прямоугольника равными.'},
+{t:1,q:'Нарисовал лишнюю линию. Как быстрее всего её убрать?',c:'Отменить последнее действие: Ctrl + Z',w:['Долго стирать ластиком','Закрыть Paint без сохранения','Нажать Ctrl + S'],e:'Ctrl + Z убирает последнее действие.'},
+{t:1,q:'Что такое контур фигуры?',c:'Линия, которая ограничивает фигуру (её граница)',w:['Цвет внутри фигуры','Тень от фигуры','Размер рисунка в пикселях'],e:'Контур — граница фигуры.'},
+{t:1,q:'Что такое заливка фигуры?',c:'Закрашивание внутренней части фигуры',w:['Линия вокруг фигуры','Удаление фигуры','Перемещение фигуры'],e:'Заливка — цвет внутри фигуры.'},
+{t:1,q:'Нужен круг только с контуром, без цвета внутри. Что выбрать в параметре «Заливка»?',c:'«Без заливки»',w:['«Сплошной цвет»','«Без контура»'],e:'«Без заливки» оставляет середину фигуры пустой.'},
+{t:1,q:'Инструментом «Заливка цветом» хотели закрасить домик, а закрасился весь рисунок. Почему?',c:'Контур домика не замкнут — в нём есть разрыв',w:['Выбран слишком яркий цвет','Рисунок слишком большой','Не нажата клавиша Shift'],e:'Через разрыв в контуре цвет «вытекает» на весь фон.'},
+{t:1,q:'Какой инструмент нужен, чтобы добавить на рисунок надпись?',c:'«Текст» (буква А)',w:['«Карандаш»','«Заливка цветом»','«Обрезать»'],e:'Надписи делают инструментом «Текст».'},
+{t:2,q:'Выбери фигуры, которые есть в Paint.',c:['Прямоугольник','Скруглённый прямоугольник','Овал','Многоугольник','Линия'],w:['Слой','Кадр'],e:'Слой и кадр — это не фигуры.'},
+{t:1,q:'Нужен круг с синей серединой и чёрной границей. Как настроить?',c:'Контур — чёрный, заливка — синяя',w:['Контур — синий, заливка — чёрная','Только контур синим цветом','Только заливку чёрным цветом'],e:'Граница — это контур, середина — заливка.'},
+{t:3,q:'Расставь по порядку действия, чтобы добавить надпись на рисунок.',s:['Выбрать инструмент «Текст»','Растянуть на рисунке рамку для текста','Напечатать текст','Щёлкнуть мышью вне рамки'],e:'Щелчок вне рамки закрепляет текст.'},
+{t:3,q:'Расставь по порядку действия, чтобы нарисовать многоугольник.',s:['Выбрать фигуру «Многоугольник»','Нарисовать первую сторону, протянув мышь','Щёлкать мышью в местах следующих вершин','Щёлкнуть в начальной точке, чтобы замкнуть фигуру'],e:'Многоугольник замыкают щелчком в начальной точке.'},
+{t:3,q:'Расставь по порядку действия, чтобы сохранить рисунок в формате PNG.',s:['Открыть меню «Файл»','Выбрать «Сохранить как»','Выбрать «Изображение PNG»','Ввести имя файла','Нажать «Сохранить»'],e:'Файл → Сохранить как → Изображение PNG → имя → Сохранить.'}
+]},
+{id:'s4',title:'Выделение и слои',full:'Редактирование в Paint: выделение, кадрирование, слои',theory:T4,bank:[
+{t:1,q:'Что такое кадрирование (обрезка) изображения?',c:'Оставить только нужную часть рисунка, а остальное убрать',w:['Увеличить рисунок в 2 раза','Повернуть рисунок','Нарисовать рамку вокруг рисунка'],e:'Кадрирование убирает всё лишнее вокруг нужной части.'},
+{t:1,q:'Как обрезать рисунок в Paint?',c:'Выделить нужную часть и нажать «Обрезать»',w:['Стереть лишнее ластиком','Нажать Ctrl + Z','Выбрать «Изменить размер»'],e:'Сначала выделение, потом «Обрезать».'},
+{t:1,q:'Как переместить часть рисунка на другое место?',c:'Выделить её и перетащить мышью',w:['Нарисовать её заново и стереть старую','Нажать «Обрезать»','Залить её белым цветом'],e:'Выделенный фрагмент можно перетаскивать.'},
+{t:1,q:'На что похожи слои в графическом редакторе?',c:'На прозрачные плёнки, наложенные друг на друга',w:['На страницы тетради, лежащие рядом','На пиксели','На кнопки панели инструментов'],e:'Там, где на слое ничего нет, видно нижние слои.'},
+{t:1,q:'Дерево нарисовано на верхнем слое, а дом — на нижнем, в том же месте. Что мы увидим?',c:'Дерево закроет часть дома',w:['Дом закроет дерево','Дерево и дом исчезнут','Дом станет прозрачным'],e:'Верхний слой закрывает нижний.'},
+{t:1,q:'Зачем рисовать объекты на разных слоях?',c:'Чтобы менять и перемещать один объект, не задевая остальные',w:['Чтобы рисунок стал векторным','Чтобы рисунок нельзя было изменить','Чтобы рисунок стал чёрно-белым'],e:'Каждый объект на своём слое можно менять отдельно.'},
+{t:1,q:'Как временно скрыть слой, не удаляя его?',c:'Нажать на значок «глаз» у слоя',w:['Удалить слой','Нажать «Обрезать»','Залить слой белым цветом'],e:'Значок «глаз» скрывает и показывает слой.'},
+{t:1,q:'При перемещении выделенного фрагмента его белый фон закрывает рисунок. Что включить?',c:'«Прозрачное выделение»',w:['«Обрезать»','«Изменить размер»','Инструмент «Палитра»'],e:'Прозрачное выделение не переносит белый фон.'},
+{t:3,q:'Расставь по порядку действия, чтобы обрезать рисунок.',s:['Выбрать инструмент «Выделить»','Выделить нужную часть рисунка','Нажать «Обрезать»','Сохранить рисунок'],e:'Выделить → Обрезать → Сохранить.'},
+{t:3,q:'Расставь по порядку действия, чтобы нарисовать объект на новом слое.',s:['Открыть панель «Слои»','Нажать «+» (добавить слой)','Выбрать новый слой','Нарисовать объект'],e:'Сначала новый слой, потом рисуем на нём.'},
+{t:1,q:'Рисунок со слоями сохранили в формате PNG. Что стало со слоями?',c:'Они объединились в один',w:['Каждый слой сохранился отдельным файлом','Слои удалились вместе с рисунком','Рисунок стал векторным'],e:'Чтобы слои сохранились, рисунок сохраняют как проект Paint.'},
+{t:1,q:'Когда выбирают «Выделение произвольной области»?',c:'Когда нужно выделить фрагмент неровной формы',w:['Когда нужно выделить весь рисунок','Когда нужно нарисовать круг','Когда нужно сохранить рисунок'],e:'Произвольная область — для неровных фрагментов.'},
+{t:1,q:'Облако должно закрывать часть солнца. Как расположить слои?',c:'Слой с облаком — выше слоя с солнцем',w:['Слой с солнцем — выше слоя с облаком','Скрыть слой с облаком'],e:'Что выше — то и закрывает.'}
+]},
+{id:'s5',title:'Графика и ИИ',full:'Графика и искусственный интеллект',theory:T5,bank:[
+{t:1,q:'Что такое входные данные?',c:'То, что мы даём программе для обработки',w:['То, что программа выдаёт в конце','Название программы','Провод для подключения компьютера'],e:'Входные данные → обработка → результат.'},
+{t:1,q:'Что является входными данными для ИИ, который рисует картинки?',c:'Текстовый запрос (промпт)',w:['Готовая картинка','Мышь и клавиатура','Цветовая модель'],e:'ИИ-генератор получает текстовый запрос.'},
+{t:1,q:'Что является результатом работы ИИ, который рисует картинки?',c:'Изображение',w:['Текстовый запрос','Таблица','Звук'],e:'Запрос → ИИ → изображение.'},
+{t:1,q:'Что является входными данными для ИИ, который распознаёт, что изображено на фото?',c:'Изображение (фотография)',w:['Ответ «это кот»','Запрос «нарисуй кота»','Размер экрана'],e:'Распознаватель получает изображение и выдаёт ответ.'},
+{t:1,q:'По запросу «заяц» ИИ нарисовал его ночью, а нужен был день. Почему?',c:'В запросе не было указано время суток — ИИ выбрал сам',w:['ИИ всегда рисует ночь','ИИ сломался','Зайца нельзя нарисовать днём'],e:'Чего нет во входных данных, ИИ «додумывает» сам.'},
+{t:1,q:'Какой запрос даст более предсказуемый результат?',c:'«Рыжий кот в шапке на снегу, днём, цветной рисунок»',w:['«Кот»','«Красивая картинка»','«Нарисуй что-нибудь интересное»'],e:'Чем точнее входные данные, тем предсказуемее результат.'},
+{t:1,q:'Один и тот же короткий запрос «собака» дважды дал разные картинки. Почему?',c:'ИИ сам «додумывает» то, чего нет в запросе, и каждый раз по-разному',w:['Компьютер был выключен','Запрос был слишком длинный','ИИ запоминает учеников'],e:'Цвет, место, время суток и стиль ИИ выбирал сам.'},
+{t:1,q:'ИИ нарисовал машину в шапке. Скорее всего…',c:'В запросе было слово «шапка» — ИИ выполнил запрос буквально',w:['ИИ так шутит','Машины всегда носят шапки'],e:'Каждое слово запроса — входные данные.'},
+{t:1,q:'ИИ-распознаватель не узнал кота на фото, снятом ночью без света. Почему?',c:'Изображение слишком тёмное — детали не видны',w:['Коты не любят фотографироваться','Фото было слишком ярким'],e:'Тёмное изображение — плохие входные данные.'},
+{t:1,q:'На каком изображении ИИ вернее всего распознает место?',c:'На чётком светлом фото, где место видно целиком',w:['На фото размером 8 × 5 пикселей','На тёмном размытом фото','На фото, где видно только маленький кусочек'],e:'Хорошие входные данные — хороший результат.'},
+{t:1,q:'Почему изображение из очень малого числа пикселей ИИ распознаёт плохо?',c:'В нём мало информации — мелких деталей не видно',w:['Маленькие картинки ИИ не нравятся','Такое изображение векторное'],e:'Каждый пиксель несёт информацию; мало пикселей — мало информации.'},
+{t:2,q:'Что полезно указать в запросе для ИИ-художника?',c:['Кого или что нарисовать','Цвет','Где находится','Стиль рисунка'],w:['Свой пароль','Свой домашний адрес'],e:'Личные данные в запрос не пишут никогда.'},
+{t:3,q:'Расставь по порядку, как работает цифровая система.',s:['Получает входные данные','Обрабатывает их','Выдаёт результат'],e:'Входные данные → обработка → результат.'},
+{t:1,q:'Какое правило верно для ИИ и других цифровых систем?',c:'Какие входные данные — такой и результат',w:['Результат не зависит от входных данных','Чем короче запрос, тем точнее результат','ИИ всегда знает, что мы хотели'],e:'Это главное правило темы.'},
+{t:1,q:'Что нельзя загружать в ИИ без разрешения?',c:'Фотографии других людей',w:['Свой рисунок из Paint','Фото пейзажа'],e:'Чужие фото — только с разрешения.'}
+]}
+];
+const TRAIN_N=6;
+
+/* ===================== СОСТОЯНИЕ ===================== */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function inst(q){
+ if(q.t===3){const items=q.s.map((t,i)=>({t,k:i}));return{src:q,t:3,items:shuffle(items),seq:[],checked:false,score:0}}
+ const opts=q.t===1?[{t:q.c,ok:true}].concat(q.w.map(t=>({t,ok:false}))):q.c.map(t=>({t,ok:true})).concat(q.w.map(t=>({t,ok:false})));
+ return{src:q,t:q.t,opts:shuffle(opts),sel:[],checked:false,score:0};
+}
+const ST={view:'s1',sub:{},train:{},best:{}};
+function newTrain(sid){const sec=SECTIONS.find(s=>s.id===sid);ST.train[sid]={qs:shuffle(sec.bank).slice(0,TRAIN_N).map(inst),i:0}}
+SECTIONS.forEach(s=>{newTrain(s.id);ST.sub[s.id]='theory'});
+function answered(x){return x.t===3?x.seq.length===x.items.length:x.sel.length>0}
+function scoreOf(x){
+ if(x.t===3)return x.seq.every((k,i)=>k===i)&&x.seq.length===x.items.length?1:0;
+ if(x.t===1)return x.sel.length===1&&x.opts[x.sel[0]].ok?1:0;
+ const nC=x.opts.filter(o=>o.ok).length,selC=x.sel.filter(i=>x.opts[i].ok).length,selW=x.sel.length-selC;
+ if(selC===nC&&selW===0)return 1;
+ return 0;
+}
+
+/* ===================== ШАГИ ===================== */
+function secStatus(sid){const tr=ST.train[sid];const done=tr.qs.filter(q=>q.checked).length;const sc=tr.qs.reduce((a,q)=>a+q.score,0);if(done===tr.qs.length&&(ST.best[sid]===undefined||sc>ST.best[sid]))ST.best[sid]=sc;return{done,sc,n:tr.qs.length,best:ST.best[sid]}}
+function totals(){let s=0,n=0,full=0;SECTIONS.forEach(x=>{secStatus(x.id);n+=TRAIN_N;if(ST.best[x.id]!==undefined){s+=ST.best[x.id];full++}});return{s,n,full,grade:Math.round(s/n*10)}}
+function renderSteps(){
+ let h=SECTIONS.map((s,i)=>{const st=secStatus(s.id);const cls=st.done===st.n?'st-done':st.done>0?'st-part':'';
+  const txt=st.done===st.n?`✓ пройдено: ${st.sc} из ${st.n}`:st.done>0?`тренировка: ${st.done} из ${st.n}`:(st.best!==undefined?`лучший: ${st.best} из ${st.n}`:'не начато');
+  const cls2=st.best!==undefined&&st.done<st.n?'st-done':cls;
+  return`<button class="${cls2} ${ST.view===s.id?'on':''}" data-v="${s.id}"><span class="n">${i+1}. ${s.title}</span><span class="s">${txt}</span></button>`}).join('');
+ h+=`<button class="${ST.view==='res'?'on':''}" data-v="res"><span class="n">🏆 Мои результаты</span><span class="s">пройдено разделов: ${totals().full} из ${SECTIONS.length}</span></button>`;
+ $('steps').innerHTML=h;
+ $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.view=b.dataset.v;render();window.scrollTo({top:0})});
+}
+function render(){renderSteps();if(ST.view==='res')renderRes();else renderSection(ST.view)}
+
+/* ===================== РАЗДЕЛ ===================== */
+function renderSection(sid){
+ const sec=SECTIONS.find(s=>s.id===sid),idx=SECTIONS.indexOf(sec);
+ const m=$('main');
+ m.innerHTML=`<h2>${idx+1}. ${sec.full}</h2><div class="sub"><button data-s="theory" class="${ST.sub[sid]==='theory'?'on':''}">📖 Справка</button><button data-s="train" class="${ST.sub[sid]==='train'?'on':''}">✏️ Тренировка (${TRAIN_N} заданий)</button></div><div id="secBody"></div>`;
+ m.querySelectorAll('.sub button').forEach(b=>b.onclick=()=>{ST.sub[sid]=b.dataset.s;renderSection(sid)});
+ if(ST.sub[sid]==='theory'){$('secBody').innerHTML=sec.theory+`<div style="margin-top:16px"><button class="btn alt" id="toTrain">✏️ Перейти к тренировке</button></div>`;$('toTrain').onclick=()=>{ST.sub[sid]='train';renderSection(sid);window.scrollTo({top:0})}}
+ else renderTrain(sid);
+}
+function renderTrain(sid){
+ const tr=ST.train[sid],B=$('secBody');
+ const allDone=tr.qs.every(q=>q.checked);
+ const dots=`<div class="dots">${tr.qs.map((q,i)=>`<button class="${q.checked?(q.score?'ok':'bad'):''} ${i===tr.i?'cur':''}" data-i="${i}">${i+1}</button>`).join('')}<span class="qnum">выполнено: ${tr.qs.filter(q=>q.checked).length} из ${tr.qs.length}</span></div>`;
+ B.innerHTML=dots+`<div id="qBox"></div><div id="secEnd"></div>`;
+ B.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{tr.i=+b.dataset.i;renderTrain(sid)});
+ const x=tr.qs[tr.i];
+ drawQ(x,$('qBox'),{mode:'train',num:tr.i+1,total:tr.qs.length,onCheck:()=>{renderSteps();renderTrain(sid)}});
+ if(x.checked){
+  const nextI=tr.qs.findIndex(q=>!q.checked);
+  const nb=document.createElement('div');
+  if(nextI>=0)nb.innerHTML=`<button class="btn alt" id="nx">➡️ Следующее задание</button>`;
+  $('qBox').appendChild(nb);
+  if(nextI>=0)$('nx').onclick=()=>{tr.i=nextI;renderTrain(sid)};
+ }
+ if(allDone){const st=secStatus(sid);const ni=SECTIONS.findIndex(s=>s.id===sid)+1;
+  $('secEnd').innerHTML=`<div class="fb ${st.sc>=st.n-1?'ok':'info'}" style="margin-top:16px"><b>Раздел пройден: ${st.sc} из ${st.n}.</b> ${st.sc===st.n?'Отлично!':st.sc>=st.n/2?'Хорошо! Загляни в справку по заданиям с ошибками и потренируйся ещё.':'Перечитай справку и потренируйся ещё раз — будут новые задания.'}<br>
+  <button class="btn light" id="again">🔄 Тренироваться ещё (новые задания)</button><button class="btn" id="nextSec">${ni<SECTIONS.length?'➡️ Следующий раздел':'🏆 Мои результаты'}</button></div>`;
+  $('again').onclick=()=>{newTrain(sid);render()};
+  $('nextSec').onclick=()=>{ST.view=ni<SECTIONS.length?SECTIONS[ni].id:'res';render();window.scrollTo({top:0})};
+ }
+}
+
+/* ===================== ВОПРОС ===================== */
+function drawQ(x,box,o){
+ const locked=x.checked;
+ const hint=x.t===1?'Выбери один ответ.':x.t===2?'Выбери все верные ответы.':'Нажимай на действия по порядку. Чтобы убрать действие из списка, нажми на него.';
+ let h=`<div class="qcard"><div class="qnum">Задание ${o.num} из ${o.total}</div><div class="qtext">${x.src.q}</div><div class="qhint">${hint}</div>`;
+ if(x.t===3){
+  const used=new Set(x.seq);
+  h+=`<ol class="ordlist ${locked?'lock':''}">${x.seq.map((k,i)=>{const it=x.items.find(z=>z.k===k);let c='';if(o.mode==='train'&&x.checked)c=k===i?'ok':'bad';return`<li data-k="${k}" class="${c}">${it.t}</li>`}).join('')}</ol>`;
+  if(!locked)h+=`<div class="ordarea">${x.items.filter(z=>!used.has(z.k)).map(z=>`<button class="orditem" data-k="${z.k}">${z.t}</button>`).join('')}</div>`;
+  if(o.mode==='train'&&x.checked&&!x.score)h+=`<div class="fb info"><b>Верный порядок:</b><ol style="margin:4px 0">${x.src.s.map(t=>`<li>${t}</li>`).join('')}</ol></div>`;
+ }else{
+  h+=x.opts.map((op,i)=>{let c=x.sel.includes(i)?'sel':'';let mk=x.t===2?(x.sel.includes(i)?'☑':'☐'):(x.sel.includes(i)?'●':'○');
+   if(o.mode==='train'&&x.checked){if(op.ok)c='ok';else if(x.sel.includes(i))c='bad';}
+   return`<button class="opt ${c}" data-i="${i}" ${locked?'disabled':''}><span class="mk">${mk}</span>${op.t}</button>`}).join('');
+ }
+ if(o.mode==='train'){
+  if(!x.checked)h+=`<button class="btn" id="chk">Проверить</button>`;
+  else h+=`<div class="fb ${x.score?'ok':'bad'}">${x.score?'✅ Верно!':'Не совсем.'} ${x.src.e||''}</div>`;
+ }
+ h+='</div>';box.innerHTML=h;
+ if(locked)return;
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(x.t===1)x.sel=[i];else x.sel=x.sel.includes(i)?x.sel.filter(z=>z!==i):x.sel.concat([i]);drawQ(x,box,o);o.onChange&&o.onChange()});
+ box.querySelectorAll('.orditem').forEach(b=>b.onclick=()=>{x.seq.push(+b.dataset.k);drawQ(x,box,o);o.onChange&&o.onChange()});
+ box.querySelectorAll('.ordlist li').forEach(li=>li.onclick=()=>{x.seq=x.seq.filter(k=>k!==+li.dataset.k);drawQ(x,box,o);o.onChange&&o.onChange()});
+ const c=box.querySelector('#chk');
+ if(c)c.onclick=()=>{if(!answered(x)){const f=document.createElement('div');f.className='fb info';f.textContent=x.t===3?'Расставь все действия по порядку.':'Сначала выбери ответ.';box.querySelector('.qcard').appendChild(f);return}
+  x.checked=true;x.score=scoreOf(x);o.onCheck&&o.onCheck()};
+}
+
+/* ===================== РЕЗУЛЬТАТЫ ===================== */
+function renderRes(){
+ const T=totals();
+ $('main').innerHTML=`<h2>🏆 Мои результаты</h2><p><b>Ученик:</b> ${esc($('fio').value.trim()||'—')} &nbsp; <b>Класс:</b> ${$('cls').value||'—'}</p>
+ <div class="tw"><table class="t" style="max-width:720px"><tr><th>Раздел</th><th>Лучший результат</th></tr>${SECTIONS.map((s,i)=>{const st=secStatus(s.id);return`<tr><td>${i+1}. ${s.title}</td><td>${st.best!==undefined?st.best+' из '+st.n:'не пройден'}</td></tr>`}).join('')}
+ <tr><td>Всего</td><td><b>${T.s} из ${T.n} · оценка ${T.grade}</b></td></tr></table></div>
+ ${T.full<SECTIONS.length?`<div class="fb info">Пройдено разделов: ${T.full} из ${SECTIONS.length}. Непройденный раздел — 0 баллов. Чтобы улучшить результат, нажми в разделе «Тренироваться ещё» — засчитывается лучший результат.</div>`:''}
+ <div class="box"><b>Что проверит СОР — готовься по этим пунктам:</b><ul style="margin:6px 0">
+ <li>сравнивать растровую и векторную графику; выбирать RGB (экран) или CMYK (бумага);</li>
+ <li>создавать изображение в Paint из фигур и текста, настраивать контур и заливку;</li>
+ <li>выделять, перемещать, кадрировать, рисовать на разных слоях;</li>
+ <li>объяснять, как входные данные влияют на результат работы ИИ.</li></ul></div>
+ <div style="margin-top:14px"><button class="btn" id="btnSend">📤 Отправить результат учителю</button><button class="btn light" id="btnTxt">💾 Сохранить в файл (.txt)</button></div><div class="status" id="sendStatus"></div>`;
+ $('btnSend').onclick=()=>{if(!checkWho())return;sendReliable(payload())};
+ $('btnTxt').onclick=()=>{if(!checkWho())return;saveTxt()};
+ if(lastStatus)showStatus(lastStatus[0],lastStatus[1]);
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function checkWho(){const f=$('fio'),c=$('cls');f.classList.toggle('warn',!f.value.trim());c.classList.toggle('warn',!c.value);
+ if(!f.value.trim()||!c.value){showStatus('st-err','Заполни вверху поля «Фамилия, имя» и «Класс».');window.scrollTo({top:0});return false}return true}
+$('fio').oninput=()=>$('fio').classList.remove('warn');$('cls').onchange=()=>$('cls').classList.remove('warn');
+function secLine(){return SECTIONS.map((s,i)=>{const st=secStatus(s.id);return`${i+1}) ${s.title}: ${st.best!==undefined?st.best+'/'+st.n:'не пройден'}`}).join('; ')}
+function payload(){const T=totals();
+ return{work:'Подготовка к СОР: Цифровые изображения',name:$('fio').value.trim(),cls:$('cls').value,score:T.s,max:T.n,grade:T.grade,result:`Пройдено разделов: ${T.full} из ${SECTIONS.length}`,details:secLine()}}
+function saveTxt(){const d=payload();
+ const txt=`${d.work}\r\nУченик: ${d.name}\r\nКласс: ${d.cls}\r\nДата: ${new Date().toLocaleString('ru-RU')}\r\n\r\nТренировка по разделам:\r\n${secLine().split('; ').join('\r\n')}\r\n\r\nВсего: ${d.score} из ${d.max}, оценка ${d.grade}\r\n`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/plain;charset=utf-8'}));a.download=`Подготовка к СОР_${d.name}.txt`;a.click()}
+
+/* ---- надёжная отправка в Google-таблицу ---- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let pendingSend=null,sending=false,lastStatus=null;
+function showStatus(c,t){lastStatus=[c,t];const s=$('sendStatus');if(!s)return;s.className='status show '+c;s.textContent=t}
+async function postOnce(data){
+ const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),redirect:'follow'});
+ const j=JSON.parse(await r.text());if(j.ok)return true;throw new Error(j.busy?'busy':(j.error||'error'));
+}
+async function sendReliable(data){
+ if(!/^https:\/\//.test(GOOGLE_SHEET_URL)){showStatus('st-err','Адрес Google-таблицы не настроен. Сохрани результат в файл.');return}
+ if(sending)return;sending=true;pendingSend=null;
+ const pauses=[1500,3500,6000,9000];
+ for(let i=0;i<5;i++){
+  showStatus('st-wait',`Отправляю результат… (попытка ${i+1} из 5)`);
+  try{await postOnce(data);showStatus('st-ok','✅ Результат сохранён у учителя.');sending=false;return}
+  catch(e){if(i<4)await sleep(pauses[i]+Math.random()*1000)}
+ }
+ sending=false;pendingSend=data;showStatus('st-err','Не удалось отправить (нет связи или таблица занята). Отправка повторится сама, когда появится интернет. Можно нажать «Отправить» ещё раз или сохранить файл.');
+}
+window.addEventListener('online',()=>{if(pendingSend)sendReliable(pendingSend)});
+
+render();
+</script>
+</body>
+</html>
