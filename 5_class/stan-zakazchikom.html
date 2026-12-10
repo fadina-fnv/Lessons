@@ -15,7 +15,11 @@ h1{margin:0;font-size:31px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .who input,.who select{font:inherit;font-weight:normal;padding:6px 10px;border:2px solid var(--orange);border-radius:8px;background:#fff}
 .who input{width:250px}
 .warn{border-color:var(--red) !important;background:#fff0ee !important}
-main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,1.1fr);gap:20px;padding:18px 20px;max-width:1400px;margin:0 auto}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px 0;max-width:1400px;margin:0 auto}
+.tabs button{font:inherit;font-size:20px;padding:8px 16px;border-radius:14px;border:3px solid #fff;background:rgba(255,255,255,.7);color:var(--ink);cursor:pointer;font-weight:bold}
+.tabs button .p{display:block;font-size:15px;font-weight:normal;color:#5b6b7f}
+.tabs button.on{background:#fff;border-color:var(--orange);box-shadow:0 3px 0 #c56c10}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,1.1fr);gap:20px;padding:14px 20px 20px;max-width:1400px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:10px}}
 .box{background:#fff;border:3px solid var(--red);border-radius:18px;padding:14px 18px;box-shadow:0 4px 14px rgba(59,143,208,.18)}
 .box+.box{border-color:var(--green)}
@@ -23,113 +27,198 @@ h2{margin:0 0 10px;color:var(--ink);font-size:24px}
 .box h2::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50% 45% 55% 40%;margin-right:8px;background:var(--red);vertical-align:middle}
 .box+.box h2::before{background:var(--green)}
 .box h2.y::before{background:var(--yellow)}
-.drop{border:3px dashed var(--wood);border-radius:14px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;color:#6b5a45;cursor:pointer;background:#fffaf2;overflow:hidden}
-.drop.over{border-color:var(--orange);background:#fff3e2}
-.drop img{width:100%;height:100%;object-fit:contain;background:#fff}
+.pic{border:4px solid var(--wood);border-radius:14px;overflow:hidden;background:#fff;aspect-ratio:16/10}
+.pic svg{width:100%;height:100%;display:block}
 .btn{font:inherit;font-size:20px;padding:10px 20px;border-radius:12px;border:none;cursor:pointer;font-weight:bold;margin:6px 6px 0 0}
 .btn.alt{background:linear-gradient(180deg,#f7a744,var(--orange));color:#fff;box-shadow:0 3px 0 #c56c10}
 .btn.light{background:#fff;color:var(--ink);border:2px solid var(--wood)}
+.btn.hintb{background:#fff8dc;color:var(--ink);border:2px solid var(--yellow)}
 .field{margin:10px 0 12px;padding-left:12px;border-left:5px solid var(--c,#ccc)}
 .field:nth-of-type(2){--c:var(--red)}.field:nth-of-type(3){--c:var(--green)}.field:nth-of-type(4){--c:var(--yellow)}.field:nth-of-type(5){--c:var(--orange)}.field:nth-of-type(6){--c:var(--sky1)}
 .field label{display:block;font-weight:bold;color:var(--ink);font-size:21px}
 .field label span{font-weight:normal;color:#6b7280;font-size:17px}
 .field input,.field textarea{width:100%;font:inherit;font-size:21px;padding:8px 10px;border:2px solid #d9cbb8;border-radius:10px;margin-top:4px;background:#fff}
-.field textarea{min-height:64px;resize:vertical}
+.field textarea{min-height:70px;resize:vertical}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--c)}
-.chips{margin-top:4px;user-select:none;-webkit-user-select:none}
-.chips::before{content:"Подсказка: ";font-size:16px;color:#6b7280}
-.chip{display:inline-block;font-size:17px;padding:2px 10px;margin:3px 3px 0 0;border-radius:14px;border:1.5px dashed #d9cbb8;background:#fdfaf5;color:#4b5563;cursor:default;pointer-events:none}
-.prompt{font-size:24px;font-weight:bold;color:var(--ink);background:#fff8dc;border:3px solid var(--yellow);border-radius:14px;padding:12px 16px;min-height:70px}
+.prompt{font-size:23px;font-weight:bold;color:var(--ink);background:#fff8dc;border:3px solid var(--yellow);border-radius:14px;padding:12px 16px;min-height:66px}
 .prompt.empty{color:#9ca3af;font-weight:normal}
-.check{margin:10px 0 0;padding:0;list-style:none;font-size:19px}
-.check li{margin:4px 0}
-.meter{font-weight:bold;color:var(--orange);margin-top:8px}
+.meter{margin-top:12px}
+.meter .top{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;color:var(--ink)}
+.meter .lvl{font-size:22px}
+.bar{height:26px;background:#eef2f6;border-radius:13px;overflow:hidden;border:2px solid #d9cbb8;margin-top:6px}
+.bar i{display:block;height:100%;width:0;border-radius:11px;transition:width .4s;background:linear-gradient(90deg,var(--red),var(--orange),var(--yellow),var(--green))}
+.marks{display:flex;justify-content:space-between;font-size:15px;color:#6b7280;margin-top:3px}
+.empties{font-size:18px;color:#7a4a00;margin-top:8px}
+.hintbox{margin-top:8px;font-size:19px;background:#fffbea;border:2px dashed var(--yellow);border-radius:10px;padding:8px 12px;display:none}
+.hintbox.show{display:block}
 .msg{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:18px;display:none}
 .msg.show{display:block}
 .msg.info{background:#fff6e0;border:1px solid var(--yellow)}
 .msg.ok{background:#eefbe8;border:1px solid var(--green)}
-.hint{background:#fffbea;border:2px dashed var(--yellow);border-radius:10px;padding:8px 12px;font-size:18px;margin-bottom:10px}
+.hint{background:#fffbea;border:2px dashed var(--yellow);border-radius:10px;padding:8px 12px;font-size:18px;margin-bottom:6px}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>📝 Стань заказчиком</h1><div class="sub">Напиши для нейросети такой запрос, чтобы она нарисовала точно твою машинку</div></div>
+  <div><h1>📝 Стань заказчиком</h1><div class="sub">Опиши картинку так подробно, чтобы нейросеть нарисовала точно такую же</div></div>
   <div class="who">
     <label>Фамилия, имя: <input id="fio" type="text" autocomplete="off" spellcheck="false"></label>
     <label>Класс: <select id="cls"><option value="">—</option><option>5А</option><option>5Б</option><option>5В</option></select></label>
   </div>
 </header>
+<div class="tabs" id="tabs"></div>
 <main>
   <section class="box">
-    <h2>1. Загрузи свою машинку</h2>
-    <div class="drop" id="drop">Нажми сюда или перетащи свой рисунок<br>(файл «Фамилия Имя»)</div>
-    <input type="file" id="file" accept="image/*" hidden>
+    <h2 id="picTitle">1. Картинка</h2>
+    <div class="pic" id="pic"></div>
     <h2 class="y" style="margin-top:16px">3. Твой запрос для нейросети</h2>
-    <div class="prompt empty" id="prompt">Заполни поля справа — здесь появится запрос</div>
-    <div class="meter" id="meter"></div>
-    <ul class="check" id="check"></ul>
-    <button class="btn alt" id="save">💾 Сохранить карточку</button>
-    <button class="btn light" id="reset">🔄 Начать заново</button>
+    <div class="prompt empty" id="prompt"></div>
+    <div class="meter">
+      <div class="top"><span class="lvl" id="lvl"></span><span id="cnt"></span></div>
+      <div class="bar"><i id="barI"></i></div>
+      <div class="marks"><span>набросок</span><span>неплохо</span><span>подробно</span><span>отлично!</span></div>
+      <div class="empties" id="empties"></div>
+    </div>
+    <button class="btn hintb" id="hintBtn">💡 Подсказка</button>
+    <div class="hintbox" id="hintBox"></div>
+    <div>
+      <button class="btn alt" id="save">💾 Сохранить карточку</button>
+      <button class="btn light" id="reset">🔄 Очистить эту картинку</button>
+    </div>
     <div class="msg" id="msg"></div>
   </section>
   <section class="box">
-    <h2>2. Опиши свою машинку</h2>
-    <div class="hint">Смотри на свой рисунок и <b>сам напечатай</b> ответы на вопросы. Подсказки только показывают, какие слова можно использовать. Чем точнее ответы, тем больше рисунок нейросети будет похож на твой.</div>
-    <div class="field"><label>Что? <span>(машина, грузовик, автобус…)</span></label><input id="f-what" autocomplete="off">
-      <div class="chips" data-for="f-what"><span class="chip">машина</span><span class="chip">грузовик</span><span class="chip">автобус</span><span class="chip">гоночная машина</span><span class="chip">пожарная машина</span></div></div>
-    <div class="field"><label>Цвет <span>(какого цвета машинка?)</span></label><input id="f-color" autocomplete="off">
-      <div class="chips" data-for="f-color"><span class="chip">красная</span><span class="chip">синяя</span><span class="chip">жёлтая</span><span class="chip">зелёная</span><span class="chip">оранжевая</span><span class="chip">чёрная</span></div></div>
-    <div class="field"><label>Где? <span>(где стоит или едет машинка?)</span></label><input id="f-where" autocomplete="off">
-      <div class="chips" data-for="f-where"><span class="chip">на дороге</span><span class="chip">в городе</span><span class="chip">на траве</span><span class="chip">на снегу</span><span class="chip">на белом фоне</span></div></div>
-    <div class="field"><label>Когда? <span>(день или ночь?)</span></label><input id="f-when" autocomplete="off">
-      <div class="chips" data-for="f-when"><span class="chip">днём</span><span class="chip">ночью</span><span class="chip">утром</span><span class="chip">вечером</span></div></div>
-    <div class="field"><label>Детали <span>(колёса, фары, окна, солнце… сколько их и какого цвета?)</span></label><textarea id="f-det" autocomplete="off"></textarea>
-      <div class="chips" data-for="f-det"><span class="chip">два чёрных колеса</span><span class="chip">жёлтые фары</span><span class="chip">голубые окна</span><span class="chip">светит солнце</span></div></div>
+    <h2>2. Опиши картинку</h2>
+    <div class="hint">Внимательно рассмотри картинку и <b>сам напечатай</b> ответы. Шкала покажет, сколько того, что есть на картинке, ты уже описал.</div>
+    <div class="field"><label>Что? <span>(что нарисовано главным?)</span></label><input id="f-what" autocomplete="off"></div>
+    <div class="field"><label>Цвет <span>(какого цвета главный предмет?)</span></label><input id="f-color" autocomplete="off"></div>
+    <div class="field"><label>Где? <span>(где он находится?)</span></label><input id="f-where" autocomplete="off"></div>
+    <div class="field"><label>Когда? <span>(день или ночь?)</span></label><input id="f-when" autocomplete="off"></div>
+    <div class="field"><label>Детали <span>(что ещё есть на картинке? какого цвета?)</span></label><textarea id="f-det" autocomplete="off"></textarea></div>
   </section>
 </main>
 <script>
+/* ===== Картинки ===== */
+const K='stroke="#333" stroke-width="2.5"';
+function stars(n,seed){let s='',x=seed;for(let i=0;i<n;i++){x=(x*16807)%2147483647;const a=x%480;x=(x*16807)%2147483647;const b=x%120;s+=`<circle cx="${a}" cy="${b+8}" r="${1.2+(i%3)*0.6}" fill="#fff"/>`}return s}
+function tree(x,y,k){return`<g transform="translate(${x},${y}) scale(${k})"><polygon points="0,-90 -32,-40 32,-40" fill="#2f7d4f" ${K}/><polygon points="0,-65 -40,0 40,0" fill="#2f7d4f" ${K}/><rect x="-6" y="0" width="12" height="16" fill="#7a4a21" ${K}/></g>`}
+const PICS=[
+ {name:'Картинка 1',svg:`<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="n1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a40"/><stop offset="1" stop-color="#2a4380"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#n1)"/>${stars(40,7)}<path d="M410,30 A26,26 0 1,0 442,70 A20,20 0 1,1 410,30 Z" fill="#fff4b8"/>
+  <rect y="190" width="480" height="110" fill="#2d4a2b"/>${tree(60,200,0.9)}${tree(120,195,0.7)}${tree(420,200,0.85)}
+  <rect y="215" width="480" height="60" fill="#4b4f57"/>${[20,100,180,260,340,420].map(x=>`<rect x="${x}" y="242" width="40" height="6" fill="#f4f4f4"/>`).join('')}
+  <polygon points="352,205 470,182 470,240 352,222" fill="#fff6a8" opacity="0.45"/>
+  <path d="M130,252 L130,222 Q132,208 150,206 L190,204 L215,176 Q220,170 230,170 L292,170 Q302,170 308,178 L332,204 L352,206 Q366,210 366,224 L366,252 Z" fill="#e53935" ${K}/>
+  <polygon points="198,204 220,180 255,180 255,204" fill="#bfe3ff" ${K}/><polygon points="263,180 296,180 318,204 263,204" fill="#bfe3ff" ${K}/>
+  <circle cx="359" cy="222" r="7" fill="#ffe14d" ${K}/>
+  <circle cx="178" cy="254" r="20" fill="#222" ${K}/><circle cx="178" cy="254" r="8" fill="#bbb"/><circle cx="322" cy="254" r="20" fill="#222" ${K}/><circle cx="322" cy="254" r="8" fill="#bbb"/></svg>`,
+  feats:[
+   {n:'машина',st:['машин','автомоб','легков'],h:'Что главное на картинке?'},
+   {n:'красная',st:['красн'],h:'Какого цвета машина?'},
+   {n:'дорога',st:['дорог','шоссе','трасс','асфальт'],h:'По чему едет машина?'},
+   {n:'ночь',st:['ноч','вечер'],h:'Какое время суток? Посмотри на небо.'},
+   {n:'луна',st:['лун','месяц'],h:'Что светит на небе?'},
+   {n:'звёзды',st:['звезд'],h:'Что ещё есть на небе, кроме луны?'},
+   {n:'фары',st:['фар'],h:'Что светится у машины спереди?'},
+   {n:'ёлки',st:['ел','ёл','дерев','лес'],h:'Что растёт у дороги?'},
+   {n:'колёса',st:['колес','колёс','шин'],h:'На чём едет машина? Сколько их?'}]},
+ {name:'Картинка 2',svg:`<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="n2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec1ff"/><stop offset="1" stop-color="#d4efff"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#n2)"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return`<line x1="${(70+Math.cos(a)*30).toFixed(1)}" y1="${(55+Math.sin(a)*30).toFixed(1)}" x2="${(70+Math.cos(a)*42).toFixed(1)}" y2="${(55+Math.sin(a)*42).toFixed(1)}" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/>`}).join('')}<circle cx="70" cy="55" r="24" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/>
+  <g fill="#fff"><ellipse cx="220" cy="50" rx="34" ry="16"/><ellipse cx="246" cy="42" rx="24" ry="16"/><ellipse cx="380" cy="70" rx="38" ry="16"/><ellipse cx="404" cy="60" rx="24" ry="15"/></g>
+  <rect x="150" y="90" width="80" height="120" fill="#f2a65a" ${K}/><rect x="240" y="70" width="70" height="140" fill="#9fb8e8" ${K}/><rect x="320" y="110" width="90" height="100" fill="#f3d36b" ${K}/>
+  ${[[160,100],[195,100],[160,140],[195,140],[250,82],[280,82],[250,122],[280,122],[250,162],[280,162],[332,122],[372,122],[332,160],[372,160]].map(([x,y])=>`<rect x="${x}" y="${y}" width="22" height="24" fill="#e8f6ff" stroke="#333" stroke-width="1.5"/>`).join('')}
+  <rect y="210" width="480" height="90" fill="#8a8f98"/><rect y="206" width="480" height="8" fill="#c9cdd3"/>
+  <rect x="438" y="120" width="8" height="92" fill="#555"/><rect x="428" y="88" width="28" height="64" rx="6" fill="#333"/><circle cx="442" cy="100" r="7" fill="#e53935"/><circle cx="442" cy="120" r="7" fill="#7a6a2a"/><circle cx="442" cy="140" r="7" fill="#3a5a2a"/>
+  <rect x="40" y="168" width="270" height="88" rx="14" fill="#f5c400" ${K}/>
+  ${[54,104,154,204].map(x=>`<rect x="${x}" y="180" width="40" height="32" rx="5" fill="#4aa3e6" ${K}/>`).join('')}<rect x="256" y="180" width="40" height="62" rx="4" fill="#4aa3e6" ${K}/>
+  <rect x="40" y="224" width="210" height="8" fill="#e0a000"/><circle cx="300" cy="240" r="6" fill="#fff" ${K}/>
+  <circle cx="95" cy="258" r="20" fill="#222" ${K}/><circle cx="95" cy="258" r="8" fill="#bbb"/><circle cx="250" cy="258" r="20" fill="#222" ${K}/><circle cx="250" cy="258" r="8" fill="#bbb"/></svg>`,
+  feats:[
+   {n:'автобус',st:['автобус'],h:'Что главное на картинке?'},
+   {n:'жёлтый',st:['желт','жёлт'],h:'Какого цвета автобус?'},
+   {n:'город',st:['город','дом','здан','улиц','дорог'],h:'Где едет автобус? Что стоит за ним?'},
+   {n:'день',st:['=день','днем','днём','дневн','утр'],h:'Какое время суток?'},
+   {n:'солнце',st:['солн'],h:'Что светит на небе?'},
+   {n:'облака',st:['облак','облач','туч'],h:'Что ещё есть на небе?'},
+   {n:'светофор',st:['светофор'],h:'Что стоит справа у дороги? Какой сигнал горит?'},
+   {n:'окна',st:['окн','окош','стекл'],h:'Что есть у автобуса по бокам? Какого цвета?'}]},
+ {name:'Картинка 3',svg:`<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="n3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d3f5"/><stop offset="1" stop-color="#e8f4fd"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#n3)"/>
+  <ellipse cx="120" cy="225" rx="220" ry="40" fill="#ffffff"/><rect y="222" width="480" height="78" fill="#f6f9fc"/><ellipse cx="380" cy="282" rx="90" ry="10" fill="#dde8f3"/>
+  <circle cx="70" cy="222" r="30" fill="#fff" ${K}/><circle cx="70" cy="176" r="22" fill="#fff" ${K}/><circle cx="70" cy="140" r="15" fill="#fff" ${K}/>
+  <polygon points="70,140 88,144 70,147" fill="#f08a24"/><circle cx="65" cy="136" r="2.2" fill="#222"/><circle cx="75" cy="136" r="2.2" fill="#222"/>
+  <rect x="140" y="160" width="210" height="72" fill="#3fa34d" ${K}/><path d="M350,232 L350,175 L392,175 L420,205 L420,232 Z" fill="#3fa34d" ${K}/>
+  <polygon points="358,182 388,182 410,205 358,205" fill="#bfe3ff" ${K}/><circle cx="415" cy="220" r="6" fill="#ffe14d" ${K}/>
+  <polygon points="215,70 170,160 260,160" fill="#2f7d4f" ${K}/><polygon points="215,100 160,160 270,160" fill="#2f7d4f" ${K}/>
+  <circle cx="200" cy="130" r="6" fill="#e53935"/><circle cx="230" cy="145" r="6" fill="#4aa3e6"/><circle cx="210" cy="110" r="5" fill="#f5c400"/>
+  <rect x="285" y="122" width="44" height="38" fill="#e53935" ${K}/><rect x="303" y="122" width="8" height="38" fill="#f5c400"/><rect x="285" y="137" width="44" height="8" fill="#f5c400"/>
+  <circle cx="190" cy="238" r="21" fill="#222" ${K}/><circle cx="190" cy="238" r="8" fill="#bbb"/><circle cx="300" cy="238" r="21" fill="#222" ${K}/><circle cx="300" cy="238" r="8" fill="#bbb"/><circle cx="392" cy="238" r="21" fill="#222" ${K}/><circle cx="392" cy="238" r="8" fill="#bbb"/>
+  ${Array.from({length:45},(_,i)=>`<circle cx="${(i*97)%480}" cy="${(i*53)%210}" r="${2+(i%3)}" fill="#fff" stroke="#c9d6e4" stroke-width="0.6"/>`).join('')}</svg>`,
+  feats:[
+   {n:'грузовик',st:['грузов','машин'],h:'Что главное на картинке?'},
+   {n:'зелёный',st:['зелен','зелён'],h:'Какого цвета грузовик?'},
+   {n:'снег',st:['=снег','снегу','снегом','=снега','снегопад','снежн','снежинк','зим','сугроб'],h:'Какое время года? Что лежит на земле?'},
+   {n:'день',st:['=день','днем','днём','дневн','утр'],h:'Какое время суток?'},
+   {n:'ёлка',st:['ел','ёл'],h:'Что везёт грузовик? Что на ней висит?'},
+   {n:'подарок',st:['подар','короб'],h:'Что ещё лежит в кузове? Какого цвета?'},
+   {n:'снеговик',st:['снегов'],h:'Кто стоит слева?'},
+   {n:'шары',st:['шар','игрушк','украш'],h:'Чем украшена ёлка?'}]}
+];
+/* ===== Состояние ===== */
 const $=id=>document.getElementById(id);
-let img=null,imgName='';
-function loadFile(f){if(!f||!f.type.startsWith('image/'))return;imgName=f.name.replace(/\.[^.]+$/,'');const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;$('drop').innerHTML='';$('drop').appendChild(im.cloneNode());if(!$('fio').value.trim())$('fio').value=imgName};im.src=url}
-$('drop').onclick=()=>$('file').click();
-$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
-$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
-$('drop').ondragleave=()=>$('drop').classList.remove('over');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');loadFile(e.dataTransfer.files[0])};
-document.querySelectorAll('.chips').forEach(c=>{c.oncopy=e=>e.preventDefault();c.oncontextmenu=e=>e.preventDefault()});
-['f-what','f-color','f-where','f-when','f-det'].forEach(id=>{$(id).onpaste=e=>e.preventDefault();$(id).ondrop=e=>e.preventDefault()});
-['f-what','f-color','f-where','f-when','f-det'].forEach(id=>$(id).addEventListener('input',update));
+const FIELDS=['f-what','f-color','f-where','f-when','f-det'];
+const FIELD_RU={'f-what':'Что','f-color':'Цвет','f-where':'Где','f-when':'Когда','f-det':'Детали'};
+const state=PICS.map(()=>({vals:{},hints:0}));
+let cur=0;
+const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+PICS.forEach(p=>p.feats.forEach(f=>f.st=f.st.map(norm)));
+function found(text,pic){const toks=norm(text).split(/[^a-zа-я0-9]+/).filter(Boolean);
+ return pic.feats.filter(f=>toks.some(t=>f.st.some(s=>s[0]==='='?t===s.slice(1):(s.length<=2?(t==='ель'||t==='елка'||t==='елки'||t==='елочка'||t==='елочки'||t.startsWith('елк')||t.startsWith('елоч')||t==='ели'):t.startsWith(s)))))}
+function vals(){const o={};FIELDS.forEach(id=>o[id]=$(id).value.trim());return o}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function vals(){return{what:$('f-what').value.trim(),color:$('f-color').value.trim(),where:$('f-where').value.trim(),when:$('f-when').value.trim(),det:$('f-det').value.trim().replace(/[.\s]+$/,'')}}
-function promptText(){const v=vals();const first=[v.color,v.what,v.where,v.when].filter(Boolean).join(' ');let t='';if(first)t=cap(first)+'.';if(v.det)t+=(t?' ':'')+cap(v.det)+'.';return t}
+function promptText(v){const first=[v['f-color'],v['f-what'],v['f-where'],v['f-when']].filter(Boolean).join(' ');let t='';if(first)t=cap(first)+'.';const det=v['f-det'].replace(/[.\s]+$/,'');if(det)t+=(t?' ':'')+cap(det)+'.';return t}
+function level(p){return p>=1?'🏆 Отлично!':p>=0.7?'⭐ Подробно':p>=0.4?'👍 Неплохо':'✏️ Набросок'}
+function renderTabs(){$('tabs').innerHTML=PICS.map((p,i)=>{const st=state[i];const f=found(promptText(Object.assign({'f-what':'','f-color':'','f-where':'','f-when':'','f-det':''},st.vals)),p).length;
+ return`<button class="${i===cur?'on':''}" data-i="${i}">🖼️ ${p.name}<span class="p">описано ${f} из ${p.feats.length}</span></button>`}).join('');
+ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{save();cur=+b.dataset.i;load()})}
+function save(){state[cur].vals=vals()}
+function load(){const st=state[cur];FIELDS.forEach(id=>$(id).value=st.vals[id]||'');$('pic').innerHTML=PICS[cur].svg;$('picTitle').textContent='1. '+PICS[cur].name;$('hintBox').className='hintbox';$('msg').className='msg';update()}
 function update(){
- const v=vals(),t=promptText();
+ save();const v=vals(),t=promptText(v),pic=PICS[cur];
  $('prompt').textContent=t||'Заполни поля справа — здесь появится запрос';$('prompt').classList.toggle('empty',!t);
- const items=[['Что',v.what],['Цвет',v.color],['Где',v.where],['Когда',v.when],['Детали',v.det]];
- const n=items.filter(x=>x[1]).length;
- $('meter').textContent=`Запрос готов: ${n} из 5`;
- $('check').innerHTML=items.map(([k,x])=>x?`<li>✅ ${k} — указано</li>`:`<li>🎲 ${k} — не указано, нейросеть угадает сама</li>`).join('');
+ const f=found(t,pic).length,n=pic.feats.length,p=f/n;
+ $('barI').style.width=Math.round(p*100)+'%';$('lvl').textContent=level(p);$('cnt').textContent=`описано ${f} из ${n} признаков`;
+ const emp=FIELDS.filter(id=>!v[id]).map(id=>'«'+FIELD_RU[id]+'»');
+ $('empties').textContent=emp.length?`🎲 Пустые поля: ${emp.join(', ')} — это нейросеть угадает сама.`:'';
+ renderTabs();
 }
+FIELDS.forEach(id=>{$(id).addEventListener('input',update);$(id).onpaste=e=>e.preventDefault();$(id).ondrop=e=>e.preventDefault()});
+$('hintBtn').onclick=()=>{const pic=PICS[cur];const got=found(promptText(vals()),pic);const miss=pic.feats.filter(x=>!got.includes(x));
+ const b=$('hintBox');b.className='hintbox show';b.textContent=miss.length?'💡 '+miss[Math.floor(Math.random()*miss.length)].h:'🏆 Ты описал всё, что есть на картинке!'};
 function msg(t,c){const m=$('msg');m.className='msg show '+c;m.textContent=t}
 function wrap(ctx,text,maxW){const words=text.split(' ');const lines=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);return lines}
 $('save').onclick=()=>{
  const fio=$('fio').value.trim();$('fio').classList.toggle('warn',!fio);
- if(!img){msg('Сначала загрузи свою машинку.','info');return}
  if(!fio){msg('Напиши вверху фамилию и имя.','info');return}
- const t=promptText();if(!t){msg('Сначала напиши запрос.','info');return}
- const W=1000,pad=40,imgH=520;const c=document.createElement('canvas');const ctx=c.getContext('2d');
- ctx.font='bold 38px "Times New Roman", serif';const lines=wrap(ctx,'«'+t+'»',W-2*pad);
- const H=pad+50+imgH+30+lines.length*48+70;c.width=W;c.height=H;
- ctx.fillStyle='#fff8dc';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#ef8a1f';ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8);
- ctx.fillStyle='#1e3a5f';ctx.font='bold 34px "Times New Roman", serif';ctx.fillText('📝 Запрос для нейросети',pad,pad+30);
- const s=Math.min((W-2*pad)/img.width,imgH/img.height),iw=img.width*s,ih=img.height*s,ix=(W-iw)/2,iy=pad+50;
- ctx.fillStyle='#fff';ctx.fillRect(pad,iy,W-2*pad,imgH);ctx.drawImage(img,ix,iy+(imgH-ih)/2,iw,ih);
- ctx.fillStyle='#1f2937';ctx.font='bold 38px "Times New Roman", serif';lines.forEach((l,i)=>ctx.fillText(l,pad,iy+imgH+60+i*48));
- ctx.fillStyle='#4b5563';ctx.font='28px "Times New Roman", serif';ctx.fillText(`Заказчик: ${fio}${$('cls').value?', '+$('cls').value:''}`,pad,H-34);
- c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${fio} запрос.png`;a.click();msg('✅ Карточка сохранена.','ok')});
+ const t=promptText(vals());if(!t){msg('Сначала напиши запрос.','info');return}
+ const pic=PICS[cur],f=found(t,pic).length,n=pic.feats.length;
+ const img=new Image();img.onload=()=>{
+  const W=1000,pad=40,imgH=560;const c=document.createElement('canvas');const ctx=c.getContext('2d');
+  ctx.font='bold 36px "Times New Roman", serif';const lines=wrap(ctx,'«'+t+'»',W-2*pad);
+  const H=pad+50+imgH+30+lines.length*46+110;c.width=W;c.height=H;
+  ctx.fillStyle='#fff8dc';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#ef8a1f';ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8);
+  ctx.fillStyle='#1e3a5f';ctx.font='bold 34px "Times New Roman", serif';ctx.fillText('📝 Запрос для нейросети — '+pic.name,pad,pad+30);
+  ctx.drawImage(img,pad,pad+50,W-2*pad,imgH);
+  ctx.fillStyle='#1f2937';ctx.font='bold 36px "Times New Roman", serif';lines.forEach((l,i)=>ctx.fillText(l,pad,pad+50+imgH+56+i*46));
+  ctx.fillStyle='#ef8a1f';ctx.font='bold 30px "Times New Roman", serif';ctx.fillText(`${level(f/n)} — описано ${f} из ${n} признаков`,pad,H-70);
+  ctx.fillStyle='#4b5563';ctx.font='28px "Times New Roman", serif';ctx.fillText(`Заказчик: ${fio}${$('cls').value?', '+$('cls').value:''}`,pad,H-30);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${fio} ${pic.name}.png`;a.click();msg('✅ Карточка сохранена.','ok')});
+ };
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pic.svg.replace('<svg ','<svg width="920" height="560" preserveAspectRatio="none" '));
 };
-$('reset').onclick=()=>{if(!confirm('Очистить всё и начать заново?'))return;img=null;$('drop').innerHTML='Нажми сюда или перетащи свой рисунок<br>(файл «Фамилия Имя»)';['f-what','f-color','f-where','f-when','f-det','fio'].forEach(id=>$(id).value='');$('f-what').value='';$('cls').value='';$('msg').className='msg';update()};
-update();
+$('reset').onclick=()=>{if(!confirm('Очистить запрос к этой картинке?'))return;state[cur]={vals:{},hints:0};load()};
+load();
 </script>
 </body>
 </html>
