@@ -169,6 +169,8 @@
   .steps{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 
   .two>div{overflow-x:auto}
+  .two.stack{grid-template-columns:1fr;justify-items:center} /* широкая таблица — под схемой, без прокрутки */
+  .two.stack .tt{font-size:22px}
   .rtask.wide{grid-column:span 2}
   @media(max-width:760px){.rtask.wide{grid-column:auto}}
   @media(max-width:760px){header{position:static} .m5side{position:static}}
@@ -797,7 +799,7 @@ function renderM4(){
     }else right=stepsTable(s.order,s.vars,s.rows,s.t,{input:true});
     const orderLine=s.orderOk===null?'':(s.orderTry===1?'<span class="fb ok">Порядок выполнения верный с первой попытки: 2 балла</span>':'<span class="fb bad">Порядок верный, но не с первой попытки: 1 балл</span>');
     return `<div class="scheme ${s.checked?(ok?'ok':'bad'):''}" data-i="${i}"><b>Схема ${i+1}</b>
-      <div class="two"><div>${drawTree(s.t,{leafMode:'label',outLabel:'F',nums:true,pick:picking,badIds:s.badIds,scale:1.1})}</div><div>${right}</div></div>
+      <div class="two${!picking&&s.vars.length+s.gates.length>5?' stack':''}"><div>${drawTree(s.t,{leafMode:'label',outLabel:'F',nums:true,pick:picking,badIds:s.badIds,scale:1.1})}</div><div>${right}</div></div>
       <div class="srow">${orderLine}</div>
       ${picking?'':`<div class="srow">${s.checked?`<span class="fb ${ok?'ok':'bad'}">${ok?'Таблица заполнена верно!':`Верных столбцов: ${colsOk(s)} из ${s.order.length}. Правильные значения — в скобках.`}</span>`:`<button class="main" data-chk="${i}">Проверить таблицу</button><span class="fb bad" id="m4w${i}"></span>`}</div>`}</div>`;
   }).join('');
