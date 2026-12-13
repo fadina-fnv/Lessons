@@ -6,7 +6,7 @@
 <title>Электронные таблицы и модели ИИ — суммативная работа</title>
 <script>
 // ===== GOOGLE_SHEET_URL: адрес веб-приложения Google Apps Script (вставьте между кавычками) =====
-const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzmSR65x0taqhQXLEmATqrSI5-rrh3zlASnhMgAOEo12LxwNlMSfZUbU-qXrgAaw8ZE/exec";
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwDFnEsmoZMNCZhcmeka5C4Qsm8cj4idDgHHfBcAyjEufa-YZAc8_epGV9PO1BjXqJY/exec";
 // ===============================================================================================
 </script>
 <style>
@@ -86,7 +86,7 @@ table.sh td.sel{background:#e7f0ff}
 .score small{font-size:26px;color:#3f5f50}
 .rrows{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0}
 .rr{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-radius:6px;font-size:18px}
-.rr.ok{background:var(--okbg)} .rr.no{background:var(--badbg)}
+.rr.ok{background:var(--okbg)} .rr.no{background:var(--badbg)} .rr b{white-space:nowrap}
 .fb{border-radius:10px;padding:10px 14px;margin-top:12px}
 .fb.ok{background:var(--okbg);border:1px solid #8fcca0}
 .fb.no{background:var(--badbg);border:1px solid #e6bd6d}
@@ -530,7 +530,20 @@ clearWho();
 /* незавершённая работа после случайной перезагрузки */
 (function checkResume(){
   let old = null; try { old = JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){}
-  if (!old || old.finished || !old.Q) return;
+  if (!old || !old.Q) return;
+  if (old.finished){
+    if (!old.result || (old.practice && old.practiceSent && old.sentTheory)) return;
+    const box = $("resumeBox"); box.classList.remove("hidden");
+    box.innerHTML = `Тест завершён: <b>${esc(old.fio)}, ${esc(old.cls)}</b>. ${old.practice ? "Результат ещё не отправлен учителю." : "Файл практики ещё не загружен."}
+      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="resumeBtn">${old.practice ? "Отправить результат" : "Перейти к загрузке практики"}</button></div>`;
+    $("resumeBtn").onclick = () => {
+      S = old; result = S.result; sent = !!S.sentTheory;
+      $("fio").value = S.fio; $("cls").value = S.cls; lockWho(true); box.classList.add("hidden");
+      $("startCard").classList.add("hidden"); $("result").classList.remove("hidden");
+      showResult(); if (!sent) send(); window.scrollTo(0, document.body.scrollHeight);
+    };
+    return;
+  }
   const box = $("resumeBox"); box.classList.remove("hidden");
   box.innerHTML = `Есть незавершённая работа: <b>${esc(old.fio)}, ${esc(old.cls)}</b>. Если это ваша работа — продолжите её (выход со страницы будет засчитан).
     <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="resumeBtn">Продолжить работу</button><button class="btn sec" id="dropBtn">Это не моя работа</button></div>`;
@@ -632,14 +645,22 @@ function finish(){
     topics: Object.entries(byTopic).map(([t,[a,b]]) => `${t}: ${a}/${b}`).join("; "),
     wrong: right.map((r,i) => r ? null : i+1).filter(Boolean).join(", "),
     details: S.Q.map((q,i) => `${i+1}. ${q.topic}: ${right[i] ? "верно" : "неверно (ответ: " + ansText(i) + "; правильно: " + num(q.answer) + ")"}`).join("\n")};
+  S.result = result; S.right = right; save();
+  showResult();
+  window.scrollTo(0,0);
+  send();
+}
+function showResult(){
+  const right = S.right, n = result.score, dur = result.dur;
   $("work").classList.add("hidden");
   const r = $("result"); r.classList.remove("hidden");
   r.innerHTML = `<div class="card"><h2 class="center">${esc(S.fio)}, ${esc(S.cls)}</h2>
     <div class="score">${n}<small> / ${MAXP} баллов</small></div>
-    <p class="center" style="color:var(--muted)">Теоретическая часть · время ${fmtSec(dur)}</p>
+    <p class="center" style="color:var(--muted)">Часть 1 — тест · время ${fmtSec(dur)}</p>
     ${S.exits ? `<div class="warn">Выходов со страницы: ${S.exits}, вне страницы: ${fmtSec(result.away)}.</div>` : ""}
     <div class="rrows">${S.Q.map((q,i) => `<div class="rr ${right[i]?"ok":"no"}"><span>${i+1}. ${esc(q.topic)}</span><b>${right[i]?"верно":"неверно"}</b></div>`).join("")}</div>
     <div class="status" id="sendStatus"></div>
+    <div id="pracBox"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px">
       <button class="btn sec" id="revBtn">Посмотреть ошибки</button>
       <button class="btn sec" id="txtBtn">Скачать результат (.txt)</button>
@@ -648,8 +669,11 @@ function finish(){
     </div><div id="review"></div></div>`;
   $("txtBtn").onclick = downloadTxt;
   $("resendBtn").onclick = () => { sendTries = 0; send(); };
-  $("newBtn").onclick = () => { clearSaved(); S = null; result = null; sent = false; sendTries = 0; lockWho(false); clearWho();
+  $("newBtn").onclick = () => {
+    if (!S.practice && !confirm("Файл практики ещё не загружен. Всё равно перейти к следующему ученику?")) return;
+    clearSaved(); S = null; result = null; sent = false; sendTries = 0; lockWho(false); clearWho();
     r.classList.add("hidden"); $("startCard").classList.remove("hidden"); window.scrollTo(0,0); };
+  renderPractice();
   $("revBtn").onclick = () => {
     const box = $("review"); box.innerHTML = "";
     S.Q.forEach((q,i) => { if (right[i]) return;
@@ -661,18 +685,182 @@ function finish(){
       box.insertAdjacentHTML("beforeend", h); });
     if (!box.innerHTML) box.innerHTML = `<p class="center"><b>Ошибок нет — отлично!</b></p>`;
   };
-  window.scrollTo(0,0);
-  send();
 }
+
+/* ===================== ПРАКТИКА: проверка файла Excel ===================== */
+const PR = (() => {
+/* ---------- чтение .xlsx (zip) без библиотек ---------- */
+async function unzip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("это не файл .xlsx");
+  const cnt = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder("utf-8");
+  for (let i = 0; i < cnt; i++){
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (!/\.(xml|rels)$/.test(name)) continue;
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    const data = u8.subarray(start, start + csize);
+    if (method === 0) out[name] = dec.decode(data);
+    else {
+      const ds = new DecompressionStream("deflate-raw");
+      const res = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+      out[name] = dec.decode(res);
+    }
+  }
+  return out;
+}
+const X = s => new DOMParser().parseFromString(s, "application/xml");
+const tags = (node, t) => Array.from(node.getElementsByTagNameNS("*", t));
+function attrEnd(el, suffix){ for (const a of el.attributes) if (a.name === suffix || a.name.endsWith(":" + suffix)) return a.value; return null; }
+
+async function readBook(buf){
+  const z = await unzip(buf);
+  const wb = X(z["xl/workbook.xml"]), rels = X(z["xl/_rels/workbook.xml.rels"]);
+  const relMap = {}; tags(rels, "Relationship").forEach(r => relMap[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const ss = z["xl/sharedStrings.xml"] ? tags(X(z["xl/sharedStrings.xml"]), "si").map(si => tags(si, "t").map(t => t.textContent).join("")) : [];
+  // форматы: процентный ли
+  const st = z["xl/styles.xml"] ? X(z["xl/styles.xml"]) : null, fmts = {}, xfs = [];
+  if (st){
+    tags(st, "numFmt").forEach(f => fmts[f.getAttribute("numFmtId")] = f.getAttribute("formatCode"));
+    const cx = tags(st, "cellXfs")[0]; if (cx) tags(cx, "xf").forEach(x => xfs.push(x.getAttribute("numFmtId") || "0"));
+  }
+  const isPct = s => { const id = xfs[+s || 0]; return id === "9" || id === "10" || (fmts[id] || "").includes("%"); };
+  const sheets = {};
+  tags(wb, "sheet").forEach(sh => {
+    let t = relMap[attrEnd(sh, "id")]; if (!t) return;
+    t = t.replace(/^\/?xl\//, ""); const path = "xl/" + t.replace(/^\//, "");
+    if (!z[path]) return;
+    const doc = X(z[path]), cells = {}, master = {};
+    tags(doc, "c").forEach(c => {
+      const r = c.getAttribute("r"), t = c.getAttribute("t"), fe = tags(c, "f")[0], ve = tags(c, "v")[0];
+      let v = null;
+      if (t === "s" && ve) v = ss[+ve.textContent];
+      else if (t === "b" && ve) v = ve.textContent === "1";
+      else if ((t === "str" || t === "e") && ve) v = ve.textContent;
+      else if (t === "inlineStr") v = tags(c, "t").map(x => x.textContent).join("");
+      else if (ve) v = +ve.textContent;
+      let f = null;
+      if (fe){
+        f = fe.textContent || "";
+        const si = fe.getAttribute("si");
+        if (fe.getAttribute("t") === "shared" && si !== null){ if (f) master[si] = f; else f = "@" + si; }
+      }
+      cells[r] = {v, f, pct: isPct(c.getAttribute("s"))};
+    });
+    Object.values(cells).forEach(c => { if (c.f && c.f.startsWith("@")) c.f = master[c.f.slice(1)] || "?"; });
+    sheets[sh.getAttribute("name")] = cells;
+  });
+  return sheets;
+}
+
+/* ---------- проверка ---------- */
+const near = (a, b) => typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-6;
+const norm = f => String(f || "").replace(/\$/g, "").replace(/\s/g, "").toUpperCase();
+const has = (f, fn) => !!f && new RegExp("(^|[^A-Z_.])" + fn + "\\(", "i").test(f);
+function check(sheets){
+  const S = sheets["Заповедник"];
+  if (!S) return {err: "нет листа «Заповедник»"};
+  const c = a => S[a] || {v:null, f:null, pct:false};
+  const num = a => { const v = c(a).v; return typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" && !isNaN(+v.replace(",", ".")) ? +v.replace(",", ".") : null); };
+  const pts = [], notes = [];
+  const R = Array.from({length:16}, (_, i) => i + 5);
+  const L5 = num("L5"), L6 = num("L6");
+
+  // 1. И
+  { const p = [];
+    const noF = R.filter(r => !has(c("E"+r).f, "AND"));
+    if (noF.length) p.push(noF.length === 16 ? "в столбце E нет формул с И" : `нет формулы с И: E${noF.slice(0,4).join(", E")}${noF.length>4?"…":""}`);
+    const fE5 = c("E5").f || "";
+    if (has(fE5, "AND") && !(/\$L\$5/.test(fE5) && /\$L\$6/.test(fE5))) p.push("ссылки на пороги не абсолютные ($L$5, $L$6)");
+    const bad = R.filter(r => { const exp = num("D"+r) > L5 && num("B"+r) > L6; return c("E"+r).v !== exp; });
+    if (!noF.length && bad.length) p.push(`неверные значения: E${bad.slice(0,4).join(", E")}${bad.length>4?"…":""}`);
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  // 2. ЕСЛИ прогноз
+  { const p = [];
+    const noF = R.filter(r => !has(c("F"+r).f, "IF"));
+    if (noF.length) p.push(noF.length === 16 ? "в столбце F нет формул с ЕСЛИ" : `нет формулы с ЕСЛИ: F${noF.slice(0,4).join(", F")}${noF.length>4?"…":""}`);
+    const bad = R.filter(r => { const e = c("E"+r).v; if (typeof e === "string" && e.startsWith("#")) return false; const exp = (e === true) ? "волк" : "лиса"; return String(c("F"+r).v).trim().toLowerCase() !== exp; });
+    if (!noF.length && bad.length) p.push(`прогноз не соответствует столбцу E: F${bad.slice(0,4).join(", F")}${bad.length>4?"…":""}`);
+    if (has(c("F5").f, "AND")) p.push("в F вложена функция И (по заданию — отдельный столбец E)");
+    pts.push(p.filter(x => !x.startsWith("в F вложена")).length ? 0 : 1); notes.push(p);
+  }
+  // 3. Угадала?
+  const Hv = R.map(r => num("H"+r));
+  { const p = [];
+    const noF = R.filter(r => !has(c("H"+r).f, "IF"));
+    if (noF.length) p.push(noF.length === 16 ? "в столбце H нет формул с ЕСЛИ" : `нет формулы с ЕСЛИ: H${noF.slice(0,4).join(", H")}${noF.length>4?"…":""}`);
+    const isErr = v => typeof v === "string" && v.startsWith("#");
+    const bad = R.filter(r => { if (isErr(c("F"+r).v)) return false; const exp = String(c("F"+r).v).trim().toLowerCase() === String(c("G"+r).v).trim().toLowerCase() ? 1 : 0; return num("H"+r) !== exp; });
+    if (!noF.length && bad.length) p.push(`неверно 1/0: H${bad.slice(0,4).join(", H")}${bad.length>4?"…":""}`);
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  const sumH = Hv.reduce((a, b) => a + (b || 0), 0), avgH = sumH / 16;
+  // 4. СУММ, СРЗНАЧ
+  { const p = [];
+    if (!has(c("L9").f, "SUM")) p.push("L9: нет формулы СУММ"); else if (!near(num("L9"), sumH) && !norm(c("L9").f).includes("SUM(H5:H20)")) p.push("L9: неверный диапазон");
+    if (!has(c("L10").f, "AVERAGE")) p.push("L10: нет формулы СРЗНАЧ"); else if (!near(num("L10"), avgH) && !norm(c("L10").f).includes("AVERAGE(H5:H20)")) p.push("L10: неверный диапазон");
+    if (has(c("L10").f, "AVERAGE") && !c("L10").pct) p.push("L10: не процентный формат");
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  // 5. СУММЕСЛИ, точность на волках
+  { const p = [];
+    const wolves = R.filter(r => String(c("G"+r).v).trim().toLowerCase() === "волк");
+    const expW = wolves.reduce((a, r) => a + (num("H"+r) || 0), 0), L11 = num("L11");
+    if (!has(c("L12").f, "SUMIF")) p.push("L12: нет формулы СУММЕСЛИ"); else if (!near(num("L12"), expW) && !/SUMIF\(G5:G20,"ВОЛК",H5:H20\)/.test(norm(c("L12").f))) p.push("L12: неверные аргументы СУММЕСЛИ");
+    if (!c("L13").f) p.push("L13: нет формулы"); else if (!near(num("L13"), num("L12") / L11) && !/^L12\/L11$/.test(norm(c("L13").f))) p.push("L13: неверный расчёт (нужно L12 ÷ L11)");
+    if (c("L13").f && !c("L13").pct) p.push("L13: не процентный формат");
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  // 6. МАКС, МИН
+  { const p = [];
+    ["B","C","D"].forEach(col => {
+      const vals = R.map(r => num(col+r)).filter(v => v !== null);
+      if (!has(c(col+"21").f, "MAX")) p.push(`${col}21: нет формулы МАКС`); else if (!near(num(col+"21"), Math.max(...vals))) p.push(`${col}21: неверный диапазон`);
+      if (!has(c(col+"22").f, "MIN")) p.push(`${col}22: нет формулы МИН`); else if (!near(num(col+"22"), Math.min(...vals))) p.push(`${col}22: неверный диапазон`);
+    });
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  // 7. номера ошибок
+  { const p = [], a = [num("L16"), num("L17")].sort((x, y) => x - y);
+    if (!(a[0] === 5 && a[1] === 15)) p.push(`в L16, L17 записано: ${[c("L16").v, c("L17").v].map(v => v ?? "пусто").join(" и ")} (нужно 5 и 15)`);
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  // 8. исправление
+  { const p = [];
+    if (num("B9") !== 68) p.push(`высота снимка №5 (B9) не исправлена: ${c("B9").v ?? "пусто"}`);
+    if (!near(num("D19"), 7.3)) p.push(`масса снимка №15 (D19) не исправлена: ${c("D19").v ?? "пусто"}`);
+    const b = num("L19"), now = num("L10");
+    if (b === null) p.push("L19: не записана точность до исправления");
+    else if (now !== null && (near(b, now) || near(b, now * 100) || Math.abs(b - now * 100) < 0.06)) p.push("L19 совпадает с нынешней точностью — записано уже после исправления");
+    pts.push(p.length ? 0 : 1); notes.push(p);
+  }
+  return {pts, notes};
+}
+
+
+  return {readBook, check};
+})();
+const PITEMS = ["Столбец E — функция И", "Прогноз модели — функция ЕСЛИ", "«Угадала?» — функция ЕСЛИ", "Угадано и точность (СУММ, СРЗНАЧ)",
+  "Угадано волков и точность на волках (СУММЕСЛИ)", "МАКС и МИН", "Номера снимков с ошибками", "Исправление ошибок и точность до исправления"];
+const PMAX = 8;
 
 /* ===================== экспорт .txt ===================== */
 function downloadTxt(){
   if (!result) return;
-  const lines = ["Суммативная работа «Электронные таблицы и модели ИИ» — теоретическая часть",
+  const lines = ["Суммативная работа «Электронные таблицы и модели ИИ»", "ТЕСТ",
     `Ученик: ${result.fio}`, `Класс: ${result.cls}`, `Дата: ${result.date}`,
     `Баллы: ${result.score} из ${result.max} (${result.pct}%)`, `По темам: ${result.topics}`,
     `Ошибки в заданиях: ${result.wrong || "нет"}`,
     `Выходов со страницы: ${result.exits}; вне страницы: ${result.away} с`, `Время работы: ${fmtSec(result.dur)}`, ""].concat(result.details.split("\n"));
+  if (S && S.practice){ const P = S.practice;
+    lines.push("", "ПРАКТИКА в Excel", `Файл: ${P.file}`, `Баллы: ${P.score} из ${PMAX}`, ...P.pts.map((p,i) => `${i+1}. ${PITEMS[i]}: ${p}`),
+      "", `ИТОГ СОР: ${result.score + P.score} из ${MAXP + PMAX}`); }
   const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/plain;charset=utf-8"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `СОР_таблицы_ИИ_${result.fio.replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_")}_${result.cls}.txt`;
@@ -694,7 +882,7 @@ async function send(){
   try {
     const resp = await fetch(GOOGLE_SHEET_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
     const data = await resp.json();
-    if (data && data.ok === true){ sent = true; setStatus("✓ Результат сохранён у учителя.", "ok"); $("resendBtn").classList.add("hidden"); return; }
+    if (data && data.ok === true){ sent = true; if (S){ S.sentTheory = true; save(); } setStatus("✓ Результат теста сохранён у учителя.", "ok"); $("resendBtn").classList.add("hidden"); return; }
     busy = !!(data && data.busy);
   } catch(e){}
   if (sendTries < 5){
@@ -707,6 +895,78 @@ async function send(){
   }
 }
 window.addEventListener("online", () => { if (result && !sent){ sendTries = 0; send(); } });
+
+
+function renderPractice(){
+  const box = $("pracBox"); if (!box || !S) return;
+  if (S.practice){
+    const P = S.practice;
+    box.innerHTML = `<div class="card" style="margin-top:14px;border:2px solid #9fc7ac"><h2>Часть 2 — практика в Excel</h2>
+      <div class="rrows">${P.pts.map((p,i) => `<div class="rr ${p?"ok":"no"}"><span>${i+1}. ${PITEMS[i]}</span><b>${p?"✓ 1":"✗ 0"}</b></div>`).join("")}</div>
+      <div class="score" style="font-size:40px">${P.score}<small> / ${PMAX} баллов за практику</small></div>
+      <div class="score" style="font-size:48px;margin-top:6px">${result.score + P.score}<small> / ${MAXP + PMAX} — итог СОР</small></div>
+      <p style="color:var(--muted)">Это предварительный результат автоматической проверки. Учитель проверит формулы в файле и может уточнить баллы.</p>
+      <div class="status" id="pracStatus"></div>
+      <div class="center hidden" id="pracResend" style="margin-top:8px"><button class="btn sec" id="pracResendBtn">Отправить практику ещё раз</button></div></div>`;
+    $("pracResendBtn").onclick = () => sendPractice(true);
+    if (S.practiceSent) setPStatus("✓ Результат практики сохранён у учителя.", "ok"); else sendPractice(false);
+    return;
+  }
+  box.innerHTML = `<div class="card" style="margin-top:14px;border:2px solid #e0a43a"><h2>Часть 2 — практика в Excel</h2>
+    <p>Выполните практическую работу в файле Excel. Когда закончите:</p>
+    <ol><li>Сохраните файл (<b>Ctrl + S</b>) — проверяется только сохранённый файл.</li>
+      <li>Нажмите кнопку ниже и выберите на Рабочем столе файл <b>«СОР №2 Фамилия Имя класс»</b>.</li></ol>
+    <div class="warn"><b>Загрузить файл можно только один раз.</b> Загружайте, когда практика полностью готова.</div>
+    <input type="file" id="pracFile" accept=".xlsx" hidden>
+    <div class="center"><button class="btn" id="pracBtn">Загрузить файл практики</button></div>
+    <div id="pracMsg" style="margin-top:8px"></div></div>`;
+  $("pracBtn").onclick = () => $("pracFile").click();
+  $("pracFile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const msg = $("pracMsg");
+    if (!/\.xlsx$/i.test(f.name)){ msg.innerHTML = `<div class="warn">Нужен файл Excel (.xlsx).</div>`; return; }
+    let sheets, r;
+    try { sheets = await PR.readBook(await f.arrayBuffer()); r = PR.check(sheets); }
+    catch(err){ msg.innerHTML = `<div class="warn">Не удалось прочитать файл. Если он открыт в Excel — сохраните его и попробуйте снова.</div>`; return; }
+    if (r.err){ msg.innerHTML = `<div class="warn">Это не файл практики СОР (${esc(r.err)}). Выберите свой файл «СОР №2 …».</div>`; return; }
+    if (!confirm(`Загрузить файл «${f.name}»?\nЗагрузить можно только один раз.`)) return;
+    const b2 = sheets["Задание"] && sheets["Задание"]["B2"] && sheets["Задание"]["B2"].v;
+    S.practice = {pts: r.pts, score: r.pts.reduce((a,b) => a+b, 0), notes: r.notes, file: f.name,
+      fileFio: typeof b2 === "string" ? b2.trim() : "", date: new Date().toLocaleString("ru-RU")};
+    S.practiceSent = false; save();
+    renderPractice();
+  };
+}
+function setPStatus(text, cls){ const s = $("pracStatus"); if (!s) return; s.textContent = text; s.className = "status " + (cls||""); }
+let pTries = 0, pTimer = null;
+async function sendPractice(manual){
+  if (!S || !S.practice || S.practiceSent) return;
+  if (manual) pTries = 0;
+  if (!/^https:\/\//.test(GOOGLE_SHEET_URL)){ setPStatus("Отправка учителю не настроена — скачайте файл с результатом (.txt).", ""); return; }
+  clearTimeout(pTimer); pTries++;
+  setPStatus(`Отправка результата практики учителю… (попытка ${pTries})`);
+  const P = S.practice;
+  const payload = {kind:"СОР практика", fio:S.fio, cls:S.cls, date:P.date, pscore:P.score, pmax:PMAX, theory:result.score,
+    total: result.score + P.score, items: P.pts.join(""),
+    notes: P.notes.map((n,i) => n.length ? `${i+1}: ${n.join("; ")}` : "").filter(Boolean).join("\n") || "замечаний нет",
+    file: P.file, fileFio: P.fileFio};
+  let busy = false;
+  try {
+    const resp = await fetch(GOOGLE_SHEET_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+    const data = await resp.json();
+    if (data && data.ok === true){ S.practiceSent = true; save(); setPStatus("✓ Результат практики сохранён у учителя.", "ok"); $("pracResend").classList.add("hidden"); return; }
+    busy = !!(data && data.busy);
+  } catch(e){}
+  if (pTries < 5){
+    const d = DELAYS[pTries-1] + Math.floor(Math.random()*1500);
+    setPStatus(`${busy ? "Таблица учителя занята" : "Нет связи"} — повтор через ${Math.round(d/1000)} с (попытка ${pTries+1} из 5)…`);
+    pTimer = setTimeout(() => sendPractice(false), d);
+  } else {
+    setPStatus("Не удалось отправить практику. Нажмите «Отправить практику ещё раз» или скачайте файл (.txt).", "bad");
+    $("pracResend").classList.remove("hidden");
+  }
+}
+window.addEventListener("online", () => { if (S && S.practice && !S.practiceSent){ pTries = 0; sendPractice(false); } });
 
 /* ===================== защита ===================== */
 const running = () => S && !S.finished;
