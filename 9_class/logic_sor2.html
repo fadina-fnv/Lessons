@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>
+/* GOOGLE_SHEET_URL — адрес веб-приложения Google Apps Script (между кавычками, заканчивается на /exec) */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwECzCtqJJUmPDMDDmAUwN9Xnr9y7K-slzxcCMKdwo7fu7bQhdEKCr2V_f3B8Lo-_dgNg/exec";
+/* RESULT_SHEET — имя листа в Google-таблице */
+const RESULT_SHEET = "СОР 2 Логические основы 9 класс";
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОР «Логические основы компьютера»</title>
+<style>
+:root{--bg:#f3f7fc;--ink:#1e293b;--muted:#5b6b82;--accent:#2563eb;--line:#c9d6e8;--ok:#dcfce7;--okb:#16a34a;--err:#fde68a;--errb:#d97706;
+  --wire:#8c97ab;--gate:#fff3b8;--gatestroke:#5a4a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.35}
+header{background:linear-gradient(90deg,#dbeafe,#ede9fe);border-bottom:2px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:25px;margin:0;color:#1e3a8a}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.who label{font-size:17px;color:var(--muted)}
+.who input{font:inherit;font-size:19px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;width:230px;background:#fff}
+.who select{font:inherit;font-size:19px;padding:5px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;min-width:80px}
+.who input:disabled,.who select:disabled{background:#eef2f7;color:var(--ink)}
+.notation{display:flex;gap:4px;align-items:center;font-size:16px;color:var(--muted)}
+.notation button{font:inherit;font-size:16px;padding:4px 9px;border:2px solid #9db6e0;border-radius:8px;background:#fff;color:#1d4f9e;cursor:pointer}
+.notation button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1150px;margin:0 auto;padding:16px}
+.f{font-family:"Cambria Math","Times New Roman","Segoe UI Symbol",serif}
+.xo{font-family:"Cambria Math","Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:.92em}
+h2{color:#1e3a8a;margin:6px 0}
+h3{color:#1e3a8a;margin:12px 0 6px}
+.btn{font:inherit;font-size:20px;padding:9px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent)}
+.btn.mini{font-size:17px;padding:5px 12px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+.intro{font-size:20px}
+.rules{background:#fff7e0;border:2px solid #f5b942;border-radius:12px;padding:8px 16px;margin:10px 0}
+.rules li{margin:4px 0}
+table.crit{border-collapse:collapse;font-size:18px;width:100%;background:#fff}
+table.crit td,table.crit th{border:2px solid var(--line);padding:5px 10px;vertical-align:top}
+table.crit th{background:#eef4ff}
+table.crit td.c{text-align:center;white-space:nowrap}
+.navrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+.navrow .cnav{margin:0}
+.finbtn{margin-left:auto;background:#0f766e;border-color:#0f766e}
+.vin{font-style:italic;color:#1d4ed8;font-size:1.1em}
+.cell.ok{fill:var(--ok);stroke:var(--okb);cursor:default}
+.cell.bad{fill:var(--err);stroke:var(--errb);cursor:default}
+.corr{font-size:17px;fill:#15803d;font-weight:bold}
+.rv{padding:6px 12px;border-radius:10px;margin:6px 0;border:2px solid var(--line);background:#fff}
+.rv.ok{background:#f0fdf4;border-color:#86efac}
+.rv.err{background:#fffbeb;border-color:#fcd34d}
+.rvbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+.cr{color:#15803d;font-weight:bold}
+table.tt td.ok,table.tt th.ok{background:#dcfce7}
+table.tt td.err,table.tt th.err{background:#fde68a}
+table.tt .ch{display:block;font-size:15px;color:#15803d;white-space:nowrap}
+.cnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.cnav button{font:inherit;font-size:18px;padding:6px 14px;border:2px solid #9fb3cc;border-radius:10px;background:#fff;color:#1e3a8a;cursor:pointer}
+.cnav button.part{background:#dbeafe;border-color:#93b4e8}
+.cnav button.done{background:#2563eb;border-color:#2563eb;color:#fff}
+.cnav button.on{box-shadow:0 0 0 3px #f5b942}
+.step{font-size:18px;color:#92400e;background:#fff7e0;border:2px solid #f5b942;border-radius:8px;padding:4px 10px}
+.ttl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pts{font-size:18px;color:#0f766e;background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:2px 10px}
+.task{color:#1d4ed8;font-size:22px;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:18px;margin-bottom:6px}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 30px;padding-top:12px;border-top:2px dashed var(--line)}
+.msg{flex:1;font-size:19px;min-width:220px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 14px;margin:10px 0}
+.num{color:var(--muted);font-size:20px;min-width:36px}
+.expr{font-size:28px;white-space:nowrap}
+.eqs{font-size:28px}
+.envline{font-size:24px;text-align:center;background:#eef4ff;border:2px solid #bfdbfe;border-radius:12px;padding:6px 10px;margin:6px 0}
+.qn{font-weight:bold;color:#1e3a8a}
+select.pick{font-family:"Times New Roman",serif;font-size:22px;font-weight:bold;color:#1e3a8a;padding:2px 4px;border:2px solid #9fb3cc;border-radius:8px;background:#fff;cursor:pointer;min-width:58px;vertical-align:middle}
+select.pick.hd{font-family:"Cambria Math","Times New Roman",serif;font-size:19px;font-weight:normal;color:var(--ink);min-width:130px}
+select.pick.wide{font-size:20px;font-weight:normal;color:var(--ink);min-width:240px}
+.fields{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:8px}
+.fields label{display:flex;align-items:center;gap:8px;font-size:20px}
+.bigexpr{font-size:28px;margin:4px 0 8px}
+.twrap{overflow-x:auto;padding-bottom:4px}
+table.tt{border-collapse:collapse;margin:6px auto;font-size:22px;background:#fff}
+table.tt th,table.tt td{border:2px solid #9fb3cc;padding:3px 8px;min-width:46px;text-align:center}
+table.tt th{background:#eef4ff;font-family:"Cambria Math","Times New Roman",serif;font-weight:normal;white-space:nowrap}
+table.tt th.var{font-weight:bold}
+table.tt td.res,table.tt th.res{background:#f5f3ff}
+table.tt td.sep,table.tt th.sep{border-left:4px solid #7c9cc9}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.grid2 .card{margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.opt{font:inherit;font-size:20px;padding:8px 10px;border:2px solid #9db6e0;border-radius:10px;background:#fff;color:#1d4f9e;cursor:pointer}
+.opt.sel{background:#ffe680;border-color:#d9a400;color:#1f2a3d}
+.qv{display:flex;justify-content:center;align-items:center;min-height:60px;margin-top:6px}
+/* схемы */
+svg{overflow:visible}
+svg text{font-family:"Times New Roman",Times,serif}
+.svgw svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.w{fill:none;stroke:var(--wire);stroke-width:3}
+.gbox{fill:var(--gate);stroke:var(--gatestroke);stroke-width:2.2}
+.gsym{font-size:22px;font-weight:bold;text-anchor:middle;fill:#222;pointer-events:none}
+.word .gsym{font-size:18px}
+.sign .gsym{font-family:"Cambria Math","Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:26px}
+.ginv{fill:#fff;stroke:var(--gatestroke);stroke-width:2.2}
+.cell{fill:#fff;stroke:#2b67c9;stroke-width:2;cursor:pointer}
+.ctext{font-size:22px;font-weight:bold;text-anchor:middle;pointer-events:none}
+.given{font-size:20px;font-weight:bold;fill:#1d4f9e}
+.lbl{font-size:22px;font-style:italic;font-weight:bold}
+.num circle{fill:#2b67c9}
+.num text{fill:#fff;font-size:16px;font-weight:bold;text-anchor:middle}
+/* клавиатура и конструктор */
+.exprline{font-size:28px;min-height:52px;border:2px solid #9db6e0;border-radius:10px;background:#fff;padding:6px 12px;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.exprline .cursor{display:inline-block;width:2px;height:30px;background:#2b67c9;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keys button{font:inherit;font-size:24px;min-width:52px;padding:6px 10px;border:2px solid #9db6e0;border-radius:10px;background:#fff;color:#1d4f9e;cursor:pointer}
+.keys button.op{background:#fff8d6}
+.builder{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr);gap:14px;align-items:start}
+@media(max-width:760px){.builder{grid-template-columns:1fr}}
+.elist{font-size:22px;margin:6px 0}
+.elist div{padding:3px 0}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.addrow select{font-family:inherit;font-size:22px;padding:4px 8px;border:2px solid #9db6e0;border-radius:8px}
+.typebtns{display:flex;flex-wrap:wrap;gap:6px}
+.typebtns button,.addrow button.sec2{font:inherit;font-size:19px;padding:6px 12px;border:2px solid #9db6e0;border-radius:10px;background:#fff;color:#1d4f9e;cursor:pointer}
+.typebtns button.sel{background:#ffe680;border-color:#d9a400;color:#1f2a3d}
+.forest svg{display:block;margin:4px auto;max-width:100%;height:auto}
+.note{color:var(--muted);font-size:18px}
+.warnline{color:#92400e;font-size:18px;min-height:22px}
+/* результаты */
+table.res{border-collapse:collapse;font-size:20px;margin:10px 0;background:#fff}
+table.res td,table.res th{border:2px solid var(--line);padding:6px 12px;text-align:left}
+table.res th{background:#eef4ff}
+table.res td.c{text-align:center}
+.yes{color:#15803d;font-weight:bold}
+.no{color:#b45309;font-weight:bold}
+.grade{font-size:30px;margin:14px 0}
+.grade b{font-size:42px;color:#1d4ed8}
+.sendst{margin-top:12px;font-size:20px;padding:8px 12px;border-radius:10px;background:#eef4ff;border:2px solid var(--line)}
+.sendst.ok{background:#f0fdf4;border-color:var(--okb)}
+.sendst.err{background:#fff7e0;border-color:#f5b942}
+.warn{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fff7e0;border:2px solid #f5b942;border-radius:12px;padding:12px 18px;font-size:20px;z-index:20;box-shadow:0 4px 16px #0002;max-width:92vw;display:none}
+.warn.show{display:block}
+@media (max-width:600px){body{font-size:18px}.expr{font-size:23px}.who input{width:170px}header{position:static}}
+</style>
+</head>
+<body spellcheck="false">
+<header>
+ <h1>СОР «Логические основы компьютера»</h1>
+ <span class="notation">Элементы:
+  <button data-not="gost" class="active">ГОСТ (&amp;, 1, =1)</button>
+  <button data-not="sign">Знаками</button></span>
+ <div class="who">
+  <label for="fio">Фамилия, имя</label><input id="fio" autocomplete="off" spellcheck="false">
+  <label for="cls">Класс</label><select id="cls"><option value="">—</option><option>9А</option><option>9Б</option><option>9В</option></select>
+ </div>
+</header>
+<main></main>
+<div class="warn" id="warn"></div>
+
+<script>
+/* ===================== утилиты ===================== */
+const $=s=>document.querySelector(s);
+const R=n=>Math.floor(Math.random()*n);
+const pick=a=>a[R(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const XO=s=>String(s).replace(/⊕/g,'<span class="xo">⊕</span>');
+const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
+
+/* ===================== логические выражения (задания 1, 2) ===================== */
+const OPE={not:{s:'¬'},and:{s:'∧',p:2,f:(a,b)=>a&b},or:{s:'∨',p:3,f:(a,b)=>a|b},xor:{s:'⊕',p:3,f:(a,b)=>a^b},
+  imp:{s:'→',p:4,f:(a,b)=>(1-a)|b},eq:{s:'↔',p:5,f:(a,b)=>a===b?1:0}};
+const EBIN=['and','or','xor','imp','eq'];
+function ev(n,env){if(n.t==='v')return env[n.name];if(n.t==='n')return 1-ev(n.a,env);return OPE[n.op].f(ev(n.a,env),ev(n.b,env));}
+function shapeE(nb,leaf){if(nb===0)return leaf();const k=R(nb);const a=shapeE(k,leaf);const b=shapeE(nb-1-k,leaf);return {t:'b',op:null,a,b};}
+function nodesE(e,out=[]){if(e.t==='n')nodesE(e.a,out);if(e.t==='b'){nodesE(e.a,out);nodesE(e.b,out);}out.push(e);return out;}
+function wrapNots(e,targets){const w=n=>{if(n.t==='b'){n.a=w(n.a);n.b=w(n.b);}return targets.has(n)?{t:'n',a:n}:n;};return w(e);}
+function assignIds(e){let id=0;(function w(n){if(n.t!=='v')n.id=id++;if(n.a)w(n.a);if(n.b)w(n.b);})(e);return id;}
+function tok(n){
+ const wrap=a=>[{k:'('},...a,{k:')'}];
+ if(n.t==='v')return [{k:'v',s:n.name}];
+ if(n.t==='n'){const inner=tok(n.a);return [{k:'op',op:'not',id:n.id},...(n.a.t==='b'?wrap(inner):inner)];}
+ let L=tok(n.a),Rt=tok(n.b);const p=OPE[n.op].p;
+ if(n.a.t==='b'){const pa=OPE[n.a.op].p;if(pa>p||(pa===p&&(n.a.op!==n.op||n.op==='imp'||n.op==='eq')))L=wrap(L);}
+ if(n.b.t==='b'){if(OPE[n.b.op].p>=p)Rt=wrap(Rt);}
+ return [...L,{k:'op',op:n.op,id:n.id},...Rt];
+}
+const strE=tk=>tk.map(t=>t.k==='v'?t.s:t.k==='op'?(t.op==='not'?'¬':` ${OPE[t.op].s} `):t.k).join('');
+const htmlE=tk=>'<span class="f">'+XO(strE(tk))+'</span>';
+function nest(tokens){let i=0;function lvl(){const items=[];while(i<tokens.length){const t=tokens[i++];if(t.k==='(')items.push({k:'g',items:lvl()});else if(t.k===')')return items;else items.push(t);}return items;}return lvl();}
+function levelOrder(items){
+ const res=[],done=new Set();
+ const isNot=j=>items[j]&&items[j].k==='op'&&items[j].op==='not'&&!done.has(j);
+ items.forEach((it,i)=>{if(it.k==='g'){res.push(...levelOrder(it.items));let j=i-1;while(isNot(j)){res.push(items[j].id);done.add(j);j--;}}});
+ items.forEach((it,i)=>{if(it.k==='v'){let j=i-1;while(isNot(j)){res.push(items[j].id);done.add(j);j--;}}});
+ [['and'],['or','xor'],['imp'],['eq']].forEach(cl=>items.forEach(it=>{if(it.k==='op'&&cl.includes(it.op))res.push(it.id);}));
+ return res;
+}
+const canon=tokens=>levelOrder(nest(tokens));
+function usedVars(e){const s=new Set();(function w(x){if(x.t==='v')s.add(x.name);if(x.a)w(x.a);if(x.b)w(x.b);})(e);return [...s].sort();}
+function envs(vars){const n=vars.length,res=[];for(let r=0;r<(1<<n);r++){const e={};vars.forEach((v,j)=>e[v]=(r>>(n-1-j))&1);res.push(e);}return res;}
+const vecE=(e,vars)=>envs(vars).map(en=>ev(e,en)).join('');
+/* столбцы таблицы истинности в порядке выполнения операций */
+function analyze(e){
+ const nodes={};(function w(x){if(x.t!=='v')nodes[x.id]=x;if(x.a)w(x.a);if(x.b)w(x.b);})(e);
+ const cols=canon(tok(e)).map(id=>{const x=nodes[id];const tk=tok(x);return {node:x,id,key:strE(tk),html:htmlE(tk)};});
+ if(new Set(cols.map(c=>c.key)).size!==cols.length)return null;
+ cols.forEach(c=>{c.deps=[c.node.a,c.node.b].filter(z=>z&&z.t!=='v').map(z=>cols.find(cc=>cc.id===z.id).key);});
+ return cols;
+}
+/* имена листьев: все переменные встречаются, у одного элемента нет двух одинаковых переменных */
+function nameLeavesE(e,vars){
+ const leaves=nodesE(e).filter(x=>x.t==='v');
+ for(let t=0;t<200;t++){
+  leaves.forEach(l=>l.name=pick(vars));
+  if(!vars.every(v=>leaves.some(l=>l.name===v)))continue;
+  if(nodesE(e).some(b=>b.t==='b'&&b.a.t==='v'&&b.b.t==='v'&&b.a.name===b.b.name))continue;
+  return true;
+ }
+ return false;
+}
+
+/* ===================== логические схемы (задания 3, 4) ===================== */
+const OPS={
+ AND:{n:2,gost:'&',word:'И',f:(a,b)=>a&b,sign:'∧',prec:2},
+ OR:{n:2,gost:'1',word:'ИЛИ',f:(a,b)=>a|b,sign:'∨',prec:1},
+ XOR:{n:2,gost:'=1',word:'XOR',f:(a,b)=>a^b,sign:'⊕',prec:1},
+ NOT:{n:1,gost:'1',word:'НЕ',f:a=>1-a,sign:'¬',prec:3}
+};
+const BIN=['AND','OR','XOR'];
+const ENAME={AND:'И (конъюнктор)',OR:'ИЛИ (дизъюнктор)',NOT:'НЕ (инвертор)',XOR:'Исключающее ИЛИ'};
+const SHORT={AND:'И',OR:'ИЛИ',NOT:'НЕ',XOR:'искл. ИЛИ'};
+let NOTATION='gost';
+const sym=op=>NOTATION==='gost'?OPS[op].gost:(NOTATION==='sign'?OPS[op].sign:OPS[op].word);
+const invCircle=op=>op==='NOT'&&NOTATION==='gost';
+const L=name=>({t:'in',name});
+const Gt=(op,...ch)=>({t:'g',op,ch});
+function evalT(n,env){if(n.t==='in')return env[n.name];return OPS[n.op].f(...n.ch.map(c=>evalT(c,env)));}
+function allGates(n,out=[]){if(n.t==='g'){n.ch.forEach(c=>allGates(c,out));out.push(n);}return out;}
+function allLeaves(n,out=[]){if(n.t==='in')out.push(n);else n.ch.forEach(c=>allLeaves(c,out));return out;}
+const LEAF=46,PIN=23,GW=58,COLW=150,LX=74,TOP=56;
+function layoutTree(root){
+ let row=0,id=0;
+ (function rec(n){n.id=id++;
+  if(n.t==='in'){n.y=TOP+row*LEAF;row++;n.depth=0;n.outY=n.y;return;}
+  n.ch.forEach(rec);
+  n.depth=1+Math.max(...n.ch.map(c=>c.depth));
+  n.cy=n.ch.length===1?n.ch[0].outY:(n.ch[0].outY+n.ch[1].outY)/2;n.outY=n.cy;
+ })(root);
+ root.rows=row;return root;
+}
+const gLeft=c=>LX+64+(c-1)*COLW;
+function outX(n){if(n.t==='in')return LX;return gLeft(n.depth)+GW+(invCircle(n.op)?12:0);}
+/* opt: {leafMode:'label'|'value', env, cells:{id:{v}}, outLabel, nums, scale} */
+function drawTree(root,opt){
+ const D=root.depth,endX=gLeft(D)+GW+12+80;
+ const H=TOP+(root.rows-1)*LEAF+50,env=opt.env||{};
+ let s='';
+ (function wires(n){
+  if(n.t==='in')return;
+  n.ch.forEach((c,i)=>{
+   const pinY=n.ch.length===1?n.cy:n.cy+(i?PIN:-PIN),pinX=gLeft(n.depth);
+   const ox=outX(c),oy=c.outY;let d;
+   if(Math.abs(oy-pinY)<0.5)d=`M${ox},${oy}H${pinX}`;
+   else{const ex=pinX-(n.ch.length===1?24:(i?18:32));d=`M${ox},${oy}H${ex}V${pinY}H${pinX}`;}
+   s+=`<path class="w" d="${d}"/>`;wires(c);
+  });
+ })(root);
+ s+=`<path class="w" d="M${outX(root)},${root.outY}H${endX-20}"/>`;
+ for(const g of allGates(root)){
+  const hh=g.ch.length===1?46:70,x=gLeft(g.depth),y=g.cy-hh/2;
+  s+=`<rect class="gbox" x="${x}" y="${y}" width="${GW}" height="${hh}" rx="2"/><text class="gsym" x="${x+GW/2}" y="${y+28}">${sym(g.op)}</text>`;
+  if(invCircle(g.op))s+=`<circle class="ginv" cx="${x+GW+6}" cy="${g.cy}" r="6"/>`;
+  if(opt.nums&&g.num){const bx=outX(g)+16,by=g.outY-20;s+=`<g class="num"><circle cx="${bx}" cy="${by}" r="12"/><text x="${bx}" y="${by+5.5}">${g.num}</text></g>`;}
+  if(opt.cells&&opt.cells[g.id]){const c=opt.cells[g.id],cx=outX(g)+8,cy=g.outY-44;
+   s+=`<rect class="cell${c.st?' '+c.st:''}" ${c.st?'':'data-act="cell"'} data-id="${g.id}" x="${cx}" y="${cy}" width="34" height="34" rx="5"/><text class="ctext" x="${cx+17}" y="${cy+25}">${c.v==null?'':c.v}</text>`;
+   if(c.st==='bad')s+=`<text class="corr" x="${cx+40}" y="${cy+24}">${c.corr}</text>`;}
+ }
+ for(const lf of allLeaves(root)){
+  const y=lf.y;
+  if(opt.leafMode==='value'){s+=`<text class="given" x="${LX-24}" y="${y-8}" text-anchor="middle">${env[lf.name]}</text><path class="w" d="M${LX-44},${y}H${LX}"/>`;}
+  else s+=`<text class="lbl" x="${LX-12}" y="${y+8}" text-anchor="end">${lf.name}</text>`;
+ }
+ if(opt.outLabel)s+=`<text class="lbl" x="${endX-12}" y="${root.outY+8}">${opt.outLabel}</text>`;
+ const W=endX+(opt.outLabel?20:0);
+ return `<svg class="${NOTATION}" viewBox="0 0 ${W} ${H}" width="${Math.round(W*(opt.scale||1))}">${s}</svg>`;
+}
+function exprStr(n,parent,isRight){
+ if(n.t==='in')return n.name;
+ if(n.op==='NOT'){const c=n.ch[0];return '¬'+(c.t==='in'||c.op==='NOT'?exprStr(c):'('+exprStr(c)+')');}
+ const s=exprStr(n.ch[0],n,false)+' '+OPS[n.op].sign+' '+exprStr(n.ch[1],n,true);
+ if(parent&&parent.op!=='NOT'){const pp=OPS[parent.op].prec,cp=OPS[n.op].prec;
+  if(cp<pp||(cp===pp&&(isRight||n.op!==parent.op)))return '('+s+')';}
+ return s;
+}
+const CIRC=['','①','②','③','④','⑤','⑥','⑦'];
+function opCount(t){const c={AND:0,OR:0,XOR:0,NOT:0};allGates(t).forEach(g=>c[g.op]++);return JSON.stringify(c);}
+function leafCount(t){const c={};allLeaves(t).forEach(l=>c[l.name]=(c[l.name]||0)+1);return Object.keys(c).sort().map(k=>k+c[k]).join(',');}
+function varsOf(t){return [...new Set(allLeaves(t).map(l=>l.name))].sort();}
+function sameFn(a,b){const vs=[...new Set([...varsOf(a),...varsOf(b)])];
+ for(let m=0;m<(1<<vs.length);m++){const env={};vs.forEach((v,k)=>env[v]=(m>>k)&1);if(evalT(a,env)!==evalT(b,env))return false;}return true;}
+function sameScheme(a,b){return sameFn(a,b)&&opCount(a)===opCount(b)&&leafCount(a)===leafCount(b);}
+function parseToks(tk){
+ let i=0;const peek=()=>tk[i];
+ function pOr(){let l=pAnd();while(peek()==='∨'||peek()==='⊕'){const op=tk[i++];l=Gt(op==='∨'?'OR':'XOR',l,pAnd());}return l;}
+ function pAnd(){let l=pNot();while(peek()==='∧'){i++;l=Gt('AND',l,pNot());}return l;}
+ function pNot(){if(peek()==='¬'){i++;return Gt('NOT',pNot());}return pAtom();}
+ function pAtom(){const t=tk[i];
+  if(t==='('){i++;const e=pOr();if(tk[i]!==')')throw 'нет «)»';i++;return e;}
+  if(/^[A-Z]$/.test(t||'')){i++;return L(t);}
+  throw 'ошибка';}
+ if(!tk.length)throw 'пусто';
+ const e=pOr();if(i<tk.length)throw 'лишний символ';return e;
+}
+const refName=r=>r[0]==='#'?CIRC[+r.slice(1)+1]:r;
+function elemExpr(e){return e.op==='NOT'?'¬'+refName(e.ins[0]):refName(e.ins[0])+' '+OPS[e.op].sign+' '+refName(e.ins[1]);}
+function elemsToTree(elems,k){const e=elems[k];const n=Gt(e.op,...e.ins.map(r=>r[0]==='#'?elemsToTree(elems,+r.slice(1)):L(r)));n.num=k+1;return n;}
+function drawElems(elems){
+ if(!elems.length)return '<p class="note" style="text-align:center">Здесь появится схема</p>';
+ const used=new Set();elems.forEach(e=>e.ins.forEach(r=>{if(r[0]==='#')used.add(+r.slice(1));}));
+ let s='';
+ elems.forEach((e,k)=>{if(used.has(k))return;
+  s+=drawTree(layoutTree(elemsToTree(elems,k)),{leafMode:'label',nums:true,outLabel:k===elems.length-1?'F':null,scale:1});});
+ return s;
+}
+function reachable(elems){const seen=new Set();(function go(k){if(seen.has(k))return;seen.add(k);elems[k].ins.forEach(r=>{if(r[0]==='#')go(+r.slice(1));});})(elems.length-1);return seen;}
+/* схема из 3 элементов: НЕ + два разных двухвходовых, входы A, B, C по одному разу */
+function genScheme3(){
+ const vars=shuffle(['A','B','C']);let li=0;
+ const mk=nb=>{if(nb===0)return L(vars[li++]);const k=R(nb);const a=mk(k);const b=mk(nb-1-k);return Gt(null,a,b);};
+ let t=mk(2);const ops=shuffle(BIN.slice());allGates(t).forEach((g,j)=>g.op=ops[j]);
+ const nodes=[];(function w(n){if(n.t==='g')n.ch.forEach(w);nodes.push(n);})(t);
+ const target=pick(nodes);
+ const wrap=n=>{if(n.t==='g')n.ch=n.ch.map(wrap);return n===target?Gt('NOT',n):n;};
+ return wrap(t);
+}
+
+/* ===================== элементы ввода ===================== */
+function bitSel(item,key='ans'){
+ const s=h('select','pick','<option value="">–</option><option value="0">0</option><option value="1">1</option>');
+ if(item[key]!=null)s.value=String(item[key]);
+ s.onchange=()=>{item[key]=s.value===''?null:+s.value;};
+ return s;
+}
+function numSel(item,max,min=1){
+ let o='<option value="">–</option>';for(let i=min;i<=max;i++)o+=`<option value="${i}">${i}</option>`;
+ const s=h('select','pick',o);if(item.ans!=null)s.value=String(item.ans);
+ s.onchange=()=>{item.ans=s.value===''?null:+s.value;};return s;
+}
+function optSel(item,opts,cls){
+ const s=h('select','pick '+(cls||''),'<option value="">–</option>'+opts.map(o=>`<option value="${esc(o.v)}">${o.t}</option>`).join(''));
+ if(item.ans!=null)s.value=item.ans;
+ s.onchange=()=>{item.ans=s.value===''?null:s.value;};return s;
+}
+
+/* ===================== ЗАДАНИЕ 1. Значения выражений (9.2.1.1) ===================== */
+/* 5 выражений по 3 операции: одна ¬ и две разные двухместные; каждая из 5 двухместных операций встречается ровно 2 раза */
+function genT1(){
+ for(let att=0;att<20000;att++){
+  let env;do{env={A:R(2),B:R(2),C:R(2)};}while(env.A===env.B&&env.B===env.C);
+  let slots;
+  for(let g=0;g<100;g++){slots=shuffle([...EBIN,...EBIN]);let ok=true;for(let i=0;i<10;i+=2)if(slots[i]===slots[i+1])ok=false;if(ok)break;slots=null;}
+  if(!slots)continue;
+  const items=[];
+  for(let i=0;i<5;i++){
+   const vars=shuffle(['A','B','C']);let li=0;
+   let e=shapeE(2,()=>({t:'v',name:vars[li++]}));
+   e.op=null;const bins=nodesE(e).filter(x=>x.t==='b');bins.forEach((b,j)=>b.op=slots[2*i+j]);
+   const cand=nodesE(e);const tgt=pick(cand);const rootNot=tgt===e,leafNot=tgt.t==='v';
+   e=wrapNots(e,new Set([tgt]));assignIds(e);
+   const tk=tok(e);const s=strE(tk);
+   items.push({e,str:s,html:htmlE(tk),br:s.includes('('),rootNot,leafNot,correct:ev(e,env),ans:null});
+  }
+  if(new Set(items.map(x=>x.str)).size<5)continue;
+  if(items.filter(x=>x.br).length<2||items.filter(x=>!x.br).length<2)continue;
+  if(items.filter(x=>x.rootNot).length>1||items.filter(x=>x.leafNot).length>3)continue;
+  const ones=items.filter(x=>x.correct).length;if(ones<2||ones>3)continue;
+  return {env,items};
+ }
+}
+
+/* ===================== ЗАДАНИЕ 2. Таблицы истинности (9.2.1.2) ===================== */
+/* 2.1: 3 переменные, 4 или 5 операций, одна переменная встречается дважды */
+function genT2a(){
+ for(let att=0;att<5000;att++){
+  const m=4+R(2),nn=m-3;
+  let e=shapeE(3,()=>({t:'v',name:'?'}));
+  if(!nameLeavesE(e,['A','B','C']))continue;
+  nodesE(e).filter(x=>x.t==='b').forEach(b=>b.op=pick(EBIN));
+  const nodes=nodesE(e);const tg=new Set();while(tg.size<nn)tg.add(pick(nodes));
+  e=wrapNots(e,tg);
+  if(assignIds(e)!==m)continue;
+  const tk=tok(e);
+  return {e,m,html:htmlE(tk),rows:{ans:null},cols:{ans:null},cRows:8,cCols:3+m};
+ }
+}
+/* 2.2: 2 переменные, 3 операции (¬ и две разные двухместные, среди них →, ↔ или ⊕) */
+function genT2b(){
+ const HARD=['imp','eq','xor'];
+ for(let att=0;att<10000;att++){
+  let e=shapeE(2,()=>({t:'v',name:'?'}));
+  if(!nameLeavesE(e,['A','B']))continue;
+  const ops=shuffle(EBIN.slice()).slice(0,2);if(!ops.some(o=>HARD.includes(o)))continue;
+  nodesE(e).filter(x=>x.t==='b').forEach((b,j)=>b.op=ops[j]);
+  e=wrapNots(e,new Set([pick(nodesE(e))]));assignIds(e);
+  const cols=analyze(e);if(!cols)continue;
+  const v=vecE(e,['A','B']);if(['0000','1111','0011','0101','1100','1010'].includes(v))continue;
+  const cv=cols.map(c=>vecE(c.node,['A','B']));if(new Set(cv).size<cols.length)continue;
+  const tk=tok(e);const t={e,vars:['A','B'],cols,html:htmlE(tk)};
+  t.options=makeOptions(t);if(t.options.length<cols.length+2)continue;
+  return t;
+ }
+}
+function makeOptions(t){
+ const correct=new Set(t.cols.map(c=>c.key)),cand=new Set();
+ t.cols.forEach(c=>{
+  const x=c.node;
+  if(x.t==='b')EBIN.filter(o=>o!==x.op).forEach(o=>cand.add(strE(tok({...x,op:o}))));
+  else if(x.a.t==='v')t.vars.filter(v=>v!==x.a.name).forEach(v=>cand.add('¬'+v));
+  else cand.add(strE(tok({t:'n',a:{...x.a,op:pick(EBIN.filter(o=>o!==x.a.op))},id:x.id})));
+ });
+ const wrong=shuffle([...cand].filter(k=>!correct.has(k))).slice(0,2);
+ return shuffle([...correct,...wrong]);
+}
+function tableEl(t){
+ const E=envs(t.vars),ui=t.ui||(t.ui={vars:E.map(()=>t.vars.map(()=>({ans:null}))),heads:t.cols.map(()=>({ans:null})),vals:E.map(()=>t.cols.map(()=>({ans:null})))});
+ const tb=h('table','tt');const hr=h('tr');
+ t.vars.forEach(v=>hr.appendChild(h('th','var',v)));
+ t.cols.forEach((c,i)=>{const th=h('th',(i===0?'sep ':'')+(i===t.cols.length-1?'res':''));
+  th.appendChild(optSel(ui.heads[i],t.options.map(k=>({v:k,t:XO(k)})),'hd'));hr.appendChild(th);});
+ tb.appendChild(hr);
+ E.forEach((_,r)=>{
+  const tr=h('tr');
+  t.vars.forEach((v,j)=>{const td=h('td');td.appendChild(bitSel(ui.vars[r][j]));tr.appendChild(td);});
+  t.cols.forEach((c,i)=>{const td=h('td',(i===0?'sep ':'')+(i===t.cols.length-1?'res':''));td.appendChild(bitSel(ui.vals[r][i]));tr.appendChild(td);});
+  tb.appendChild(tr);
+ });
+ const w=h('div','twrap');w.appendChild(tb);return w;
+}
+function checkTable(t){
+ const ui=t.ui;
+ /* наборы: заполнены и все разные (порядок строк любой) */
+ const keys=ui.vars.map(row=>row.some(x=>x.ans==null)?null:row.map(x=>x.ans).join(''));
+ const setsOk=keys.every(k=>k!==null)&&new Set(keys).size===keys.length;
+ const rowEnv=ui.vars.map((row,r)=>{if(keys[r]===null)return null;const e={};t.vars.forEach((v,j)=>e[v]=row[j].ans);return e;});
+ /* заголовки: каждая операция на своём месте, все нужные ей столбцы — левее */
+ const pos={};ui.heads.forEach((x,i)=>{if(x.ans!=null&&pos[x.ans]===undefined)pos[x.ans]=i;});
+ const headsOk=ui.heads.every((x,i)=>{const col=t.cols.find(c=>c.key===x.ans);return !!col&&pos[x.ans]===i&&col.deps.every(d=>pos[d]!==undefined&&pos[d]<i);});
+ const used=ui.heads.map((x,i)=>t.cols.find(c=>c.key===x.ans)||t.cols[i]);
+ const last=t.cols.length-1;
+ const colOk=i=>ui.vals.every((row,r)=>rowEnv[r]!=null&&row[i].ans===ev(i===last?t.e:used[i].node,rowEnv[r]));
+ let midOk=true;for(let i=0;i<last;i++)if(!colOk(i))midOk=false;
+ const seen=new Set(),rowOk=keys.map(k=>{if(k===null||seen.has(k))return false;seen.add(k);return true;});
+ const headOk=ui.heads.map((x,i)=>{const col=t.cols.find(c=>c.key===x.ans);return !!col&&pos[x.ans]===i&&col.deps.every(d=>pos[d]!==undefined&&pos[d]<i);});
+ const corrAt=(r,i)=>rowEnv[r]==null?null:ev(i===last?t.e:used[i].node,rowEnv[r]);
+ return {setsOk,headsOk,midOk,fOk:colOk(last),rowOk,headOk,corrAt};
+}
+function unansTable(t){if(!t.ui)return 0;let u=0;const c=a=>a.forEach(x=>{if(x.ans==null)u++;});t.ui.vars.forEach(c);c(t.ui.heads);t.ui.vals.forEach(c);return u;}
+
+/* ===================== ЗАДАНИЕ 3. Логические элементы (9.3.2.1) ===================== */
+const COMBOS=[[0,0],[0,1],[1,0],[1,1]];
+function genT3(){
+ for(let att=0;att<500;att++){
+  const [p,q,r]=shuffle(BIN.slice());
+  const a={op:p,ans:null,opts:shuffle(['AND','OR','NOT','XOR'])};
+  const v=R(2);const b={op:q,v,sel:[],corr:COMBOS.map((c,i)=>OPS[q].f(...c)===v?i:-1).filter(i=>i>=0)};
+  const S3=[()=>Gt(r,Gt('NOT',L('A')),L('B')),()=>Gt('NOT',Gt(r,L('A'),L('B'))),()=>Gt(r,L('A'),Gt('NOT',L('B'))) ];
+  const t3=layoutTree(pick(S3)());const env3={A:R(2),B:R(2)};
+  const [s1,s2]=shuffle(BIN.slice());
+  const t4=layoutTree(R(2)?Gt(s1,Gt(s2,L('A'),L('B')),L('C')):Gt(s1,L('A'),Gt(s2,L('B'),L('C'))));
+  let env4;do{env4={A:R(2),B:R(2),C:R(2)};}while(env4.A===env4.B&&env4.B===env4.C);
+  const cells=(t,env)=>{const c={};allGates(t).forEach(g=>c[g.id]={v:null,corr:evalT(g,env)});return c;};
+  const c={t:t3,env:env3,cells:cells(t3,env3)},d={t:t4,env:env4,cells:cells(t4,env4)};
+  /* ответы не должны быть все одинаковыми */
+  const all=[...Object.values(c.cells),...Object.values(d.cells)].map(x=>x.corr);
+  if(all.every(x=>x===all[0]))continue;
+  return {a,b,c,d};
+ }
+}
+
+/* ===================== ЗАДАНИЕ 4. Схемы и выражения (9.3.2.2) ===================== */
+function genT4(){
+ for(let att=0;att<5000;att++){
+  const items=[];
+  for(let k=0;k<4;k++){
+   let t,s,ok=false;
+   for(let g=0;g<300&&!ok;g++){
+    t=genScheme3();s=exprStr(t);
+    if(k<3)ok=s.includes('(');
+    else ok=!s.includes('(')&&t.op!=='NOT'&&t.ch[1].t==='g'&&t.ch[1].op!=='NOT';
+   }
+   if(!ok)break;
+   items.push({t:layoutTree(t),expr:s});
+  }
+  if(items.length<4)continue;
+  if(new Set(items.map(x=>x.expr)).size<4)continue;
+  const used=new Set();items.forEach(x=>allGates(x.t).forEach(g=>used.add(g.op)));
+  if(!BIN.every(o=>used.has(o)))continue;
+  /* позиция ¬ в двух схемах 4.1–4.2 разная (над переменной / над элементом) */
+  const notOnVar=x=>allGates(x.t).some(g=>g.op==='NOT'&&g.ch[0].t==='in');
+  if(notOnVar(items[0])===notOnVar(items[1]))continue;
+  return {
+   w:items.slice(0,2).map(x=>({t:x.t,expr:x.expr,vars:varsOf(x.t),toks:[]})),
+   b:items.slice(2).map(x=>({t:x.t,expr:x.expr,vars:varsOf(x.t),elems:[],type:null,ins:['',''],msg:''}))
+  };
+ }
+}
+const KEYS2=['¬','∧','∨','⊕','(',')'];
+const fmtToks=toks=>toks.map(t=>['∧','∨','⊕'].includes(t)?' '+t+' ':t).join('');
+
+/* ===================== описание заданий ===================== */
+const TASKS=[
+ {key:'t1',title:'Значения логических выражений',goal:'9.2.1.1',max:5,
+  instr:'Вычислите значения выражений при заданных значениях переменных (1 — истина, 0 — ложь).',
+  sub:'Порядок действий: ( ), ¬, ∧, затем ∨ и ⊕ (слева направо), →, ↔.',
+  crit:[['1.1–1.5','вычисляет значение логического выражения, соблюдая порядок выполнения операций','по 1 баллу',5]]},
+ {key:'t2',title:'Таблица истинности',goal:'9.2.1.2',max:5,
+  instr:'2.1. Определите размер таблицы истинности. 2.2. Постройте таблицу истинности.',
+  sub:'',
+  crit:[['2.1','определяет количество столбцов и строк таблицы истинности','1',1],
+        ['2.2','записывает все наборы значений переменных (строки не повторяются)','1',1],
+        ['2.3','выбирает заголовки столбцов в порядке выполнения операций','1',1],
+        ['2.4','вычисляет значения промежуточных столбцов','1',1],
+        ['2.5','вычисляет значения выражения F','1',1]]},
+ {key:'t3',title:'Логические элементы',goal:'9.3.2.1',max:4,
+  instr:'Ответьте на вопросы о работе логических элементов.',
+  sub:'Сигнал в схеме идёт слева направо. Чтобы записать сигнал, нажимайте на квадратик: 0 → 1 → пусто.',
+  crit:[['3.1','определяет логический элемент по таблице истинности','1',1],
+        ['3.2','определяет сигналы на входах, при которых элемент выдаёт заданный сигнал','1',1],
+        ['3.3','определяет сигналы на выходах элементов схемы с инвертором','1',1],
+        ['3.4','определяет сигналы на выходах элементов схемы из двух элементов','1',1]]},
+ {key:'t4',title:'Логические схемы',goal:'9.3.2.2',max:4,
+  instr:'4.1–4.2. Запишите выражение по схеме. 4.3–4.4. Постройте схему по выражению.',
+  sub:'Последняя операция выражения — самый правый элемент схемы, его выход — F.',
+  crit:[['4.1–4.2','записывает логическое выражение по логической схеме','по 1 баллу',2],
+        ['4.3–4.4','строит логическую схему по логическому выражению','по 1 баллу',2]]}
+];
+const MAX=TASKS.reduce((a,t)=>a+t.max,0);
+
+/* ===================== отрисовка заданий ===================== */
+function renderT1(box,S){
+ box.appendChild(h('div','envline','Значения переменных: <span class="f"><b>'+Object.entries(S.env).map(([k,v])=>`${k} = ${v}`).join(',&nbsp;&nbsp; ')+'</b></span>'));
+ S.items.forEach((it,k)=>{
+  const row=h('div','row');row.appendChild(h('span','num qn',`1.${k+1}`));
+  row.appendChild(h('span','expr',it.html));row.appendChild(h('span','eqs','='));row.appendChild(bitSel(it));box.appendChild(row);
+ });
+}
+function renderT2(box,S){
+ const a=S.a,c1=h('div','card');
+ c1.appendChild(h('div','',`<span class="qn">2.1.</span> Сколько столбцов и сколько строк (наборов значений переменных) будет в таблице истинности для выражения`));
+ c1.appendChild(h('div','bigexpr',`F = ${a.html}`));
+ const fl=h('div','fields');
+ const l2=h('label','','Столбцов:');l2.appendChild(numSel(a.cols,12));fl.appendChild(l2);
+ const l1=h('label','','Строк:');l1.appendChild(numSel(a.rows,16));fl.appendChild(l1);
+ c1.appendChild(fl);c1.appendChild(h('div','note','Строку заголовка не считаем.'));box.appendChild(c1);
+ const t=S.b,c2=h('div','card');
+ c2.appendChild(h('div','',`<span class="qn">2.2.</span> Постройте таблицу истинности: заполните наборы значений переменных, выберите заголовки столбцов в порядке выполнения операций и вычислите значения.`));
+ c2.appendChild(h('div','bigexpr',`F = ${t.html}`));
+ c2.appendChild(tableEl(t));
+ c2.appendChild(h('div','note','Наборы удобно записывать в порядке двоичного счёта: 00, 01, 10, 11. Последний столбец — значение F.'));
+ box.appendChild(c2);
+}
+function drawT3card(k){
+ const S=ctrl.S.t3,el=$('#t3c'+k);
+ if(k==='a'){const a=S.a;
+  el.innerHTML=`<div><span class="qn">3.1.</span> Какому логическому элементу соответствует таблица истинности?</div>
+   <div class="qv"><table class="tt"><tr><th>A</th><th>B</th><th>F</th></tr>${COMBOS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${OPS[a.op].f(...r)}</b></td></tr>`).join('')}</table></div>`;
+  const d=h('div','');d.style.textAlign='center';d.style.marginTop='8px';d.appendChild(optSel(a,a.opts.map(o=>({v:o,t:ENAME[o]})),'wide'));el.appendChild(d);
+ }else if(k==='b'){const b=S.b;
+  el.innerHTML=`<div><span class="qn">3.2.</span> При каких сигналах на входах <b class="vin">A</b> и <b class="vin">B</b> элемент <b>«${ENAME[b.op]}»</b> выдаёт на выходе <b>${b.v}</b>? Отметьте <b>все</b> подходящие варианты.</div>
+   <div class="opts">${COMBOS.map((c,i)=>`<button class="opt${b.sel.includes(i)?' sel':''}" data-ab="${i}"><b>A</b> = ${c[0]}, <b>B</b> = ${c[1]}</button>`).join('')}</div>`;
+ }else{const s=S[k];
+  el.innerHTML=`<div><span class="qn">${k==='c'?'3.3':'3.4'}.</span> На входы схемы поданы сигналы. Запишите сигнал на выходе <b>каждого</b> элемента.</div>
+   <div class="svgw" data-sch="${k}">${drawTree(s.t,{leafMode:'value',env:s.env,cells:s.cells,scale:1.2})}</div>`;
+ }
+}
+function renderT3(box){
+ const g=h('div','grid2');
+ ['a','b','c','d'].forEach(k=>{const c=h('div','card');c.id='t3c'+k;g.appendChild(c);});
+ box.appendChild(g);
+}
+function drawT4w(i){
+ const x=ctrl.S.t4.w[i],el=$('#t4w'+i);
+ el.innerHTML=`<div><span class="qn">4.${i+1}.</span> Запишите логическое выражение, соответствующее схеме. Набирайте его кнопками.</div>
+  <div class="svgw">${drawTree(x.t,{leafMode:'label',outLabel:'F',scale:1.1})}</div>
+  <div class="exprline"><span style="white-space:pre">F = ${XO(fmtToks(x.toks))}</span><span class="cursor"></span></div>
+  <div class="keys">${x.vars.map(v=>`<button data-k="${v}">${v}</button>`).join('')}${KEYS2.map(k=>`<button class="op" data-k="${k}">${XO(k)}</button>`).join('')}<button data-k="BS">⌫</button><button data-k="CLR">Очистить</button></div>`;
+}
+function drawT4b(i){
+ const x=ctrl.S.t4.b[i],el=$('#t4b'+i);
+ const opts=['<option value="">вход…</option>',...x.vars.map(v=>`<option value="${v}">${v}</option>`),...x.elems.map((e,k)=>`<option value="#${k}">${CIRC[k+1]}</option>`)];
+ const sel=j=>`<select data-in="${j}">${opts.map(o=>o.replace(`value="${x.ins[j]}"`,`value="${x.ins[j]}" selected`)).join('')}</select>`;
+ const n=x.type?OPS[x.type].n:0;
+ el.innerHTML=`<div><span class="qn">4.${i+3}.</span> Постройте логическую схему для выражения</div>
+  <div class="bigexpr f">F = ${XO(x.expr)}</div>
+  <div class="builder"><div>
+   <b>Элементы схемы (в порядке выполнения операций):</b>
+   <div class="elist">${x.elems.length?x.elems.map((e,k)=>`<div>${CIRC[k+1]} = ${XO(elemExpr(e))} <span class="note">(${SHORT[e.op]})</span></div>`).join(''):'<span class="note">пока нет</span>'}</div>
+   <div class="note">Новый элемент ${CIRC[x.elems.length+1]||''}: выберите тип и входы</div>
+   <div class="typebtns">${['AND','OR','NOT','XOR'].map(op=>`<button data-type="${op}" class="${x.type===op?'sel':''}">${XO(sym(op))} — ${SHORT[op]}</button>`).join('')}</div>
+   ${x.type?`<div class="addrow">${n===1?'вход: '+sel(0):'входы: '+sel(0)+sel(1)}</div>`:''}
+   <div class="addrow"><button class="btn mini" data-add>Добавить элемент</button>${x.elems.length?'<button class="sec2" data-del>Удалить последний</button>':''}</div>
+   <div class="warnline">${x.msg||''}</div>
+  </div><div class="forest">${drawElems(x.elems)}</div></div>
+  <div class="note">Последний добавленный элемент — выход F; к нему должны быть подключены все остальные элементы.</div>`;
+}
+function renderT4(box){
+ [0,1].forEach(i=>{const c=h('div','card');c.id='t4w'+i;box.appendChild(c);});
+ [0,1].forEach(i=>{const c=h('div','card');c.id='t4b'+i;box.appendChild(c);});
+}
+function redrawSvgs(){
+ if(!inControl())return;
+ ['c','d'].forEach(drawT3card);[0,1].forEach(drawT4w);[0,1].forEach(drawT4b);
+}
+
+/* ===================== незаполненные ответы ===================== */
+function unans(key){
+ const S=ctrl.S;
+ if(key==='t1')return S.t1.items.filter(x=>x.ans==null).length;
+ if(key==='t2')return (S.t2.a.rows.ans==null)+(S.t2.a.cols.ans==null)+unansTable(S.t2.b);
+ if(key==='t3'){const s=S.t3;return (s.a.ans==null)+(s.b.sel.length===0)+[s.c,s.d].reduce((a,x)=>a+Object.values(x.cells).filter(c=>c.v==null).length,0);}
+ if(key==='t4'){const s=S.t4;return s.w.filter(x=>!x.toks.length).length+s.b.filter(x=>!x.elems.length).length;}
+}
+/* ===================== проверка ===================== */
+function checkAll(){
+ const S=ctrl.S,res={};
+ res.t1=S.t1.items.map((it,k)=>({n:`1.${k+1}`,ok:it.ans===it.correct}));
+ const tc=checkTable(S.t2.b);
+ res.t2=[{n:'2.1',ok:S.t2.a.rows.ans===S.t2.a.cRows&&S.t2.a.cols.ans===S.t2.a.cCols},
+  {n:'2.2',ok:tc.setsOk},{n:'2.3',ok:tc.headsOk},{n:'2.4',ok:tc.midOk},{n:'2.5',ok:tc.fOk}];
+ const s3=S.t3,cellsOk=x=>Object.values(x.cells).every(c=>c.v===c.corr);
+ res.t3=[{n:'3.1',ok:s3.a.ans===s3.a.op},{n:'3.2',ok:s3.b.sel.slice().sort().join()===s3.b.corr.slice().sort().join()},
+  {n:'3.3',ok:cellsOk(s3.c)},{n:'3.4',ok:cellsOk(s3.d)}];
+ const s4=S.t4;
+ res.t4=[...s4.w.map((x,i)=>{let ok=false;try{ok=sameScheme(parseToks(x.toks),x.t);}catch(e){}return {n:`4.${i+1}`,ok};}),
+  ...s4.b.map((x,i)=>{let ok=false;if(x.elems.length&&reachable(x.elems).size===x.elems.length)ok=sameScheme(elemsToTree(x.elems,x.elems.length-1),x.t);return {n:`4.${i+3}`,ok};})];
+ return res;
+}
+
+/* ===================== защита во время работы ===================== */
+let ctrl=null;
+const inControl=()=>!!(ctrl&&!ctrl.done);
+const fio=()=>$('#fio').value.trim(),cls=()=>$('#cls').value;
+function setWhoLocked(v){$('#fio').disabled=v;$('#cls').disabled=v;}
+function warn(text){const w=$('#warn');w.innerHTML=text+'<div style="text-align:right;margin-top:8px"><button class="btn mini" onclick="this.closest(\'.warn\').classList.remove(\'show\')">Понятно</button></div>';w.classList.add('show');}
+const fmtDur=ms=>{const s=Math.round(ms/1000),m=Math.floor(s/60);return m?`${m} мин ${String(s%60).padStart(2,'0')} с`:`${s} с`;};
+const hhmmss=t=>new Date(t).toLocaleTimeString('ru-RU');
+function goOut(){if(!inControl()||ctrl.outAt||ctrl.dialog)return;ctrl.outAt=Date.now();ctrl.leaves++;}
+function goIn(){
+ if(!inControl()||!ctrl.outAt)return;
+ const d=Date.now()-ctrl.outAt;ctrl.away+=d;ctrl.log.push(`${hhmmss(ctrl.outAt)} (${fmtDur(d)})`);ctrl.outAt=0;
+ warn(`Во время работы нельзя уходить со страницы.<br>Уход отмечен в результате (всего: <b>${ctrl.leaves}</b>, вне окна: <b>${fmtDur(ctrl.away)}</b>).`);
+}
+function closeOut(){if(ctrl&&ctrl.outAt){const d=Date.now()-ctrl.outAt;ctrl.away+=d;ctrl.log.push(`${hhmmss(ctrl.outAt)} (${fmtDur(d)})`);ctrl.outAt=0;}}
+function ask(text){if(ctrl)ctrl.dialog=true;const r=confirm(text);if(ctrl)setTimeout(()=>{ctrl.dialog=false;},300);return r;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)goOut();else if(document.hasFocus())goIn();});
+window.addEventListener('blur',goOut);
+window.addEventListener('focus',()=>{if(!document.hidden)goIn();});
+window.addEventListener('beforeunload',e=>{if(inControl()){e.preventDefault();e.returnValue='';}});
+document.addEventListener('contextmenu',e=>{if(inControl())e.preventDefault();});
+['copy','cut','paste'].forEach(ev=>document.addEventListener(ev,e=>{if(inControl()&&e.target.id!=='fio')e.preventDefault();}));
+document.addEventListener('keydown',e=>{
+ if(!inControl())return;
+ const k=e.key,c=e.ctrlKey||e.metaKey;
+ if(k==='F5'||k==='F12'||(c&&['r','R','к','К','u','U','г','Г','p','P','з','З','s','S','ы','Ы'].includes(k))||(c&&e.shiftKey&&['i','I','j','J','c','C','ш','Ш','о','О','с','С'].includes(k)))e.preventDefault();
+});
+
+/* ===================== экраны ===================== */
+function critTable(){
+ let s='<table class="crit"><tr><th>Задание</th><th>Цель обучения</th><th>Дескриптор (обучающийся…)</th><th>Балл</th></tr>';
+ TASKS.forEach((t,i)=>t.crit.forEach((c,j)=>{
+  s+=`<tr>${j===0?`<td rowspan="${t.crit.length}"><b>${i+1}. ${t.title}</b></td><td class="c" rowspan="${t.crit.length}">${t.goal}</td>`:''}<td><b>${c[0]}</b> — ${c[1]}</td><td class="c">${c[2]}</td></tr>`;
+ }));
+ return s+`<tr><th colspan="3" style="text-align:right">Всего</th><th>${MAX}</th></tr></table>`;
+}
+function showStart(){
+ ctrl=null;setWhoLocked(false);const main=$('main');main.innerHTML='';
+ main.appendChild(h('h2','','Суммативное оценивание за раздел «Логические основы компьютера»'));
+ main.appendChild(h('div','intro',`4 задания, всего <b>${MAX} баллов</b>. Каждый пункт — 1 балл. Введите вверху фамилию, имя и выберите класс.`));
+ main.appendChild(h('div','rules','<b>Правила</b><ul>'+
+  '<li>Между заданиями можно переходить в любом порядке и исправлять ответы.</li>'+
+  '<li>Номер задания закрашивается синим, когда все ответы в нём даны (это не значит «верно»).</li>'+
+  '<li>Уходить со страницы нельзя — каждый уход и время вне окна отмечаются в результате.</li>'+
+  '<li>Проверка одна — после кнопки «Завершить работу». Результат автоматически отправляется учителю.</li>'+
+  '<li>Незаполненные ответы считаются неверными.</li></ul>'));
+ main.appendChild(h('h3','','Критерии оценивания'));
+ main.appendChild(h('div','',critTable()));
+ const b=h('button','btn','Начать работу');b.style.marginTop='16px';b.onclick=startControl;main.appendChild(b);
+}
+function startControl(){
+ if(fio().split(/\s+/).length<2||!cls()){alert('Введите вверху страницы фамилию и имя и выберите класс.');(fio()?$('#cls'):$('#fio')).focus();return;}
+ if(!confirm(`${fio()}, ${cls()} класс.\n\nНачать работу?\n• Уходить со страницы нельзя.\n• Проверка одна — после «Завершить работу».`))return;
+ ctrl={i:0,leaves:0,away:0,outAt:0,log:[],dialog:false,start:Date.now(),id:'SOR2-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+  S:{t1:genT1(),t2:{a:genT2a(),b:genT2b()},t3:genT3(),t4:genT4()}};
+ setWhoLocked(true);renderControl();
+}
+function renderControl(){
+ const main=$('main');main.innerHTML='';
+ const top=h('div','ttl');top.appendChild(h('div','step','СОР · '+esc(fio())+', '+esc(cls())));main.appendChild(top);
+ const navrow=h('div','navrow');
+ const nav=h('div','cnav');nav.id='cnav';TASKS.forEach((t,k)=>{const b=h('button','','Задание '+(k+1));b.onclick=()=>showTask(k);nav.appendChild(b);});navrow.appendChild(nav);
+ const fin=h('button','btn finbtn','Завершить работу');fin.onclick=finishControl;navrow.appendChild(fin);main.appendChild(navrow);
+ TASKS.forEach((t,k)=>{
+  const sec=h('div','');sec.id='sec'+k;sec.style.display='none';
+  const tt=h('div','ttl');tt.appendChild(h('h2','',`Задание ${k+1}. ${t.title}`));tt.appendChild(h('span','pts',`${t.max} ${t.max===4?'балла':'баллов'}`));sec.appendChild(tt);
+  sec.appendChild(h('div','task',t.instr));if(t.sub)sec.appendChild(h('div','sub',XO(t.sub)));
+  const box=h('div','box');sec.appendChild(box);main.appendChild(sec);
+  if(k===0)renderT1(box,ctrl.S.t1);if(k===1)renderT2(box,ctrl.S.t2);if(k===2)renderT3(box);if(k===3)renderT4(box);
+ });
+ ['a','b','c','d'].forEach(drawT3card);[0,1].forEach(drawT4w);[0,1].forEach(drawT4b);
+ const foot=h('div','foot');foot.appendChild(h('div','msg','<span class="note">Между заданиями можно переходить. Когда всё сделаете, нажмите «Завершить работу» вверху страницы.</span>'));
+ const bt=h('div','btns');
+ const pv=h('button','btn sec','← Назад');pv.id='cprev';pv.onclick=()=>showTask(ctrl.i-1);bt.appendChild(pv);
+ const nx=h('button','btn sec','Далее →');nx.id='cnext';nx.onclick=()=>showTask(ctrl.i+1);bt.appendChild(nx);
+ foot.appendChild(bt);main.appendChild(foot);
+ showTask(0);
+}
+function showTask(k){
+ if(k<0||k>=TASKS.length)return;ctrl.i=k;
+ TASKS.forEach((t,j)=>$('#sec'+j).style.display=j===k?'':'none');
+ $('#cprev').disabled=k===0;$('#cnext').disabled=k===TASKS.length-1;updNav();window.scrollTo(0,0);
+}
+const N0={};
+function updNav(){
+ if(!inControl()||!$('#cnav'))return;
+ [...$('#cnav').children].forEach((b,k)=>{const key=TASKS[k].key,u=unans(key);if(N0[key]===undefined||u>N0[key])N0[key]=u;
+  b.className=(k===ctrl.i?'on ':'')+(u===0?'done':u<N0[key]?'part':'');b.title=u===0?'Все ответы даны':`Не отвечено: ${u}`;});
+}
+['change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(inControl())setTimeout(updNav,0);}));
+
+/* ===================== действия в заданиях 3 и 4 ===================== */
+document.addEventListener('click',e=>{
+ if(!inControl())return;
+ const S=ctrl.S;
+ const ab=e.target.closest('[data-ab]');
+ if(ab){const b=S.t3.b,v=+ab.dataset.ab,k=b.sel.indexOf(v);if(k>=0)b.sel.splice(k,1);else b.sel.push(v);ab.classList.toggle('sel');return;}
+ const cell=e.target.closest('[data-act="cell"]');
+ if(cell){const k=cell.closest('[data-sch]').dataset.sch,c=S.t3[k].cells[cell.dataset.id];c.v=c.v==null?0:(c.v===0?1:null);drawT3card(k);return;}
+ const key=e.target.closest('[data-k]');
+ if(key){const i=+key.closest('[id^="t4w"]').id.slice(3),x=S.t4.w[i],v=key.dataset.k;
+  if(v==='BS')x.toks.pop();else if(v==='CLR')x.toks=[];else x.toks.push(v);drawT4w(i);return;}
+ const card=e.target.closest('[id^="t4b"]');
+ if(card){const i=+card.id.slice(3),x=S.t4.b[i];
+  const tb=e.target.closest('[data-type]');
+  if(tb){x.type=tb.dataset.type;x.ins=['',''];x.msg='';drawT4b(i);return;}
+  if(e.target.closest('[data-add]')){
+   if(!x.type){x.msg='Выберите тип элемента.';drawT4b(i);return;}
+   const n=OPS[x.type].n,ins=x.ins.slice(0,n);
+   if(ins.some(v=>!v)){x.msg=n===1?'Выберите, что подаётся на вход.':'Выберите, что подаётся на оба входа.';drawT4b(i);return;}
+   if(n===2&&ins[0]===ins[1]){x.msg='На два входа подан один и тот же сигнал.';drawT4b(i);return;}
+   x.elems.push({op:x.type,ins});x.type=null;x.ins=['',''];x.msg='';drawT4b(i);return;}
+  if(e.target.closest('[data-del]')){x.elems.pop();x.msg='';drawT4b(i);return;}
+ }
+});
+document.addEventListener('change',e=>{
+ if(!inControl())return;
+ const s=e.target.closest('select[data-in]');if(!s)return;
+ const i=+s.closest('[id^="t4b"]').id.slice(3);ctrl.S.t4.b[i].ins[+s.dataset.in]=s.value;
+});
+document.querySelectorAll('[data-not]').forEach(b=>b.onclick=()=>{
+ NOTATION=b.dataset.not;document.querySelectorAll('[data-not]').forEach(x=>x.classList.toggle('active',x===b));redrawSvgs();
+});
+
+/* ===================== завершение и результаты ===================== */
+function finishControl(){
+ const u=TASKS.map(t=>unans(t.key));const tot=u.reduce((a,b)=>a+b,0);
+ const where=u.map((x,i)=>x?i+1:0).filter(Boolean).join(', ');
+ const txt=tot?`Не заполнено ответов: ${tot} (задания: ${where}).\nНезаполненные ответы считаются неверными.\n\nЗавершить работу? Изменить ответы потом будет нельзя.`:'Завершить работу и отправить результат учителю?\nИзменить ответы потом будет нельзя.';
+ if(!ask(txt))return;
+ const res=checkAll();
+ ctrl.res=TASKS.map(t=>({title:t.title,goal:t.goal,max:t.max,items:res[t.key],score:res[t.key].filter(x=>x.ok).length}));
+ closeOut();
+ ctrl.sc=ctrl.res.reduce((a,r)=>a+r.score,0);ctrl.pct=Math.round(100*ctrl.sc/MAX);
+ ctrl.done=true;ctrl.end=Date.now();ctrl.fio=fio();ctrl.cls=cls();ctrl.unans=tot;
+ showResults();
+}
+function showResults(){
+ const c=ctrl,main=$('main');main.innerHTML='';window.scrollTo(0,0);
+ main.appendChild(h('h2','','Результат СОР'));
+ main.appendChild(h('div','',`<b>${esc(c.fio)}</b>, ${esc(c.cls)} класс`));
+ let t='<table class="res"><tr><th>Задание</th><th>Пункты</th><th>Баллы</th></tr>';
+ c.res.forEach((r,i)=>{t+=`<tr><td>${i+1}. ${r.title} <span class="note">(${r.goal})</span></td><td>${r.items.map(x=>`${x.n} <span class="${x.ok?'yes':'no'}">${x.ok?'✓':'✗'}</span>`).join('&nbsp;&nbsp; ')}</td><td class="c"><b>${r.score}</b> из ${r.max}</td></tr>`;});
+ t+=`<tr><th colspan="2">Итого</th><th>${c.sc} из ${MAX}</th></tr></table>`;
+ main.appendChild(h('div','',t));
+ main.appendChild(h('div','grade',`Баллы: <b>${c.sc}</b> из ${MAX} &nbsp;(${c.pct}%)`));
+ main.appendChild(h('div','',c.leaves?`<span style="color:#92400e">Уходов со страницы: <b>${c.leaves}</b>, время вне окна: <b>${fmtDur(c.away)}</b></span><br><span class="note">${c.log.join('; ')}</span>`:'Со страницы во время работы не уходил(а).'));
+ const st=h('div','sendst','');st.id='sendst';main.appendChild(st);
+ const bt=h('div','btns');bt.style.marginTop='14px';
+ const rs=h('button','btn sec','Отправить учителю ещё раз');rs.id='resend';rs.style.display='none';rs.onclick=()=>sender.send();bt.appendChild(rs);
+ const sv=h('button','btn','Сохранить результат (.txt)');sv.onclick=exportTxt;bt.appendChild(sv);
+ const nw=h('button','btn sec','Следующий ученик');nw.onclick=()=>{
+  if(sender.busy||(sender.payload&&!sender.done)){if(!confirm('Результат ещё не подтверждён таблицей. Перейти к следующему ученику?'))return;}
+  $('#fio').value='';$('#cls').value='';showStart();$('#fio').focus();};bt.appendChild(nw);
+ main.appendChild(bt);
+ main.appendChild(h('div','',reviewHTML()));
+ window._last=c;
+ sender.send(payload(c));
+}
+
+/* ===================== разбор работы ===================== */
+const mk=ok=>`<span class="${ok?'yes':'no'}">${ok?'✓':'✗'}</span>`;
+const shown=v=>v==null||v===''?'<span class="note">нет ответа</span>':`<b>${v}</b>`;
+function numberGates(t){const gs=allGates(t).sort((a,b)=>a.depth-b.depth||a.cy-b.cy);gs.forEach((g,k)=>g.num=k+1);return gs;}
+function gateHeader(g){const o=c=>c.t==='in'?c.name:CIRC[c.num];return g.op==='NOT'?'¬'+o(g.ch[0]):o(g.ch[0])+' '+OPS[g.op].sign+' '+o(g.ch[1]);}
+function reviewTable(t){
+ const ui=t.ui,E=envs(t.vars),d=checkTable(t),last=t.cols.length-1;
+ let s='<div class="note">Ваша таблица (ошибки выделены жёлтым, верное значение — зелёным в скобках):</div><div class="twrap"><table class="tt"><tr>'+t.vars.map(v=>`<th class="var">${v}</th>`).join('');
+ t.cols.forEach((c,i)=>{const a=ui.heads[i].ans;s+=`<th class="${d.headOk[i]?'ok':'err'}">${a?'<span class="f">'+XO(a)+'</span>':'—'}${d.headOk[i]?'':`<span class="ch">верно: ${XO(c.key)}</span>`}</th>`;});
+ s+='</tr>';
+ E.forEach((_,r)=>{
+  s+='<tr>'+ui.vars[r].map(x=>`<td class="${d.rowOk[r]?'ok':'err'}">${x.ans==null?'':x.ans}</td>`).join('');
+  t.cols.forEach((c,i)=>{const a=ui.vals[r][i].ans,cr=d.corrAt(r,i),ok=cr!=null&&a===cr;s+=`<td class="${ok?'ok':'err'}">${a==null?'':a}${ok||cr==null?'':` <span class="cr">(${cr})</span>`}</td>`;});
+  s+='</tr>';
+ });
+ s+='</table></div>';
+ if(!d.setsOk)s+='<div class="note">Наборы значений переменных: строки должны быть заполнены полностью и не повторяться. Для строки с ошибкой в наборе значения не проверяются.</div>';
+ s+='<div class="note" style="margin-top:8px">Правильная таблица:</div><div class="twrap"><table class="tt"><tr>'+t.vars.map(v=>`<th class="var">${v}</th>`).join('')+t.cols.map((c,i)=>`<th class="${i===0?'sep ':''}${i===last?'res':''}">${c.html}</th>`).join('')+'</tr>'+
+  E.map(en=>'<tr>'+t.vars.map(v=>`<td>${en[v]}</td>`).join('')+t.cols.map((c,i)=>`<td class="${i===0?'sep ':''}${i===last?'res':''}">${ev(c.node,en)}</td>`).join('')+'</tr>').join('')+'</table></div>';
+ return s;
+}
+function reviewHTML(){
+ const S=ctrl.S,R=Object.fromEntries(TASKS.map((t,i)=>[t.key,ctrl.res[i].items]));
+ const rv=(ok,html)=>`<div class="rv ${ok?'ok':'err'}">${html}</div>`;
+ let s='<h2 style="margin-top:22px">Разбор работы</h2><div class="note">Посмотрите, где допущены ошибки. Верные ответы показаны зелёным.</div>';
+ /* 1 */
+ s+=`<div class="card"><h3>Задание 1. ${TASKS[0].title}</h3><div class="envline">Значения переменных: <span class="f"><b>${Object.entries(S.t1.env).map(([k,v])=>`${k} = ${v}`).join(',&nbsp;&nbsp; ')}</b></span></div>`;
+ S.t1.items.forEach((it,k)=>{const ok=R.t1[k].ok;s+=rv(ok,`<b>1.${k+1}</b>&nbsp; <span class="expr">${it.html}</span> = ${shown(it.ans)} ${mk(ok)}${ok?'':` &nbsp;верно: <span class="cr">${it.correct}</span>`}`);});
+ s+='</div>';
+ /* 2 */
+ const a=S.t2.a;
+ s+=`<div class="card"><h3>Задание 2. ${TASKS[1].title}</h3>`;
+ s+=rv(R.t2[0].ok,`<b>2.1</b>&nbsp; F = ${a.html}<br>Столбцов: ${shown(a.cols.ans)} ${mk(a.cols.ans===a.cCols)}${a.cols.ans===a.cCols?'':` верно: <span class="cr">${a.cCols}</span> (3 переменные + ${a.m} ${a.m===4?'операции':'операций'})`} &nbsp;&nbsp; Строк: ${shown(a.rows.ans)} ${mk(a.rows.ans===a.cRows)}${a.rows.ans===a.cRows?'':` верно: <span class="cr">8</span> (2³)`}`);
+ s+=`<div class="rv ${R.t2.slice(1).every(x=>x.ok)?'ok':'err'}"><b>2.2–2.5</b>&nbsp; F = ${S.t2.b.html}<br>`+
+  R.t2.slice(1).map((x,i)=>`${x.n} ${['наборы','заголовки столбцов','промежуточные столбцы','столбец F'][i]} ${mk(x.ok)}`).join(' &nbsp;·&nbsp; ')+reviewTable(S.t2.b)+'</div></div>';
+ /* 3 */
+ const t3=S.t3,cs=t3.b.corr.map(i=>`A = ${COMBOS[i][0]}, B = ${COMBOS[i][1]}`).join('; ');
+ s+=`<div class="card"><h3>Задание 3. ${TASKS[2].title}</h3><div class="rvbox">`;
+ s+=rv(R.t3[0].ok,`<b>3.1</b> Таблица: F = ${COMBOS.map(r=>OPS[t3.a.op].f(...r)).join(', ')} (для 00, 01, 10, 11)<br>Ваш ответ: ${shown(t3.a.ans?ENAME[t3.a.ans]:null)} ${mk(R.t3[0].ok)}${R.t3[0].ok?'':`<br>Верно: <span class="cr">${ENAME[t3.a.op]}</span>`}`);
+ s+=rv(R.t3[1].ok,`<b>3.2</b> Элемент «${ENAME[t3.b.op]}» выдаёт ${t3.b.v}<br>Ваш ответ: ${shown(t3.b.sel.slice().sort().map(i=>`A = ${COMBOS[i][0]}, B = ${COMBOS[i][1]}`).join('; '))} ${mk(R.t3[1].ok)}${R.t3[1].ok?'':`<br>Верно: <span class="cr">${cs}</span>`}`);
+ ['c','d'].forEach((k,j)=>{const x=t3[k],cells={};Object.entries(x.cells).forEach(([id,c])=>cells[id]={v:c.v,corr:c.corr,st:c.v===c.corr?'ok':'bad'});
+  s+=rv(R.t3[2+j].ok,`<b>3.${3+j}</b> ${mk(R.t3[2+j].ok)}<div class="svgw">${drawTree(x.t,{leafMode:'value',env:x.env,cells,scale:1})}</div>`);});
+ s+='</div></div>';
+ /* 4 */
+ s+=`<div class="card"><h3>Задание 4. ${TASKS[3].title}</h3>`;
+ S.t4.w.forEach((x,i)=>{const ok=R.t4[i].ok;let why='';
+  if(!ok&&x.toks.length){let p=null;try{p=parseToks(x.toks);}catch(e){why='Запись с ошибкой (не хватает скобки, знака или переменной). ';}
+   if(p&&sameFn(p,x.t))why='Выражение даёт ту же таблицу истинности, но не соответствует элементам этой схемы. ';}
+  s+=rv(ok,`<b>4.${i+1}</b>&nbsp; ${mk(ok)}<div class="svgw">${drawTree(x.t,{leafMode:'label',outLabel:'F',scale:.85})}</div>Ваш ответ: ${x.toks.length?'<span class="f">F = '+XO(fmtToks(x.toks))+'</span>':shown(null)}${ok?'':`<br>${why}Верно: <span class="cr f">F = ${XO(x.expr)}</span>`}`);});
+ S.t4.b.forEach((x,i)=>{const ok=R.t4[2+i].ok;let why='';
+  if(!ok&&x.elems.length&&reachable(x.elems).size<x.elems.length)why='Не все элементы подключены к выходу F. ';
+  let corr='';
+  if(!ok){const c=layoutTree(JSON.parse(JSON.stringify(x.t,['t','op','ch','name'])));const ord=numberGates(c);
+   corr=`<div style="margin-top:6px">${why}Правильная схема: <span class="f">${XO(ord.map(g=>`${CIRC[g.num]} = ${gateHeader(g)}`).join(' &nbsp; '))}</span></div><div class="svgw">${drawTree(c,{leafMode:'label',nums:true,outLabel:'F',scale:.9})}</div>`;}
+  s+=rv(ok,`<b>4.${i+3}</b>&nbsp; <span class="f">F = ${XO(x.expr)}</span> ${mk(ok)}<div class="note">Ваша схема:</div>${x.elems.length?`<div class="f">${XO(x.elems.map((e,k)=>`${CIRC[k+1]} = ${elemExpr(e)}`).join(' &nbsp; '))}</div><div class="forest">${drawElems(x.elems)}</div>`:shown(null)}${corr}`);});
+ s+='</div>';
+ return s;
+}
+
+/* ===================== отправка в Google-таблицу ===================== */
+function payload(c){
+ const d=new Date(c.end);
+ return {type:'lesson',sheet:RESULT_SHEET,id:c.id,app:'logic_sor2',
+  date:d.toLocaleDateString('ru-RU'),time:d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),
+  fio:c.fio,cls:c.cls,
+  parts:c.res.map((r,i)=>({name:`${i+1}. ${r.title} (из ${r.max})`,grade:r.score})),
+  gradeTitle:`Итого баллов (из ${MAX})`,lessonGrade:c.sc,done:c.sc,total:MAX,
+  extra:[{name:'Процент',value:c.pct+'%'},{name:'Время работы, мин',value:Math.max(1,Math.round((c.end-c.start)/60000))},
+   {name:'Уходов со страницы',value:c.leaves},{name:'Вне окна',value:fmtDur(c.away)},{name:'Журнал уходов',value:c.log.join('; ')||'—'}],
+  score:c.sc,max:MAX,percent:c.pct,leaves:c.leaves,awaySec:Math.round(c.away/1000),log:c.log.join('; '),
+  tasks:c.res.map(r=>({title:r.title,score:r.score,total:r.max,items:r.items.map(x=>x.n+(x.ok?'+':'-')).join(' ')}))};
+}
+/* ждёт ответа {ok:true}; при «занято» или нет связи — до 5 повторов и повтор при появлении интернета */
+const sender=(function(){
+ const S={payload:null,tries:0,busy:false,done:false,timer:null};
+ const DEL=[3000,6000,12000,20000,30000];
+ const st=(m,cl)=>{const el=$('#sendst');if(el){el.className='sendst '+(cl||'');el.innerHTML=m;}const rb=$('#resend');if(rb)rb.style.display=cl==='err'&&S.tries>=5?'':'none';};
+ async function go(){
+  if(!S.payload||S.done||S.busy)return;
+  if(!/^https:\/\//.test(GOOGLE_SHEET_URL)){st('Отправка не настроена. Сохраните результат в файл .txt.','err');return;}
+  S.busy=true;const p=S.payload;st('Отправка результата учителю…');
+  try{
+   const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
+   let j=null;try{j=await r.json();}catch(e){}
+   if(j&&j.ok){S.busy=false;if(p===S.payload){S.done=true;st('✓ Результат сохранён в таблице учителя.','ok');}else go();return;}
+   throw new Error(j&&j.busy?'busy':'error');
+  }catch(err){
+   S.busy=false;S.tries++;
+   const why=err.message==='busy'?'таблица занята другими учениками':'нет связи с таблицей';
+   if(S.tries<5){const d=DEL[S.tries-1]+Math.floor(Math.random()*1500);st(`Не удалось отправить (${why}). Повтор через ${Math.round(d/1000)} с… (попытка ${S.tries+1} из 5)`,'err');S.timer=setTimeout(go,d);}
+   else{
+    /* последняя попытка — без подтверждения (если ответ скрипта нельзя прочитать) */
+    try{await fetch(GOOGLE_SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
+     st('Результат отправлен, но таблица не подтвердила приём. Сохраните файл .txt и сдайте учителю. <br>Можно нажать «Отправить учителю ещё раз».','err');}
+    catch(e){st('Отправить не удалось (нет интернета?). Нажмите «Отправить учителю ещё раз» или сохраните файл .txt.','err');}
+    const rb=$('#resend');if(rb)rb.style.display='';
+   }
+  }
+ }
+ S.send=p=>{if(p){S.payload=p;S.done=false;}S.tries=0;clearTimeout(S.timer);go();};
+ window.addEventListener('online',()=>{if(S.payload&&!S.done&&!S.busy){S.tries=0;go();}});
+ return S;
+})();
+function exportTxt(){
+ const c=window._last;if(!c)return;
+ const d=new Date(c.end);
+ const lines=['СОР «Логические основы компьютера»',`Ученик: ${c.fio}`,`Класс: ${c.cls}`,`Дата: ${d.toLocaleString('ru-RU')}`,
+  `Время работы: ${Math.max(1,Math.round((c.end-c.start)/60000))} мин`,'',
+  ...c.res.map((r,i)=>`${i+1}. ${r.title} (${r.goal}): ${r.score} из ${r.max}   [${r.items.map(x=>x.n+(x.ok?' +':' -')).join(', ')}]`),'',
+  `Итого: ${c.sc} из ${MAX} (${c.pct}%)`,`Уходов со страницы: ${c.leaves}`,`Время вне окна: ${fmtDur(c.away)}`,...(c.log.length?[`Уходы: ${c.log.join('; ')}`]:[])];
+ const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const name=`SOR2_Logika_${c.fio.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_')}_${c.cls}_${ds}.txt`;
+ const b=new Blob(['﻿'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+}
+
+$('#fio').value='';
+showStart();
+</script>
+</body>
+</html>
