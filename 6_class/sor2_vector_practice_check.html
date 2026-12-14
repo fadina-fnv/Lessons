@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОР №2. Векторная графика: проверка практики</title>
+<script>
+/* ===== Адрес веб-приложения Google Apps Script — вставьте между кавычками ===== */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxf47-t5J6A-0bpn29-tzGhZJyduHW0hNr5-ucUqlVmxPFiCGHNc4zzvKuWzNANDKWt/exec";
+</script>
+<style>
+:root{--main:#14857A;--main2:#DDF2EE;--gold:#F5B700;--green:#2E9D4A;--violet:#8E5BD0;--ink:#1F2A37;--ink2:#3B5560;--line:#CBE2DD;--bg:#F2F9F7;--warn:#E08A00}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:21px;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:3px solid var(--line);padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+header h1{margin:0;font-size:30px;color:var(--main)} header small{display:block;font-size:18px;color:var(--ink2)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.fields label{font-weight:bold;color:var(--ink2)}
+input[type=text],select{font:inherit;font-size:20px;padding:6px 10px;border:2px solid #A3C7BF;border-radius:8px;background:#fff}
+input[type=text]{width:300px}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+.tz{background:var(--main2);border-color:#B5DDD5} .tz h2{margin:0 0 6px;font-size:28px} .tz p{margin:7px 0}
+kbd{font-family:Arial;font-size:16px;border:1px solid #9AA;border-bottom-width:3px;border-radius:5px;padding:0 5px;background:#fff}
+.drop{border:3px dashed #9ED3AE;border-radius:14px;padding:22px;text-align:center;background:#F3FBF5;margin:12px 0}
+.drop.over{background:#DDF3E3}
+.btn{font:inherit;font-size:20px;padding:8px 18px;border-radius:10px;border:2px solid var(--main);background:var(--main);color:#fff;cursor:pointer}
+.btn.light{background:#fff;color:var(--main)} .btn:disabled{opacity:.45;cursor:default}
+.msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:bold}
+.msg.info{background:var(--main2)} .msg.warn{background:#FFF1D6;color:#7A4B00}
+.total{display:flex;gap:20px;flex-wrap:wrap;align-items:center;border:3px solid var(--gold);background:#FFFBEA;border-radius:16px;padding:16px 22px;margin:14px 0}
+.total .big{font-size:46px;font-weight:bold;color:var(--main)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px}
+.res .card h3{margin:0 0 8px;font-size:23px;display:flex;justify-content:space-between;gap:8px}
+.res .pv{display:flex;gap:14px}
+.res .pv svg{width:190px;height:170px;flex:none;background:#FAFDFC;border:2px solid var(--line);border-radius:10px}
+.res ul{list-style:none;margin:0;padding:0;font-size:20px}
+.res li{margin:6px 0;padding-left:30px;position:relative}
+.res li::before{position:absolute;left:0;top:-2px;font-size:23px;font-weight:bold}
+.res li.y::before{content:"✔";color:var(--green)} .res li.n::before{content:"✗";color:var(--warn)}
+.legend{font-size:16px;color:#5B6B66;margin-top:4px}
+.sendst{font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>СОР №2. Векторная графика</h1><small>Практическая часть: проверка презентации</small></div>
+  <div class="fields">
+    <label for="fio">Фамилия, имя:</label><input type="text" id="fio" autocomplete="off" spellcheck="false">
+    <label for="cls">Класс:</label><select id="cls"><option value="">—</option><option>6А</option><option>6Б</option><option>6В</option></select>
+  </div>
+</header>
+<main>
+  <div class="card tz">
+    <h2>Сдать практическую работу</h2>
+    <p>1. Сохрани презентацию: <kbd>Ctrl</kbd> + <kbd>S</kbd> (формат <b>.pptx</b>).</p>
+    <p>2. Заполни вверху фамилию, имя и класс.</p>
+    <p>3. Выбери файл своей презентации и нажми «Проверить». <b>Проверка — один раз</b>, поэтому сначала выполни оба задания.</p>
+  </div>
+  <div class="drop" id="dropz"><input type="file" id="file" accept=".pptx"><div id="fname" style="margin-top:8px">или перетащи файл сюда</div></div>
+  <button class="btn" id="go" disabled>Проверить</button>
+  <div id="out"></div>
+</main>
+<script>
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function readZip(buf){
+  const dv=new DataView(buf); let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--) if(dv.getUint32(i,true)===0x06054b50){ e=i; break; }
+  if(e<0) throw new Error('notzip');
+  const cnt=dv.getUint16(e+10,true); let off=dv.getUint32(e+16,true); const files={}, dec=new TextDecoder();
+  for(let k=0;k<cnt;k++){ if(dv.getUint32(off,true)!==0x02014b50) break;
+    const method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true), nl=dv.getUint16(off+28,true), xl=dv.getUint16(off+30,true), cl=dv.getUint16(off+32,true), lo=dv.getUint32(off+42,true);
+    files[dec.decode(new Uint8Array(buf,off+46,nl))]={method,csize,lo}; off+=46+nl+xl+cl; }
+  return { names:Object.keys(files), async text(n){ const f=files[n]; if(!f) return null;
+    const st=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true); const data=new Uint8Array(buf,st,f.csize); let out=data;
+    if(f.method===8){ const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')); out=new Uint8Array(await new Response(s).arrayBuffer()); }
+    else if(f.method!==0) throw new Error('method');
+    return dec.decode(out); } };
+}
+const kids=(e,n)=>e?[...e.children].filter(c=>c.localName===n):[];
+const kid=(e,n)=>kids(e,n)[0];
+const desc=(e,n)=>e?[...e.getElementsByTagName('*')].filter(c=>c.localName===n):[];
+const num=(e,a,d=0)=>{ const v=e&&e.getAttribute(a); return v==null||v===''||isNaN(+v)?d:+v; };
+const SCHEME={accent1:'#4472C4',accent2:'#ED7D31',accent3:'#A5A5A5',accent4:'#FFC000',accent5:'#5B9BD5',accent6:'#70AD47',tx1:'#000000',dk1:'#000000',bg1:'#FFFFFF',lt1:'#FFFFFF',dk2:'#44546A',lt2:'#E7E6E6',tx2:'#44546A',bg2:'#E7E6E6'};
+let THEME={};
+function colorOf(e){ if(!e) return null; const s=kid(e,'srgbClr'); if(s) return '#'+s.getAttribute('val').toUpperCase(); const c=kid(e,'schemeClr'); if(c){ const v=c.getAttribute('val'); return THEME[v]||SCHEME[v]||'#8899AA'; }
+  const p=kid(e,'prstClr'); if(p){ const v=p.getAttribute('val'); return {red:'#FF0000',black:'#000000',white:'#FFFFFF',blue:'#0000FF',green:'#008000',yellow:'#FFFF00'}[v]||'#8899AA'; } return null; }
+function readXf(x){ const o=kid(x,'off'), e=kid(x,'ext');
+  return {x:num(o,'x'),y:num(o,'y'),cx:num(e,'cx'),cy:num(e,'cy'),rot:num(x,'rot')/60000,fh:x.getAttribute('flipH')==='1',fv:x.getAttribute('flipV')==='1',
+    chx:num(kid(x,'chOff'),'x'),chy:num(kid(x,'chOff'),'y'),chcx:num(kid(x,'chExt'),'cx'),chcy:num(kid(x,'chExt'),'cy')}; }
+function xfMap(f,parent){ const cx=f.x+f.cx/2, cy=f.y+f.cy/2, a=f.rot*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  return (X,Y)=>{ let x=f.x+X, y=f.y+Y; if(f.fh) x=2*cx-x; if(f.fv) y=2*cy-y; const dx=x-cx, dy=y-cy; return parent(cx+dx*c-dy*s, cy+dx*s+dy*c); }; }
+const K=0.5523;
+function presetPath(prst,w,h){ const k=K, L=(x,y)=>({x,y});
+  if(prst==='ellipse'){ const rx=w/2, ry=h/2, cx=rx, cy=ry;
+    return [{segs:[{t:'C',p0:L(cx,0),c1:L(cx+rx*k,0),c2:L(w,cy-ry*k),p1:L(w,cy)},{t:'C',p0:L(w,cy),c1:L(w,cy+ry*k),c2:L(cx+rx*k,h),p1:L(cx,h)},
+      {t:'C',p0:L(cx,h),c1:L(cx-rx*k,h),c2:L(0,cy+ry*k),p1:L(0,cy)},{t:'C',p0:L(0,cy),c1:L(0,cy-ry*k),c2:L(cx-rx*k,0),p1:L(cx,0)}],closed:true}]; }
+  let pts=[[0,0],[w,0],[w,h],[0,h]];
+  if(prst==='rtTriangle') pts=[[0,0],[w,h],[0,h]]; else if(prst==='triangle') pts=[[w/2,0],[w,h],[0,h]];
+  else if(prst==='rightArrow') pts=[[0,h*.25],[w*.6,h*.25],[w*.6,0],[w,h/2],[w*.6,h],[w*.6,h*.75],[0,h*.75]];
+  else if(prst==='diamond') pts=[[w/2,0],[w,h/2],[w/2,h],[0,h/2]];
+  else if(prst==='line') return [{segs:[{t:'L',p0:L(0,0),p1:L(w,h)}],closed:false}];
+  return [{segs:pts.map((p,i)=>{ const q=pts[(i+1)%pts.length]; return {t:'L',p0:L(...p),p1:L(...q)}; }),closed:true}]; }
+function custPaths(cg,f){ const out=[];
+  for(const p of desc(cg,'path')){ const pw=num(p,'w',f.cx)||f.cx||1, ph=num(p,'h',f.cy)||f.cy||1, sx=f.cx/pw, sy=f.cy/ph;
+    const P=pt=>({x:num(pt,'x')*sx,y:num(pt,'y')*sy}); let cur=null, start=null, sub=null;
+    const newSub=()=>{ sub={segs:[],closed:false}; out.push(sub); };
+    for(const c of p.children){ const n=c.localName, pts=kids(c,'pt');
+      if(n==='moveTo'){ newSub(); cur=start=P(pts[0]); }
+      else if(n==='lnTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const q=P(pts[0]); sub.segs.push({t:'L',p0:cur,p1:q}); cur=q; }
+      else if(n==='cubicBezTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const [a,b,q]=pts.map(P); sub.segs.push({t:'C',p0:cur,c1:a,c2:b,p1:q}); cur=q; }
+      else if(n==='quadBezTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const [a,q]=pts.map(P);
+        sub.segs.push({t:'C',p0:cur,c1:{x:cur.x+2/3*(a.x-cur.x),y:cur.y+2/3*(a.y-cur.y)},c2:{x:q.x+2/3*(a.x-q.x),y:q.y+2/3*(a.y-q.y)},p1:q}); cur=q; }
+      else if(n==='arcTo'){ if(!sub){ newSub(); start=cur=cur||{x:0,y:0}; } const wr=num(c,'wR')*sx, hr=num(c,'hR')*sy, st=num(c,'stAng')/60000*Math.PI/180, sw=num(c,'swAng')/60000*Math.PI/180;
+        const ccx=cur.x-wr*Math.cos(st), ccy=cur.y-hr*Math.sin(st); const nSeg=Math.max(1,Math.ceil(Math.abs(sw)/(Math.PI/2)));
+        for(let i=0;i<nSeg;i++){ const a0=st+sw*i/nSeg, a1=st+sw*(i+1)/nSeg, kk=4/3*Math.tan((a1-a0)/4);
+          const p0={x:ccx+wr*Math.cos(a0),y:ccy+hr*Math.sin(a0)}, p1={x:ccx+wr*Math.cos(a1),y:ccy+hr*Math.sin(a1)};
+          sub.segs.push({t:'C',p0,c1:{x:p0.x-kk*wr*Math.sin(a0),y:p0.y+kk*hr*Math.cos(a0)},c2:{x:p1.x+kk*wr*Math.sin(a1),y:p1.y-kk*hr*Math.cos(a1)},p1}); cur=p1; } }
+      else if(n==='close'){ if(sub&&start){ if(Math.hypot(cur.x-start.x,cur.y-start.y)>1) sub.segs.push({t:'L',p0:cur,p1:start}); sub.closed=true; cur=start; } }
+    } }
+  return out.filter(s=>s.segs.length); }
+
+function pathD(it){ let d=''; it.paths.forEach(p=>{ if(!p.segs.length) return; d+=`M${p.segs[0].p0.x} ${p.segs[0].p0.y}`;
+  p.segs.forEach(g=>{ d+=g.t==='L'?` L${g.p1.x} ${g.p1.y}`:` C${g.c1.x} ${g.c1.y} ${g.c2.x} ${g.c2.y} ${g.p1.x} ${g.p1.y}`; }); if(p.closed) d+=' Z'; }); return d; }
+
+/* ================= Разбор слайда ================= */
+const SKIP=/^(Инструкция|Образец)/;
+function nodeStats(paths,w,h){ // в локальных координатах фигуры
+  let nodes=0, dev=0, curves=0;
+  paths.forEach(p=>{ nodes+=p.segs.length+(p.closed?0:1); curves+=p.segs.filter(g=>g.t==='C').length;
+    p.segs.forEach(g=>{ const x=(g.p1.x-w/2)/(w/2||1), y=(g.p1.y-h/2)/(h/2||1); dev=Math.max(dev,Math.abs(x*x+y*y-1)); }); });
+  return {nodes,dev,curves}; }
+function parseSlide(doc){ const items=[]; let gc=0; const texts=desc(doc,'t').map(t=>t.textContent).join(' ');
+  const walk=(node,map,top)=>{ for(const ch of node.children){ const ln=ch.localName;
+    if(ln==='grpSp'){ const gx=kid(kid(ch,'grpSpPr'),'xfrm'); const gid=top||('g'+(++gc));
+      if(!gx){ walk(ch,map,gid); continue; } const f=readXf(gx);
+      const sx=f.chcx?f.cx/f.chcx:1, sy=f.chcy?f.cy/f.chcy:1, inner=xfMap(f,map); walk(ch,(x,y)=>inner((x-f.chx)*sx,(y-f.chy)*sy),gid); }
+    else if(ln==='sp'||ln==='cxnSp'){ const nv=kid(ch,ln==='sp'?'nvSpPr':'nvCxnSpPr'), cnv=kid(nv,'cNvPr'), csp=kid(nv,'cNvSpPr'), name=(cnv?cnv.getAttribute('name')||'':'').trim();
+      if(desc(kid(nv,'nvPr'),'ph').length) continue;
+      if(SKIP.test(name)) continue;
+      const sp=kid(ch,'spPr'), x=kid(sp,'xfrm'); if(!x) continue;
+      const txt=desc(ch,'t').map(t=>t.textContent).join('').trim(), isTxt=(csp&&csp.getAttribute('txBox')==='1');
+      const f=readXf(x), m=xfMap(f,map);
+      const cs=[[0,0],[f.cx,0],[f.cx,f.cy],[0,f.cy]].map(p=>m(p[0],p[1])); const xs=cs.map(p=>p[0]), ys=cs.map(p=>p[1]);
+      const bb={x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}; bb.w=bb.x1-bb.x0; bb.h=bb.y1-bb.y0; bb.cx=(bb.x0+bb.x1)/2; bb.cy=(bb.y0+bb.y1)/2;
+      const cg=kid(sp,'custGeom'), pg=kid(sp,'prstGeom'), prst=ln==='cxnSp'?'line':(pg?pg.getAttribute('prst'):null);
+      let paths=cg?custPaths(cg,f):presetPath(prst,f.cx,f.cy);
+      const ns=cg?nodeStats(paths,f.cx,f.cy):{nodes:0,dev:0,curves:0};
+      paths.forEach(s=>s.segs.forEach(g=>['p0','c1','c2','p1'].forEach(k=>{ if(g[k]){ const [X,Y]=m(g[k].x,g[k].y); g[k]={x:X,y:Y}; } })));
+      const style=kid(ch,'style'); let fill=true, fillColor=null;
+      const fillExp=!!(kid(sp,'solidFill')||kid(sp,'gradFill')||kid(sp,'pattFill')||kid(sp,'blipFill'));
+      if(kid(sp,'noFill')) fill=false; else if(kid(sp,'solidFill')) fillColor=colorOf(kid(sp,'solidFill'));
+      else if(kid(sp,'gradFill')||kid(sp,'blipFill')||kid(sp,'pattFill')||kid(sp,'grpFill')) fillColor='#B8C7D6';
+      else { const fr=kid(style,'fillRef'); if(!fr||fr.getAttribute('idx')==='0') fill=false; else fillColor=colorOf(fr); }
+      if(isTxt&&!kid(sp,'solidFill')) fill=false;
+      if(ln==='cxnSp') fill=false;
+      const lnE=kid(sp,'ln'), lr=kid(style,'lnRef'); let line=!!(lnE||lr), lw=num(lnE,'w',lr?12700:0), lineColor=colorOf(kid(lnE,'solidFill'))||colorOf(lr)||'#3A4A5C';
+      const fr0=kid(style,'fillRef'), frC=kid(fr0,'schemeClr'), lrC=kid(lr,'schemeClr');
+      const isAcc1=c=>!!(c&&c.getAttribute('val')==='accent1');
+      const fillChanged=fill && (fillExp || (!!fr0 && !isAcc1(frC)));
+      const lineExp=!!(lnE&&(kid(lnE,'solidFill')||kid(lnE,'noFill')||kid(lnE,'gradFill')||lnE.getAttribute('w')||kid(lnE,'prstDash')));
+      const lineChanged=lineExp || (!!lr && !isAcc1(lrC));
+      if(lnE&&kid(lnE,'noFill')) line=false; if(isTxt&&!(lnE&&kid(lnE,'solidFill'))) line=false;
+      const rp=desc(ch,'rPr')[0]; const tsz=rp?num(rp,'sz',1800):1800; const tcol=rp?colorOf(kid(rp,'solidFill'))||'#222':'#222';
+      items.push({name,low:name.toLowerCase(),kind:isTxt?'txt':'sp',ln,text:txt,bb,fill,fillColor:fillColor||'#9DB3C8',line,lw,lineColor,paths,top:top||null,z:items.length,
+        hidden:cnv&&cnv.getAttribute('hidden')==='1',tsz,tcol,prst,cust:!!cg,nodes:ns.nodes,dev:ns.dev,curves:ns.curves,fillExp,lineExp,fillChanged,lineChanged}); }
+  } };
+  const tree=desc(doc,'spTree')[0]; if(tree) walk(tree,(x,y)=>[x,y],null);
+  return {texts,items}; }
+
+/* ================= Критерии ================= */
+const TASKS=[
+ {n:1,title:'Задание 1. Маяк по образцу',goal:'6.2.2.2',crit:['Не меньше 4 разных видов фигур','Есть фигура «Пером» (полилиния или кривая)','Заливка изменена (не синяя по умолчанию) у 3 фигур и больше','Контур изменён (цвет или толщина) у 2 фигур и больше','Есть надпись «Маяк»']},
+ {n:2,title:'Задание 2. Тюльпан',goal:'6.2.2.3',crit:['Бутон: на верхней линии добавлены 3 узла','Бутон: нижние узлы сделаны гладкими','Бабочка видна (на переднем плане)','Стебель — за вазой','Ваза, стебель, лист и бутон — одна группа']}
+];
+const KINDN={rect:'прямоугольник',roundRect:'скруглённый прямоугольник',ellipse:'эллипс',line:'линия',straightConnector1:'линия'};
+function kindOf(it){ if(it.kind==='txt') return null; if(it.cust) return 'полилиния/кривая'; if(it.ln==='cxnSp'||/connector|^line/i.test(it.prst||'')) return 'линия'; return KINDN[it.prst]||('фигура: '+it.prst); }
+const is=(it,role)=>it.low.startsWith(role.toLowerCase());
+const one=(S,role)=>S.items.find(it=>is(it,role))||null;
+function ovl(a,b){ const w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0), h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0); return w>0&&h>0?w*h:0; }
+const cover=(T,o)=>ovl(T.bb,o.bb)/Math.max(1,T.bb.w*T.bb.h);
+function visible(S,T){ return !!T && !T.hidden && !S.items.some(o=>o!==T && o.z>T.z && !o.hidden && o.fill && cover(T,o)>0.3); }
+function judge(n,S){
+  if(!S) return [false,false,false,false,false];
+  if(n===1){ const sh=S.items.filter(it=>it.kind!=='txt'&&!it.hidden);
+    const kinds=new Set(sh.map(kindOf).filter(Boolean));
+    return [kinds.size>=4, sh.some(it=>it.cust), sh.filter(it=>it.fillChanged).length>=3, sh.filter(it=>it.lineChanged).length>=2,
+            S.items.some(it=>/маяк/i.test(it.text))]; }
+  const B=one(S,'Бутон'), St=one(S,'Стебель'), V=one(S,'Ваза'), L=one(S,'Лист');
+  const grp=!!(B&&St&&V&&L&&B.top&&[St,V,L].every(o=>o.top===B.top));
+  return [!!(B&&B.cust&&B.nodes>=7), !!(B&&B.cust&&B.curves>=2), visible(S,one(S,'Бабочка')), !!(St&&V&&St.z<V.z&&!St.hidden), grp]; }
+
+/* ================= Предпросмотр ================= */
+function previewSVG(S){ const its=S?S.items.filter(it=>!it.hidden):[];
+  if(!its.length) return `<svg viewBox="0 0 10 10"><text x="5" y="6" font-size="1.6" text-anchor="middle" fill="#999">пусто</text></svg>`;
+  const x0=Math.min(...its.map(i=>i.bb.x0)), y0=Math.min(...its.map(i=>i.bb.y0)), x1=Math.max(...its.map(i=>i.bb.x1)), y1=Math.max(...its.map(i=>i.bb.y1));
+  const pad=Math.max(x1-x0,y1-y0)*0.04, u=Math.max(x1-x0,y1-y0)/300;
+  let s=`<svg viewBox="${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}">`;
+  its.forEach(it=>{ if(it.kind==='txt'){ s+=`<text transform="translate(${it.bb.cx} ${it.bb.cy}) scale(1000)" x="0" y="0" font-size="${it.tsz*0.127}" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="${it.tcol}" font-family="Times New Roman">${esc(it.text)}</text>`; return; }
+    s+=`<path d="${pathD(it)}" fill="${it.fill?it.fillColor:'none'}" stroke="${it.line?it.lineColor:'none'}" stroke-width="${it.line?Math.max(it.lw,u*1.2):0}" fill-rule="evenodd"/>`;
+    if(it.text) s+=`<text transform="translate(${it.bb.cx} ${it.bb.cy}) scale(1000)" font-size="${it.tsz*0.127}" text-anchor="middle" dominant-baseline="central" fill="${it.tcol}" font-family="Times New Roman">${esc(it.text)}</text>`; });
+  const G={}; its.forEach(it=>{ if(it.top){ const b=G[it.top]||{x0:1e15,y0:1e15,x1:-1e15,y1:-1e15}; b.x0=Math.min(b.x0,it.bb.x0); b.y0=Math.min(b.y0,it.bb.y0); b.x1=Math.max(b.x1,it.bb.x1); b.y1=Math.max(b.y1,it.bb.y1); G[it.top]=b; } });
+  Object.values(G).forEach(b=>{ s+=`<rect x="${b.x0-u*3}" y="${b.y0-u*3}" width="${b.x1-b.x0+u*6}" height="${b.y1-b.y0+u*6}" fill="none" stroke="#8E5BD0" stroke-width="${u*2}" stroke-dasharray="${u*8} ${u*5}"/>`; });
+  return s+'</svg>'; }
+
+/* ================= Сдача ================= */
+const fio=document.getElementById('fio'), cls=document.getElementById('cls'), fileI=document.getElementById('file'), go=document.getElementById('go'), out=document.getElementById('out');
+fio.value=''; let checked=false, file=null;
+function upd(){ go.disabled = checked || !file || fio.value.trim().length<3 || !cls.value; }
+fio.oninput=upd; cls.onchange=upd;
+fileI.onchange=()=>{ file=fileI.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:'или перетащи файл сюда'; upd(); };
+const dz=document.getElementById('dropz');
+dz.ondragover=e=>{ e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{ e.preventDefault(); dz.classList.remove('over'); if(checked) return; file=e.dataTransfer.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:''; upd(); };
+const msg=(c,t)=>`<div class="msg ${c}">${t}</div>`;
+
+async function readSlides(f){
+  const z=await readZip(await f.arrayBuffer()), dp=new DOMParser(), slides=[];
+  try{ const th=dp.parseFromString(await z.text('ppt/theme/theme1.xml'),'application/xml'); const cs=desc(th,'clrScheme')[0];
+    THEME={}; if(cs) [...cs.children].forEach(c=>{ const v=colorOf(c); if(v) THEME[c.localName]=v; });
+    THEME.tx1=THEME.dk1; THEME.bg1=THEME.lt1; THEME.tx2=THEME.dk2; THEME.bg2=THEME.lt2; }catch(e){ THEME={}; }
+  const pres=dp.parseFromString(await z.text('ppt/presentation.xml'),'application/xml'), rels=dp.parseFromString(await z.text('ppt/_rels/presentation.xml.rels'),'application/xml');
+  const tgt={}; desc(rels,'Relationship').forEach(r=>tgt[r.getAttribute('Id')]=r.getAttribute('Target'));
+  for(const s of desc(pres,'sldId')){ const t=tgt[s.getAttribute('r:id')]; if(!t) continue; const path='ppt/'+t.replace(/^\/?ppt\//,'').replace(/^\.\//,'');
+    const x=await z.text(path); if(x) slides.push(parseSlide(dp.parseFromString(x,'application/xml'))); }
+  return slides; }
+
+go.onclick=async()=>{
+  out.innerHTML=msg('info','Проверяю…');
+  if(!/\.pptx$/i.test(file.name)){ out.innerHTML=msg('warn','Нужен файл презентации в формате .pptx. Сохрани презентацию как «Презентация PowerPoint (.pptx)».'); return; }
+  if(typeof DecompressionStream==='undefined'){ out.innerHTML=msg('warn','Этот браузер слишком старый для проверки. Открой файл в Chrome или Edge.'); return; }
+  let slides=[];
+  try{ slides=await readSlides(file); }
+  catch(e){ console.error(e); out.innerHTML=msg('warn','Не получилось открыть файл. Проверь, что это презентация .pptx и что она сохранена.'); return; }
+  const map={};
+  slides.forEach(s=>{ const m=s.texts.match(/Задание\s*([12])\s*\./); if(m&&!map[m[1]]) map[m[1]]=s; });
+  if(!map[1]&&slides[1]) map[1]=slides[1]; if(!map[2]&&slides[2]&&slides[2]!==map[1]) map[2]=slides[2];
+  let total=0; const R=TASKS.map(t=>{ const s=map[t.n]; const ok=judge(t.n,s); const p=ok.filter(Boolean).length; total+=p; return {t,s,ok,p}; });
+  if(total===0){ out.innerHTML=msg('warn','В файле не найдено ни одного выполненного критерия. Это точно твоя сохранённая работа? Сохрани (Ctrl + S) и выбери файл ещё раз. Если всё сделано — позови учителя.'); return; }
+  checked=true; upd(); fio.readOnly=true; cls.disabled=true; fileI.disabled=true;
+  out.innerHTML=`<div class="total"><div class="big">${total} из 10</div><div>${esc(fio.value.trim())}, ${esc(cls.value)}</div>
+     <div style="margin-left:auto;text-align:right"><div class="sendst" id="sendst"></div><button class="btn light" id="txt" style="margin-top:6px">Сохранить результат (.txt)</button>
+     <button class="btn" id="next" style="margin-top:6px">Следующий ученик</button></div></div>
+    <div class="res">${R.map(r=>`<div class="card"><h3><span>${r.t.title}</span><span>${r.p} / 5</span></h3>
+      <div class="pv"><div>${previewSVG(r.s)}<div class="legend">пунктир — группа</div></div><ul>${!r.s?'<li class="n">Слайд с заданием не найден</li>':''}${r.t.crit.map((c,i)=>`<li class="${r.ok[i]?'y':'n'}">${esc(c)}</li>`).join('')}</ul></div></div>`).join('')}</div>
+    <p class="legend">✔ — критерий выполнен, ✗ — не выполнен.</p>`;
+  const detail=r=>`${r.p}/5`+(r.p<5?' (нет: '+r.t.crit.filter((c,i)=>!r.ok[i]).join('; ')+')':'');
+  const payload={type:'sor2_practice',fio:fio.value.trim(),cls:cls.value,score:total,total:10,t1:detail(R[0]),t2:detail(R[1]),file:file.name,time:new Date().toLocaleString('ru-RU')};
+  document.getElementById('txt').onclick=()=>{ const lines=['СОР №2. Векторная графика — практика',`Ученик: ${payload.fio}`,`Класс: ${payload.cls}`,`Дата: ${payload.time}`,`Баллы: ${total} из 10`,
+      ...R.map(r=>`${r.t.title} (${r.t.goal}): ${detail(r)}`),`Файл: ${file.name}`];
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'})); a.download=`СОР2 практика — ${payload.fio}.txt`; a.click(); };
+  document.getElementById('next').onclick=()=>location.reload();
+  queueSend(payload);
+};
+
+/* ================= Надёжная отправка ================= */
+const QKEY='sor2vec_practice_pending';
+const getQ=()=>{ try{ return JSON.parse(localStorage.getItem(QKEY)||'[]'); }catch(e){ return []; } };
+const setQ=q=>{ try{ localStorage.setItem(QKEY,JSON.stringify(q)); }catch(e){} };
+function status(t,c){ const s=document.getElementById('sendst'); if(s){ s.textContent=t; s.style.color=c||''; } }
+function queueSend(p){ p.id=Date.now()+'_'+Math.random().toString(36).slice(2,7); const q=getQ(); q.push(p); setQ(q); flush(); }
+let busy=false, tries=0; const DELAYS=[2000,4000,7000,11000,16000];
+async function flush(){
+  if(busy) return; const q=getQ(); if(!q.length) return;
+  if(!/^https:\/\/script\.google/.test(GOOGLE_SHEET_URL)){ status('Ссылка на таблицу не задана — сохрани результат в файл','#7A4B00'); return; }
+  busy=true; status('Отправляю учителю…','#14857A'); let ok=false;
+  try{ const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',body:JSON.stringify(q[0])}); const j=await r.json(); ok=!!(j&&j.ok); }catch(e){ ok=false; }
+  busy=false;
+  if(ok){ tries=0; setQ(getQ().filter(x=>x.id!==q[0].id)); status('✔ Результат сохранён у учителя','#1B6B32'); if(getQ().length) flush(); return; }
+  if(tries<DELAYS.length){ status('Сервер занят или нет связи — пробую ещё раз…','#7A4B00'); setTimeout(flush,DELAYS[tries++]); }
+  else { tries=0; status('Не удалось отправить. Отправлю, когда появится интернет.','#7A4B00'); }
+}
+window.addEventListener('online',()=>{ tries=0; flush(); });
+flush();
+</script>
+</body>
+</html>

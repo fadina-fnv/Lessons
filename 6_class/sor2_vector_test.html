@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОР №2. Векторная графика: тест</title>
+<script>
+/* ===== Адрес веб-приложения Google Apps Script — вставьте между кавычками ===== */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxf47-t5J6A-0bpn29-tzGhZJyduHW0hNr5-ucUqlVmxPFiCGHNc4zzvKuWzNANDKWt/exec";
+</script>
+<style>
+:root{--main:#14857A;--main2:#DDF2EE;--violet:#8E5BD0;--vio2:#EFE6FB;--ink:#1F2A37;--ink2:#3B5560;--line:#CBE2DD;--bg:#F2F9F7;--warn:#E08A00}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:21px;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:3px solid var(--line);padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+header h1{margin:0;font-size:30px;color:var(--main)}
+header small{display:block;font-size:18px;color:var(--ink2)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.fields label{font-weight:bold;color:var(--ink2)}
+input[type=text],select{font:inherit;font-size:20px;padding:6px 10px;border:2px solid #A3C7BF;border-radius:8px;background:#fff}
+input[type=text]{width:300px}
+main{max-width:1000px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:14px}
+.btn{font:inherit;font-size:20px;padding:8px 18px;border-radius:10px;border:2px solid var(--main);background:var(--main);color:#fff;cursor:pointer}
+.btn.light{background:#fff;color:var(--main)}
+.btn.vio{background:var(--violet);border-color:var(--violet)}
+.btn:disabled{opacity:.45;cursor:default}
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.dot{width:42px;height:42px;border-radius:50%;border:2px solid #B9CFC9;background:#fff;font:inherit;font-size:19px;cursor:pointer;color:var(--ink2)}
+.dot.ans{background:var(--vio2);border-color:var(--violet);color:#4B2D7A;font-weight:bold}
+.dot.cur{outline:3px solid #F5B700;outline-offset:2px}
+.q{font-size:25px;font-weight:bold;margin:4px 0 14px}
+.qpic svg{width:300px;height:190px;border:2px solid var(--line);border-radius:10px;background:#FAFDFC;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:22px;padding:11px 16px;margin:9px 0;border:2px solid #CFE0DB;border-radius:12px;background:#fff;cursor:pointer}
+.opt:hover{background:#F5FAF9}
+.opt.sel{background:var(--vio2);border-color:var(--violet);font-weight:bold}
+.navrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.navrow .fin{margin-left:auto}
+.msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:bold}
+.msg.warn{background:#FFF1D6;color:#7A4B00}
+.msg.info{background:var(--main2)}
+.big{font-size:48px;font-weight:bold;color:var(--main)}
+#cover{position:fixed;inset:0;background:rgba(31,42,55,.55);display:none;align-items:center;justify-content:center;z-index:9}
+#cover .card{max-width:620px;text-align:center}
+.sendst{font-weight:bold;margin:8px 0}
+.small{font-size:18px;color:var(--ink2)}
+.rev{list-style:none;padding:0;margin:14px 0 0;text-align:left}
+.rev li{padding:8px 12px 8px 44px;margin:6px 0;border-radius:10px;position:relative;font-size:20px}
+.rev li::before{position:absolute;left:12px;top:6px;font-size:24px;font-weight:bold}
+.rev li.y{background:#E3F6E8}.rev li.y::before{content:"✔";color:#2E9D4A}
+.rev li.n{background:#FFF1D6}.rev li.n::before{content:"✗";color:#E08A00}
+.rev .a{display:block;font-size:18px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>СОР №2. Векторная графика</h1><small>Теоретическая часть: 10 вопросов</small></div>
+  <div class="fields">
+    <label for="fio">Фамилия, имя:</label><input type="text" id="fio" autocomplete="off" spellcheck="false">
+    <label for="cls">Класс:</label><select id="cls"><option value="">—</option><option>6А</option><option>6Б</option><option>6В</option></select>
+  </div>
+</header>
+<main id="app"></main>
+<div id="cover"><div class="card"><div class="q">Ты выходил из окна теста</div><p id="covertxt"></p><button class="btn" onclick="hideCover()">Вернуться к тесту</button></div></div>
+
+<script>
+/* ===== Рисунки к вопросам ===== */
+const PIC={
+ shapes:`<svg viewBox="0 0 300 190"><rect x="14" y="40" width="58" height="80" fill="#CDE8F7" stroke="#3A8FC0" stroke-width="3"/><rect x="84" y="40" width="62" height="80" rx="18" fill="#FFE3B3" stroke="#D08A00" stroke-width="3"/><ellipse cx="190" cy="80" rx="32" ry="42" fill="#D6F0D8" stroke="#2E9D4A" stroke-width="3"/><path d="M234 120 L244 44 L270 70 L292 40 L286 120 Z" fill="#F3DDF7" stroke="#8E5BD0" stroke-width="3" stroke-linejoin="round"/><g font-size="22" font-weight="bold" fill="#1F2A37" text-anchor="middle"><text x="43" y="160">А</text><text x="115" y="160">Б</text><text x="190" y="160">В</text><text x="264" y="160">Г</text></g></svg>`,
+ nodes:`<svg viewBox="0 0 300 190"><path d="M40 160 L60 50 L120 95 L170 30 L250 70 L230 160 Z" fill="#E3F0FB" stroke="#2F6FB0" stroke-width="3"/><g fill="#111"><rect x="35" y="155" width="10" height="10"/><rect x="55" y="45" width="10" height="10"/><rect x="115" y="90" width="10" height="10"/><rect x="165" y="25" width="10" height="10"/><rect x="245" y="65" width="10" height="10"/><rect x="225" y="155" width="10" height="10"/></g></svg>`,
+ layers:`<svg viewBox="0 0 300 190"><circle cx="120" cy="105" r="62" fill="#FFC83D" stroke="#B8860B" stroke-width="3"/><path d="M150 40 L250 40 L250 160 L150 160 Z" fill="#3BAA5C" stroke="#23793D" stroke-width="3"/><g font-size="22" font-weight="bold" fill="#1F2A37"><text x="40" y="34">А</text><text x="258" y="34">Б</text></g></svg>`,
+ pane:`<svg viewBox="0 0 300 190"><rect x="50" y="8" width="200" height="174" fill="#fff" stroke="#BBB"/><text x="62" y="34" font-size="20" font-weight="bold">Выделение</text><g font-size="19"><text x="66" y="68">Бабочка</text><text x="66" y="100">Цветок</text><text x="66" y="132">Ваза</text><text x="66" y="164">Фон</text></g></svg>`
+};
+/* ===== Банк: 10 гнёзд по 4 равноценных вопроса. Первый вариант ответа — верный ===== */
+const SLOTS=[
+ {goal:'6.2.2.1',qs:[
+  {q:'Из чего состоит растровое изображение?',o:['Из сетки точек — пикселей, у каждого свой цвет','Из фигур, описанных координатами узлов','Из отдельных фигур на разных слоях','Из букв и цифр']},
+  {q:'Из чего состоит векторное изображение?',o:['Из объектов-фигур: линий, кривых, многоугольников','Из сетки пикселей','Из одной фотографии','Из точек одного цвета']},
+  {q:'Что компьютер запоминает о векторном рисунке?',o:['Описание фигур: координаты узлов, цвет заливки и контура','Цвет каждого пикселя по отдельности','Только размер рисунка в пикселях','Только название рисунка']},
+  {q:'Что компьютер запоминает о растровом рисунке?',o:['Цвет каждого пикселя','Координаты узлов каждой фигуры','Только контуры фигур','Список слоёв и групп']}]},
+ {goal:'6.2.2.1',qs:[
+  {q:'Векторный рисунок увеличили в 10 раз. Что произошло?',o:['Он остался чётким','Стали видны пиксели — «ступеньки»','Он стал размытым','Пропали цвета']},
+  {q:'Растровый рисунок увеличили в 10 раз. Что произошло?',o:['Стали видны пиксели — «ступеньки»','Он остался таким же чётким','Он стал векторным','Файл стал меньше']},
+  {q:'Почему векторный рисунок не теряет качества при увеличении?',o:['Фигуры заново строятся по их описанию','В нём очень много пикселей','Он хранится как фотография','Компьютер дорисовывает пиксели']},
+  {q:'Почему растровый рисунок при сильном увеличении становится «ступенчатым»?',o:['Каждый пиксель увеличивается и становится заметным квадратом','Фигуры перестраиваются по описанию','У фигур пропадают узлы','Рисунок разгруппировывается']}]},
+ {goal:'6.2.2.1',qs:[
+  {q:'Какое утверждение — НЕДОСТАТОК векторной графики?',o:['Трудно передать фотографию с плавными переходами цветов','Рисунок портится при увеличении','Нельзя изменить цвет фигуры','Нельзя двигать отдельные детали']},
+  {q:'Какое утверждение — НЕДОСТАТОК растровой графики?',o:['При увеличении теряется качество','Трудно передать фотографию','Нельзя использовать много цветов','Нельзя сохранить файл']},
+  {q:'Какое утверждение — ПРЕИМУЩЕСТВО векторной графики?',o:['Каждую фигуру можно отдельно перекрасить, переместить и изменить','Лучше всего передаёт фотографии','Каждый пиксель можно перекрасить отдельно','Файл не нужно сохранять']},
+  {q:'Какое утверждение — ПРЕИМУЩЕСТВО растровой графики?',o:['Хорошо передаёт фотографии с множеством оттенков','Не теряет качества при любом увеличении','Рисунок состоит из узлов','Детали всегда сгруппированы']}]},
+ {goal:'6.2.2.1',qs:[
+  {q:'Нужен значок школьного клуба — для сайта и для большого плаката. Что выбрать и почему?',o:['Векторную графику — значок можно увеличить без потери качества','Растровую графику — значок можно увеличить без потери качества','Векторную графику — она лучше передаёт фотографии','Растровую графику — у неё всегда маленький файл']},
+  {q:'Нужно сохранить фотографию осеннего леса. Что выбрать и почему?',o:['Растровую графику — она передаёт множество оттенков и мелких деталей','Векторную графику — она передаёт множество оттенков','Векторную графику — фото будет чётким при любом увеличении','Растровую графику — фото легко разгруппировать']},
+  {q:'Нужна схема из блоков и стрелок для учебника; её будут печатать разного размера. Что выбрать и почему?',o:['Векторную графику — схема останется чёткой при любом размере','Растровую графику — схема останется чёткой при любом размере','Векторную графику — она лучше передаёт фотографии','Растровую графику — блоки легко передвигать']},
+  {q:'Старую фотографию отсканировали. Каким получилось изображение и почему?',o:['Растровым — сканер передаёт изображение точками-пикселями','Векторным — сканер описывает фигуры узлами','Векторным — так лучше передаются оттенки','Растровым — его можно увеличить без потери качества']}]},
+ {goal:'6.2.2.1',qs:[
+  {q:'Какой формат файла — векторный?',o:['SVG','PNG','JPG','BMP']},
+  {q:'В каком формате обычно сохраняются фотографии с телефона?',o:['JPG','SVG','PPTX','TXT']},
+  {q:'Векторный рисунок растянули на весь экран. Как изменился размер файла?',o:['Почти не изменился — хранится то же описание фигур','Увеличился во много раз','Стал равен нулю','Файл испортился']},
+  {q:'Какое изображение удобнее хранить в векторном виде?',o:['Логотип из простых фигур','Фотографию кота','Скан страницы старой книги','Кадр из видео']}]},
+ {goal:'6.2.2.2',qs:[
+  {q:'Чем заливка отличается от контура?',o:['Заливка — цвет внутри фигуры, контур — линия её границы','Заливка — линия границы, контур — цвет внутри','Это одно и то же','Заливка бывает только у текста']},
+  {q:'Как сделать фигуру пустой внутри, оставив только границу?',o:['«Заливка фигуры» → «Нет заливки»','«Контур фигуры» → «Нет контура»','Удалить фигуру','Сгруппировать фигуру']},
+  {q:'Какой инструмент PowerPoint работает как «Перо» — строит фигуру из узлов щелчок за щелчком?',o:['«Полилиния»','«Прямоугольник»','«Надпись»','«Овал»']},
+  {q:'Как изменить цвет и толщину линии границы фигуры?',o:['Формат фигуры → «Контур фигуры»','Формат фигуры → «Заливка фигуры»','Вставка → «Рисунок»','Главная → «Создать слайд»']}]},
+ {goal:'6.2.2.2',qs:[
+  {q:'Какая фигура на рисунке — скруглённый прямоугольник?',pic:'shapes',o:['Б','А','В','Г']},
+  {q:'Какая фигура на рисунке — эллипс?',pic:'shapes',o:['В','А','Б','Г']},
+  {q:'Какая фигура на рисунке нарисована «Полилинией» (многоугольник)?',pic:'shapes',o:['Г','А','Б','В']},
+  {q:'Какой элемент нужен, чтобы добавить на рисунок слово «Маяк»?',o:['«Надпись»','«Полилиния»','«Овал»','«Линия»']}]},
+ {goal:'6.2.2.3',qs:[
+  {q:'Что такое узел?',o:['Опорная точка контура фигуры','Цвет заливки фигуры','Группа объектов','Толщина линии']},
+  {q:'Сколько узлов у контура на рисунке?',pic:'nodes',o:['6','5','7','4']},
+  {q:'Как в PowerPoint начать изменять узлы фигуры?',o:['ПКМ по фигуре → «Начать изменение узлов»','Ctrl + G','Вставка → «Рисунок»','Дважды нажать Delete']},
+  {q:'Какой тип узла нужен для острого уголка, как у зубца тюльпана?',o:['Угловой','Гладкий','Прямой','Любой — у всех узлов углы острые']}]},
+ {goal:'6.2.2.3',qs:[
+  {q:'Что такое группировка объектов?',o:['Объединение нескольких объектов в один, чтобы работать с ними вместе','Удаление лишних объектов','Изменение цвета всех фигур','Перевод рисунка в растр']},
+  {q:'Какое сочетание клавиш группирует выделенные объекты?',o:['Ctrl + G','Ctrl + Z','Ctrl + S','Ctrl + C']},
+  {q:'В сгруппированном рисунке нужно перекрасить только одну деталь. Что сделать?',o:['Разгруппировать, перекрасить деталь и снова сгруппировать','Удалить рисунок и нарисовать заново','Нажать Ctrl + G','Перекрасить можно только весь рисунок']},
+  {q:'Зачем группировать готовый рисунок из многих фигур?',o:['Чтобы двигать и менять размер всего рисунка сразу, и детали не «разъехались»','Чтобы рисунок стал растровым','Чтобы скрыть детали','Чтобы удалить лишние детали']}]},
+ {goal:'6.2.2.3',qs:[
+  {q:'Какая фигура на рисунке лежит на переднем плане?',pic:'layers',o:['Б — прямоугольник','А — круг','Они на одном слое','Определить нельзя']},
+  {q:'Чем «На передний план» отличается от «Переместить вперёд»?',o:['«На передний план» поднимает выше всех, «Переместить вперёд» — на один слой','«На передний план» — на один слой, «Переместить вперёд» — выше всех','Ничем, это одно и то же','«Переместить вперёд» удаляет объект']},
+  {q:'Объект полностью спрятан за другим. Как его найти и выделить?',o:['Открыть «Область выделения» — там видны все объекты','Это невозможно','Нажать Ctrl + G','Удалить все объекты сверху']},
+  {q:'В «Области выделения» список такой (сверху вниз). Какой объект на переднем плане?',pic:'pane',o:['Бабочка','Фон','Ваза','Все на одном слое']}]}
+];
+const N=SLOTS.length;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const app=document.getElementById('app'), fio=document.getElementById('fio'), cls=document.getElementById('cls');
+const SKEY='sor2vec_test_state';
+let S=null; // состояние
+const save=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch(e){} };
+const load=()=>{ try{ return JSON.parse(localStorage.getItem(SKEY)||'null'); }catch(e){ return null; } };
+const fmtT=d=>d.toLocaleTimeString('ru-RU');
+
+function startScreen(){
+  app.innerHTML=`<div class="card"><div class="q">Перед началом</div>
+   <p>1. Заполни вверху фамилию, имя и класс.</p>
+   <p>2. В тесте 10 вопросов, в каждом один верный ответ. Переходить между вопросами можно в любом порядке — нажимай на номера.</p>
+   <p>3. Не выходи из окна теста: каждый выход и его время записываются.</p>
+   <p>4. Когда ответишь на все вопросы, нажми «Завершить тестирование». Баллы ты увидишь в конце.</p>
+   <div id="startmsg"></div><button class="btn" id="startb">Начать тест</button></div>`;
+  document.getElementById('startb').onclick=()=>{
+    if(fio.value.trim().length<3||!cls.value){ document.getElementById('startmsg').innerHTML='<div class="msg warn">Заполни вверху фамилию, имя и класс.</div>'; return; }
+    S={fio:fio.value.trim(),cls:cls.value,start:new Date().toLocaleString('ru-RU'),
+       qs:SLOTS.map(sl=>{ const q=sl.qs[Math.floor(Math.random()*sl.qs.length)]; return {goal:sl.goal,q:q.q,pic:q.pic||null,opts:shuffle(q.o.map((t,i)=>({t,ok:i===0})))}; }),
+       ans:Array(N).fill(null), cur:0, exits:[], finished:false, sent:false};
+    lockFields(); save(); draw(); };
+}
+function lockFields(){ fio.value=S.fio; cls.value=S.cls; fio.readOnly=true; cls.disabled=true; }
+
+function draw(){
+  const q=S.qs[S.cur];
+  const dots=S.qs.map((_,i)=>`<button class="dot ${S.ans[i]!=null?'ans':''} ${i===S.cur?'cur':''}" data-i="${i}">${i+1}</button>`).join('');
+  app.innerHTML=`<div class="card"><div class="dots">${dots}</div>
+    <div class="q">${S.cur+1}. ${esc(q.q)}</div>${q.pic?`<div class="qpic">${PIC[q.pic]}</div>`:''}
+    ${q.opts.map((o,j)=>`<button class="opt ${S.ans[S.cur]===j?'sel':''}" data-j="${j}">${esc(o.t)}</button>`).join('')}
+    <div class="navrow"><button class="btn light" id="prev" ${S.cur===0?'disabled':''}>← Назад</button>
+      <button class="btn light" id="next" ${S.cur===N-1?'disabled':''}>Дальше →</button>
+      <span class="small">Отвечено: ${S.ans.filter(a=>a!=null).length} из ${N}</span>
+      <button class="btn vio fin" id="fin">Завершить тестирование</button></div><div id="confirm"></div></div>`;
+  app.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{ S.cur=+b.dataset.i; save(); draw(); });
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ S.ans[S.cur]=+b.dataset.j; save(); draw(); });
+  document.getElementById('prev').onclick=()=>{ S.cur--; save(); draw(); };
+  document.getElementById('next').onclick=()=>{ S.cur++; save(); draw(); };
+  document.getElementById('fin').onclick=()=>{ const left=S.ans.filter(a=>a==null).length;
+    if(!left) return finish();
+    document.getElementById('confirm').innerHTML=`<div class="msg warn">Без ответа: ${left}. Они будут засчитаны как неверные. Завершить?
+      <button class="btn vio" id="yes" style="margin-left:10px">Да, завершить</button> <button class="btn light" id="no">Вернуться</button></div>`;
+    document.getElementById('yes').onclick=finish; document.getElementById('no').onclick=()=>document.getElementById('confirm').innerHTML=''; };
+}
+function result(){ const ok=S.qs.map((q,i)=>S.ans[i]!=null&&q.opts[S.ans[i]].ok);
+  const by={}; ['6.2.2.1','6.2.2.2','6.2.2.3'].forEach(g=>{ const ix=S.qs.map((q,i)=>i).filter(i=>S.qs[i].goal===g); by[g]=`${ix.filter(i=>ok[i]).length} из ${ix.length}`; });
+  return {ok,score:ok.filter(Boolean).length,by}; }
+function finish(){ S.finished=true; S.end=new Date().toLocaleString('ru-RU'); save(); drawEnd(); }
+function exitsText(){ return S.exits.length?S.exits.map(e=>`${e.t} (${e.sec} с)`).join('; '):'нет'; }
+function drawEnd(){ const R=result(); lockFields();
+  app.innerHTML=`<div class="card" style="text-align:center"><div class="q">Тест завершён</div>
+    <div class="big">${R.score} из ${N}</div><p>${esc(S.fio)}, ${esc(S.cls)}</p>
+    <div class="sendst" id="sendst"></div>
+    <button class="btn light" id="txt">Сохранить результат (.txt)</button> <button class="btn" id="nextst">Следующий ученик</button></div>
+    <div class="card"><div class="q">Твои ответы</div><ul class="rev">${S.qs.map((q,i)=>`<li class="${R.ok[i]?'y':'n'}">${i+1}. ${esc(q.q)}<span class="a">Твой ответ: ${S.ans[i]==null?'нет ответа':esc(q.opts[S.ans[i]].t)}</span></li>`).join('')}</ul>
+    <p class="small">✔ — верно, ✗ — неверно.</p></div>`;
+  const lines=['СОР №2. Векторная графика — тест',`Ученик: ${S.fio}`,`Класс: ${S.cls}`,`Дата: ${S.end}`,`Баллы: ${R.score} из ${N}`];
+  document.getElementById('txt').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'})); a.download=`СОР2 тест — ${S.fio}.txt`; a.click(); };
+  document.getElementById('nextst').onclick=()=>{ if(getQ().length&&!confirm('Результат ещё не отправлен учителю. Всё равно перейти к следующему ученику? (Он отправится позже, когда появится связь.)')) return;
+    localStorage.removeItem(SKEY); location.reload(); };
+  if(!S.sent){ S.sent=true; save();
+    queueSend({type:'sor2_test',fio:S.fio,cls:S.cls,score:R.score,total:N,g1:R.by['6.2.2.1'],g2:R.by['6.2.2.2'],g3:R.by['6.2.2.3'],
+      exits:S.exits.length,exitlog:exitsText(),mistakes:S.qs.map((q,i)=>R.ok[i]?null:`${i+1}. ${q.q} → ${S.ans[i]==null?'нет ответа':q.opts[S.ans[i]].t}`).filter(Boolean).join('\n'),
+      start:S.start,time:S.end}); }
+  else { status(getQ().length?'Отправляю учителю…':'✔ Результат сохранён у учителя', getQ().length?'#14857A':'#1B6B32'); flush(); }
+}
+/* ===== Защита: учёт выходов из окна ===== */
+let away=null;
+function goneAway(){ if(!S||S.finished||away) return; away=Date.now(); }
+function cameBack(){ if(!S||S.finished||!away) return; const sec=Math.round((Date.now()-away)/1000); const t=fmtT(new Date(away)); away=null;
+  if(sec<1) return; S.exits.push({t,sec}); save();
+  document.getElementById('covertxt').textContent=`Выход в ${t}, вне окна ${sec} с. Это записано и будет видно учителю. Всего выходов: ${S.exits.length}.`;
+  document.getElementById('cover').style.display='flex'; }
+function hideCover(){ document.getElementById('cover').style.display='none'; }
+window.addEventListener('blur',goneAway); document.addEventListener('visibilitychange',()=>document.hidden?goneAway():cameBack()); window.addEventListener('focus',cameBack);
+
+/* ===== Надёжная отправка ===== */
+const QKEY='sor2vec_test_pending';
+const getQ=()=>{ try{ return JSON.parse(localStorage.getItem(QKEY)||'[]'); }catch(e){ return []; } };
+const setQ=q=>{ try{ localStorage.setItem(QKEY,JSON.stringify(q)); }catch(e){} };
+function status(t,c){ const s=document.getElementById('sendst'); if(s){ s.textContent=t; s.style.color=c||''; } }
+function queueSend(p){ p.id=Date.now()+'_'+Math.random().toString(36).slice(2,7); const q=getQ(); q.push(p); setQ(q); flush(); }
+let busy=false, tries=0; const DELAYS=[2000,4000,7000,11000,16000];
+async function flush(){
+  if(busy) return; const q=getQ(); if(!q.length) return;
+  if(!/^https:\/\/script\.google/.test(GOOGLE_SHEET_URL)){ status('Ссылка на таблицу не задана — сохрани результат в файл','#7A4B00'); return; }
+  busy=true; status('Отправляю учителю…','#14857A'); let ok=false;
+  try{ const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',body:JSON.stringify(q[0])}); const j=await r.json(); ok=!!(j&&j.ok); }catch(e){ ok=false; }
+  busy=false;
+  if(ok){ tries=0; setQ(getQ().filter(x=>x.id!==q[0].id)); status('✔ Результат сохранён у учителя','#1B6B32'); if(getQ().length) flush(); return; }
+  if(tries<DELAYS.length){ status('Сервер занят или нет связи — пробую ещё раз…','#7A4B00'); setTimeout(flush,DELAYS[tries++]); }
+  else { tries=0; status('Не удалось отправить. Отправлю, когда появится интернет.','#7A4B00'); }
+}
+window.addEventListener('online',()=>{ tries=0; flush(); });
+
+/* ===== Запуск (незаконченный тест восстанавливается после случайной перезагрузки) ===== */
+fio.value=''; S=load();
+if(S&&S.finished) drawEnd(); else if(S){ lockFields(); draw(); } else startScreen();
+flush();
+</script>
+</body>
+</html>
