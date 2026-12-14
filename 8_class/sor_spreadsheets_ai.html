@@ -524,18 +524,22 @@ function lockWho(on){ $("fio").disabled = on; $("cls").disabled = on; }
 $("ruleCount").textContent = `${MAXP} заданий: адресация, математические, логические и статистические функции, модели ИИ.`;
 $("fio").name = "f" + Math.random().toString(36).slice(2);
 function clearWho(){ if (!S || S.finished){ $("fio").value = ""; $("cls").value = ""; } }
-window.addEventListener("pageshow", clearWho);
+window.addEventListener("pageshow", e => { if (e.persisted){ location.reload(); return; } clearWho(); });
 clearWho();
 
 /* незавершённая работа после случайной перезагрузки */
 (function checkResume(){
   let old = null; try { old = JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){}
   if (!old || !old.Q) return;
+  if (Date.now() - (old.lastSeen || 0) > 45*60*1000){ clearSaved(); return; }   // прошлый урок / другой ученик
   if (old.finished){
     if (!old.result || (old.practice && old.practiceSent && old.sentTheory)) return;
     const box = $("resumeBox"); box.classList.remove("hidden");
     box.innerHTML = `Тест завершён: <b>${esc(old.fio)}, ${esc(old.cls)}</b>. ${old.practice ? "Результат ещё не отправлен учителю." : "Файл практики ещё не загружен."}
-      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="resumeBtn">${old.practice ? "Отправить результат" : "Перейти к загрузке практики"}</button></div>`;
+      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="resumeBtn">${old.practice ? "Отправить результат" : "Перейти к загрузке практики"}</button><button class="btn sec" id="newWorkBtn">Это не моя работа — начать новую</button></div>`;
+    $("newWorkBtn").onclick = () => {
+      if (!old.sentTheory && !confirm("Результат теста " + old.fio + " ещё не отправлен учителю. Всё равно начать новую работу?")) return;
+      clearSaved(); box.classList.add("hidden"); $("fio").value = ""; $("cls").value = ""; $("fio").focus(); };
     $("resumeBtn").onclick = () => {
       S = old; result = S.result; sent = !!S.sentTheory;
       $("fio").value = S.fio; $("cls").value = S.cls; lockWho(true); box.classList.add("hidden");
@@ -882,7 +886,7 @@ async function send(){
   try {
     const resp = await fetch(GOOGLE_SHEET_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
     const data = await resp.json();
-    if (data && data.ok === true){ sent = true; if (S){ S.sentTheory = true; save(); } setStatus("✓ Результат теста сохранён у учителя.", "ok"); $("resendBtn").classList.add("hidden"); return; }
+    if (data && data.ok === true){ sent = true; if (S){ S.sentTheory = true; save(); if (S.practiceSent) clearSaved(); } setStatus("✓ Результат теста сохранён у учителя.", "ok"); $("resendBtn").classList.add("hidden"); return; }
     busy = !!(data && data.busy);
   } catch(e){}
   if (sendTries < 5){
@@ -954,7 +958,7 @@ async function sendPractice(manual){
   try {
     const resp = await fetch(GOOGLE_SHEET_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
     const data = await resp.json();
-    if (data && data.ok === true){ S.practiceSent = true; save(); setPStatus("✓ Результат практики сохранён у учителя.", "ok"); $("pracResend").classList.add("hidden"); return; }
+    if (data && data.ok === true){ S.practiceSent = true; save(); if (S.sentTheory) clearSaved(); setPStatus("✓ Результат практики сохранён у учителя.", "ok"); $("pracResend").classList.add("hidden"); return; }
     busy = !!(data && data.busy);
   } catch(e){}
   if (pTries < 5){
