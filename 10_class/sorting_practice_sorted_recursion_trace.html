@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рекурсия и сортировки: трассировка, задачи, встроенная сортировка</title>
+<script>
+// ===== АДРЕС ВЕБ-ПРИЛОЖЕНИЯ GOOGLE APPS SCRIPT (вставьте между кавычками) =====
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyL-LOxp0FR9DCjWFV2T6qr5UEwNCCYKNUmoZ_9Aizl-C9LTn7XehtJ1d0X9Ty9TAWTWw/exec";
+</script>
+<style>
+  :root{
+    --bg:#f3f8fd; --card:#ffffff; --line:#c9dcef; --accent:#2a7bc8; --accent2:#e8f2fc;
+    --ok:#1f9d55; --okbg:#e3f6ea; --bad:#e07b00; --badbg:#fff1df; --text:#1d2b3a; --muted:#5a6b7d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4}
+  code,pre,.mono,select.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+  header{background:linear-gradient(135deg,#d9ecfb,#eef7ff);border-bottom:2px solid var(--line);padding:14px 22px;position:sticky;top:0;z-index:10}
+  header h1{margin:0 0 8px;font-size:26px;color:#174a7a}
+  .who{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .who label{font-weight:bold}
+  .who input,.who select{font-family:inherit;font-size:20px;padding:5px 10px;border:2px solid var(--line);border-radius:8px;background:#fff}
+  .who input{width:320px}
+  .scorebadge{margin-left:auto;background:#fff;border:2px solid var(--accent);border-radius:20px;padding:4px 16px;font-weight:bold;color:#174a7a}
+  nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px;background:#e6f1fb;border-bottom:1px solid var(--line)}
+  nav button{font-family:inherit;font-size:19px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--text)}
+  nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  nav button .ns{font-size:15px;display:block;opacity:.85}
+  main{max-width:1150px;margin:0 auto;padding:18px 22px 60px}
+  section{display:none}
+  section.active{display:block}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:18px}
+  .card h2{margin:0 0 10px;font-size:24px;color:#174a7a}
+  .card h3{margin:14px 0 8px;font-size:21px;color:#174a7a}
+  .note{background:var(--accent2);border-left:5px solid var(--accent);padding:10px 14px;border-radius:8px;margin:10px 0}
+  pre.code{background:#fbfdff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:18px;margin:8px 0;overflow-x:auto;white-space:pre}
+  .kw{color:#ff7700}.bi{color:#900090}.st{color:#00aa00}.cm{color:#dd0000}.fn{color:#0000ff}.out{color:#0000ff}
+  table{border-collapse:collapse}
+  .trace{width:100%;margin-top:10px;font-size:18px}
+  .trace th,.trace td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+  .trace th{background:#e6f1fb}
+  .trace th.up{background:#fff6e0}
+  .trace td.given{background:#f1f6fb;color:#174a7a}
+  .trace td.done{background:var(--okbg)}
+  .trace tr.hidden{display:none}
+  .trace select{font-size:17px;padding:3px 4px;border:2px solid var(--line);border-radius:6px;max-width:210px}
+  .trace select.bad{border-color:var(--bad);background:var(--badbg)}
+  .btn{font-family:inherit;font-size:18px;padding:6px 14px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .btn.light{background:#fff;color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .msg{margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+  .msg.ok{display:block;background:var(--okbg);color:#145c33;border:1px solid #9fd8b5}
+  .msg.bad{display:block;background:var(--badbg);color:#7a4300;border:1px solid #f3c58a}
+  .phase{font-weight:bold;margin:6px 0;color:#174a7a}
+  .grid2{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start}
+  @media(max-width:850px){.grid2{grid-template-columns:1fr}.who input{width:100%}}
+  .explain{width:100%;font-size:17px;margin:6px 0 4px}
+  .explain td{border-bottom:1px solid #e3edf7;padding:4px 8px;vertical-align:top}
+  .explain td:first-child{white-space:pre;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;background:#fbfdff}
+  details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+  details summary{cursor:pointer;font-weight:bold;color:#174a7a}
+  .copyrow{display:flex;justify-content:flex-end}
+  .task .inputbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .task .inputbox pre{flex:1;margin:4px 0}
+  .answer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .answer input{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;flex:1;min-width:240px}
+  .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:16px;margin-left:8px}
+  .badge.ok{background:var(--okbg);color:#145c33}
+  .badge.no{background:#eef2f6;color:var(--muted)}
+  .quiz .opt{display:block;width:100%;text-align:left;font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;padding:7px 12px;margin:5px 0;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .quiz .opt.ok{border-color:var(--ok);background:var(--okbg)}
+  .quiz .opt.bad{border-color:var(--bad);background:var(--badbg)}
+  .quiz .opt:disabled{cursor:default;color:var(--text)}
+  .cmp{width:100%;font-size:18px}
+  .cmp th,.cmp td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+  .cmp th{background:#e6f1fb}
+  .res{width:100%;font-size:19px}
+  .res th,.res td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+  .res th{background:#e6f1fb}
+  .big{font-size:26px;font-weight:bold;color:#174a7a}
+  ul{margin:6px 0 6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Рекурсия и сортировки: трассировка, задачи, встроенная сортировка</h1>
+  <div class="who">
+    <label for="fio">Фамилия, имя:</label>
+    <input id="fio" type="text" autocomplete="off" spellcheck="false">
+    <label for="cls">Класс:</label>
+    <select id="cls"><option value="">—</option><option>10А</option><option>10Б</option></select>
+    <span class="scorebadge" id="scoreTop">Баллы: 0 из 10</span>
+  </div>
+</header>
+<nav id="nav">
+  <button data-s="s1" class="active">1. Трассировка рекурсии<span class="ns" id="st1"></span></button>
+  <button data-s="s2">2. Задачи: свой код<span class="ns" id="st2"></span></button>
+  <button data-s="s3">3. Встроенная сортировка<span class="ns" id="st3"></span></button>
+  <button data-s="s4">4. Результат<span class="ns" id="st4"></span></button>
+</nav>
+<main>
+
+<!-- ============ 1. ТРАССИРОВКА ============ -->
+<section id="s1" class="active">
+  <div class="card">
+    <h2>Как заполнять таблицу трассировки</h2>
+    <div class="note">
+      <b>↓ Спуск (сверху вниз).</b> Каждая строка — один вызов функции. Определите аргумент, проверьте базовый случай и запишите, что функция возвращает. Если в ответе снова есть вызов — это следующая строка.<br>
+      <b>↑ Подъём (снизу вверх).</b> Последний вызов (базовый случай) даёт готовое число. Подставляйте его в строку выше и считайте значение — и так до первой строки.<br>
+      В примере 1 первая строка уже заполнена — это образец. В примерах 2 и 3 заполняйте таблицу с самой первой строки. Так же можно считать на бумаге в черновике.
+    </div>
+  </div>
+  <div id="traces"></div>
+</section>
+
+<!-- ============ 2. ЗАДАЧИ: СВОЙ КОД ============ -->
+<section id="s2">
+  <div class="card">
+    <h2>Справка: фрагменты-конструктор</h2>
+    <p>Решайте задачи в IDLE. Скопируйте нужные фрагменты и соберите из них программу: <b>ввод списка → сортировка (измените, что нужно) → вывод</b>. Запустите программу, вставьте входные данные из условия, а то, что она вывела, впишите в поле ответа.</p>
+    <div id="fragments"></div>
+  </div>
+  <div id="tasksOwn"></div>
+</section>
+
+<!-- ============ 3. ВСТРОЕННАЯ СОРТИРОВКА ============ -->
+<section id="s3">
+  <div class="card">
+    <h2>Встроенная сортировка в Python: sorted() и .sort()</h2>
+    <p>В Python уже есть готовые средства сортировки: <b>встроенная функция</b> <code>sorted()</code> и <b>метод списка</b> <code>.sort()</code>. Внутри них работает быстрый алгоритм <i>Timsort</i> (он сочетает сортировку вставками и сортировку слиянием). Писать циклы не нужно — одна строка.</p>
+
+    <h3>Зачем же мы изучали алгоритмы сортировки?</h3>
+    <ul>
+      <li><b>Понимать, что внутри «чёрного ящика».</b> Встроенная сортировка — тоже алгоритм; теперь вы знаете, как сравниваются и переставляются элементы.</li>
+      <li><b>Иногда полная сортировка не нужна.</b> Чтобы найти трёх призёров, хватило трёх проходов пузырька (задача 1).</li>
+      <li><b>Приёмы пригодятся в других задачах:</b> обмен двух элементов, поиск минимума, сдвиг элементов.</li>
+      <li><b>На экзаменах и олимпиадах</b> просят узнать алгоритм по коду или написать его самим, а встроенную сортировку иногда запрещают.</li>
+    </ul>
+
+    <h3>Чем отличаются sorted() и .sort()</h3>
+    <table class="cmp">
+      <tr><th style="width:50%">sorted(a) — встроенная функция</th><th>a.sort() — метод списка</th></tr>
+      <tr><td>Создаёт <b>новый</b> отсортированный список, исходный <b>не меняется</b>.</td><td>Сортирует <b>сам список a</b>, нового списка не создаёт.</td></tr>
+      <tr><td><pre class="code hl">a = [5, 2, 8]
+b = sorted(a)
+print(a)   # [5, 2, 8]
+print(b)   # [2, 5, 8]</pre></td>
+      <td><pre class="code hl">a = [5, 2, 8]
+a.sort()
+print(a)   # [2, 5, 8]</pre></td></tr>
+      <tr><td>Можно сразу вывести: <code>print(sorted(a))</code></td><td><b>Ошибка новичка:</b> <code>print(a.sort())</code> выведет <code>None</code> — метод ничего не возвращает.</td></tr>
+    </table>
+
+    <h3>По убыванию — параметр reverse=True</h3>
+    <pre class="code hl">a = [5, 2, 8]
+print(sorted(a, reverse=True))   # [8, 5, 2]
+a.sort(reverse=True)
+print(a)                         # [8, 5, 2]</pre>
+
+    <h3>Строки сортируются по алфавиту</h3>
+    <pre class="code hl">names = ["Орлова", "Ахметов", "Ким"]
+print(sorted(names))   # ['Ахметов', 'Ким', 'Орлова']</pre>
+    <div class="note">Python сравнивает буквы по их кодам. Поэтому <b>заглавные буквы стоят раньше строчных</b>, а буква <b>ё оказывается после я</b>: <code>sorted(["ёж", "як"])</code> → <code>['як', 'ёж']</code>.</div>
+
+    <h3>Сортировка части списка — через срез</h3>
+    <pre class="code hl">a = [9, 7, 5, 3, 8, 1]
+a[2:] = sorted(a[2:])    # первые два элемента не трогаем
+print(a)                 # [9, 7, 1, 3, 5, 8]</pre>
+  </div>
+
+  <div class="card quiz">
+    <h2>Проверь себя: что выведет программа?</h2>
+    <div id="quiz"></div>
+  </div>
+  <div id="tasksBuiltin"></div>
+</section>
+
+<!-- ============ 4. РЕЗУЛЬТАТ ============ -->
+<section id="s4">
+  <div class="card">
+    <h2>Результат урока</h2>
+    <p>Невыполненные задания считаются нерешёнными (0 баллов).</p>
+    <table class="res" id="resTable"></table>
+    <p class="big" id="resTotal"></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" id="sendBtn">Отправить результат учителю</button>
+      <button class="btn light" id="txtBtn">Сохранить в файл (.txt)</button>
+    </div>
+    <div class="msg" id="sendMsg"></div>
+  </div>
+</section>
+</main>
+
+<script>
+// ================= УТИЛИТЫ =================
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const uniq = a => [...new Set(a)];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const q = s => '"' + s + '"';
+const pyList = a => "[" + a.map(x => typeof x === "string" ? "'" + x + "'" : x).join(", ") + "]";
+
+// Подсветка в стиле IDLE
+const KW = new Set(["def","if","elif","else","return","for","in","while","and","or","not","True","False","None"]);
+const BI = new Set(["print","len","range","input","int","list","map","sorted","str"]);
+function hl(src){
+  const re = /(#.*)|("[^"\n]*"|'[^'\n]*')|([A-Za-z_][A-Za-z0-9_]*)|(\s+)|([\s\S])/g;
+  let out = "", m, afterDef = false;
+  while((m = re.exec(src))){
+    if(m[1]){ out += '<span class="cm">'+esc(m[1])+'</span>'; afterDef=false; }
+    else if(m[2]){ out += '<span class="st">'+esc(m[2])+'</span>'; afterDef=false; }
+    else if(m[3]){
+      const w = m[3];
+      if(KW.has(w)){ out += '<span class="kw">'+w+'</span>'; afterDef = (w==="def"); }
+      else if(afterDef){ out += '<span class="fn">'+w+'</span>'; afterDef=false; }
+      else if(BI.has(w)){ out += '<span class="bi">'+w+'</span>'; }
+      else out += esc(w);
+    }
+    else if(m[4]){ out += m[4]; }
+    else { out += esc(m[5]); afterDef=false; }
+  }
+  return out;
+}
+function copyText(t, btn){
+  const old = btn.textContent;
+  const done = () => { btn.textContent = "Скопировано ✓"; setTimeout(()=>btn.textContent = old, 1500); };
+  const fallback = () => { const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); done(); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(done, fallback); } else fallback();
+}
+function norm(s){ return String(s).replace(/[\[\],'"]/g," ").trim().split(/\s+/).filter(Boolean); }
+
+// ================= СОСТОЯНИЕ =================
+const S = { traces: [], tasks: {}, quiz: [] };
+
+// ================= 1. ТРАССИРОВКА =================
+// Пример A: подсчёт буквы «а»
+function genCount(){
+  const word = pick(["байт","канал","плата","память","данные","кабель","сигнал","массив","адрес","сканер","антенна","адаптер"]);
+  const code = 'def c(s):\n    if s == "":\n        return 0\n    if s[0] == "а":\n        return 1 + c(s[1:])\n    return c(s[1:])\n\nprint(c("'+word+'"))';
+  const suf = []; for(let i=0;i<=word.length;i++) suf.push(word.slice(i));
+  const total = [...word].filter(ch=>ch==="а").length;
+  const callOpts = suf.map(s=>"c("+q(s)+")");
+  const sOpts = suf.map(q);
+  const rows = suf.map((s,i)=>{
+    const base = s === "";
+    const nxt = base ? null : suf[i+1];
+    let ret;
+    if(base) ret = "0"; else ret = (s[0]==="а" ? "1 + c("+q(nxt)+")" : "c("+q(nxt)+")");
+    const retOpts = base ? ["0","1","c("+q("")+")"] : uniq(["1 + c("+q(nxt)+")","c("+q(nxt)+")","1 + c("+q(s)+")","0"]);
+    const val = [...s].filter(ch=>ch==="а").length;
+    return { cells: {
+        call:{v:"c("+q(s)+")", opts:callOpts},
+        s:{v:q(s), opts:sOpts},
+        b:{v: base?"да":"нет", opts:["да","нет"]},
+        a:{v: base?"—":(s[0]==="а"?"да":"нет"), opts:["да","нет","—"]},
+        ret:{v:ret, opts:retOpts} },
+      val:{v:String(val), opts:[...Array(total+3).keys()].map(String)} };
+  });
+  return { title:"Пример 1. Сколько раз буква «а» встречается в техническом термине", code,
+    cols:[{k:"call",h:"Вызов"},{k:"s",h:"s"},{k:"b",h:'s == ""?'},{k:"a",h:'s[0] == "а"?'},{k:"ret",h:"↓ Возвращает"}],
+    rows, result: String(total) };
+}
+// Пример B: степень
+function genPow(){
+  const a = 2, n = pick([3,4,5]);
+  const code = 'def st(a, n):\n    if n == 0:\n        return 1\n    return a * st(a, n - 1)\n\nprint(st('+a+', '+n+'))';
+  const ks = []; for(let k=n;k>=0;k--) ks.push(k);
+  const callOpts = ks.map(k=>"st("+a+", "+k+")");
+  const valSet = uniq([...ks.map(k=>a**k), ...ks.filter(k=>k>0).map(k=>a*k), 0]).sort((x,y)=>x-y).map(String);
+  const rows = ks.map(k=>{
+    const base = k===0;
+    const ret = base ? "1" : a+" * st("+a+", "+(k-1)+")";
+    const retOpts = base ? ["1","0",a+" * st("+a+", 0)"] : uniq([a+" * st("+a+", "+(k-1)+")", a+" + st("+a+", "+(k-1)+")", "st("+a+", "+(k-1)+")", a+" * st("+a+", "+k+")"]);
+    return { cells:{
+        call:{v:"st("+a+", "+k+")", opts:callOpts},
+        n:{v:String(k), opts:ks.map(String)},
+        b:{v: base?"да":"нет", opts:["да","нет"]},
+        ret:{v:ret, opts:retOpts} },
+      val:{v:String(a**k), opts:valSet} };
+  });
+  return { title:"Пример 2. Сколько разных значений можно закодировать n битами (2 в степени n)", code,
+    cols:[{k:"call",h:"Вызов"},{k:"n",h:"n"},{k:"b",h:"n == 0?"},{k:"ret",h:"↓ Возвращает"}],
+    rows, result:String(a**n) };
+}
+// Пример C: количество цифр
+function genDigits(){
+  const n = pick([443, 8080, 3306, 5432, 1080, 27017, 995, 587, 3389, 25565]);
+  const code = 'def k(n):\n    if n < 10:\n        return 1\n    return 1 + k(n // 10)\n\nprint(k('+n+'))';
+  const chain = []; let x = n; while(true){ chain.push(x); if(x<10) break; x = Math.floor(x/10); }
+  const len = chain.length;
+  const callOpts = uniq([...chain.map(v=>"k("+v+")"), "k("+(n%10)+")"]);
+  const nOpts = uniq([...chain.map(String), String(n%10), String(n%100)]);
+  const rows = chain.map((v,i)=>{
+    const base = v<10;
+    const nx = Math.floor(v/10);
+    const ret = base ? "1" : "1 + k("+nx+")";
+    const retOpts = base ? ["1","0","1 + k(0)"] : uniq(["1 + k("+nx+")","k("+nx+")","1 + k("+(v%10)+")","1"]);
+    return { cells:{
+        call:{v:"k("+v+")", opts:callOpts},
+        n:{v:String(v), opts:nOpts},
+        b:{v: base?"да":"нет", opts:["да","нет"]},
+        ret:{v:ret, opts:retOpts} },
+      val:{v:String(len-i), opts:[...Array(len+2).keys()].map(String)} };
+  });
+  return { title:"Пример 3. Сколько цифр в номере сетевого порта", code,
+    cols:[{k:"call",h:"Вызов"},{k:"n",h:"n"},{k:"b",h:"n < 10?"},{k:"ret",h:"↓ Возвращает"}],
+    rows, result:String(len) };
+}
+
+function buildTrace(def, idx){
+  const start = idx===0 ? 1 : 0;
+  const st = { def, phase:"down", start, firstTry:0, checks:0, done:false };
+  S.traces.push(st);
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<h2>${def.title}</h2>
+    <pre class="code">${hl(def.code)}</pre>
+    <div class="phase" id="ph${idx}">↓ Спуск: заполните строку ${start+1}</div>
+    <div style="overflow-x:auto"><table class="trace" id="tt${idx}"></table></div>
+    <div class="msg" id="tm${idx}"></div>`;
+  $("#traces").appendChild(card);
+  const t = card.querySelector("table");
+  let h = "<tr>" + def.cols.map(c=>`<th>${esc(c.h)}</th>`).join("") + `<th class="up">↑ Значение</th><th></th></tr>`;
+  def.rows.forEach((r,i)=>{
+    h += `<tr id="r${idx}_${i}" class="${i>start?'hidden':''}">`;
+    def.cols.forEach(c=>{
+      const cell = r.cells[c.k];
+      if(i<start) h += `<td class="given mono">${esc(cell.v)}</td>`;
+      else h += `<td><select class="mono" data-k="${c.k}"><option value="">—выбрать—</option>${shuffle(cell.opts).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select></td>`;
+    });
+    h += `<td class="vcell"></td><td class="act">${i===start?`<button class="btn">Проверить</button>`:""}</td></tr>`;
+  });
+  t.innerHTML = h;
+  bindRow(idx, start);
+}
+function rowEl(idx,i){ return document.getElementById("r"+idx+"_"+i); }
+function bindRow(idx, i){
+  const tr = rowEl(idx,i); const btn = tr.querySelector(".act button");
+  if(btn) btn.onclick = () => checkRow(idx, i);
+}
+function checkRow(idx, i){
+  const st = S.traces[idx], def = st.def, tr = rowEl(idx,i), msg = $("#tm"+idx);
+  st.checks++;
+  if(st.phase==="down"){
+    const sels = [...tr.querySelectorAll("select[data-k]")];
+    let allOk = true;
+    sels.forEach(s=>{ const ok = s.value === def.rows[i].cells[s.dataset.k].v; s.classList.toggle("bad", !ok); if(!ok) allOk=false; });
+    if(!allOk){ st.rowFail = st.rowFail || {}; st.rowFail["d"+i]=true; msg.className="msg bad"; msg.textContent="Есть ошибки (выделены оранжевым). Посмотрите на код: какой аргумент передаётся в следующий вызов?"; return; }
+    if(!(st.rowFail && st.rowFail["d"+i])) st.firstTry++;
+    sels.forEach(s=>{ const td=s.parentElement; td.textContent=s.value; td.classList.add("done","mono"); });
+    tr.querySelector(".act").innerHTML = "✓";
+    msg.className="msg";
+    if(i < def.rows.length-1){
+      const nx = rowEl(idx,i+1); nx.classList.remove("hidden");
+      nx.querySelector(".act").innerHTML = `<button class="btn">Проверить</button>`; bindRow(idx,i+1);
+      $("#ph"+idx).textContent = "↓ Спуск: заполните строку " + (i+2);
+    } else { startUp(idx); }
+  } else {
+    const sel = tr.querySelector(".vcell select");
+    const ok = sel.value === def.rows[i].val.v;
+    sel.classList.toggle("bad", !ok);
+    if(!ok){ st.rowFail = st.rowFail || {}; st.rowFail["u"+i]=true; msg.className="msg bad"; msg.textContent="Неверно. Возьмите значение из строки ниже и подставьте его в «Возвращает» этой строки."; return; }
+    if(!(st.rowFail && st.rowFail["u"+i])) st.firstTry++;
+    const td = sel.parentElement; td.textContent = sel.value; td.classList.add("done","mono");
+    tr.querySelector(".act").innerHTML = "✓"; msg.className="msg";
+    if(i>0){ openUp(idx, i-1); }
+    else {
+      st.done = true;
+      $("#ph"+idx).textContent = "Готово!";
+      msg.className="msg ok"; msg.innerHTML = `Отлично! Программа выведет: <b class="mono out">${esc(def.result)}</b>`;
+      updateAll();
+    }
+  }
+}
+function startUp(idx){
+  const st = S.traces[idx]; st.phase = "up";
+  openUp(idx, st.def.rows.length-1);
+}
+function openUp(idx, i){
+  const st = S.traces[idx], r = st.def.rows[i], tr = rowEl(idx,i);
+  tr.querySelector(".vcell").innerHTML = `<select class="mono"><option value="">—</option>${r.val.opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>`;
+  tr.querySelector(".act").innerHTML = `<button class="btn">Проверить</button>`; bindRow(idx,i);
+  $("#ph"+idx).textContent = "↑ Подъём: найдите значение в строке " + (i+1) + (i===st.def.rows.length-1 ? " (базовый случай)" : "");
+}
+function traceScore(st){
+  if(!st.done) return 0;
+  const total = (st.def.rows.length - st.start) + st.def.rows.length;
+  return st.firstTry / total;
+}
+
+// ================= 2. ФРАГМЕНТЫ =================
+const FRAG = [
+  { title:"Ввод списка чисел", code:"a = list(map(int, input().split()))", lines:[
+      ["a = list(map(int, input().split()))", "input() читает строку, которую вы ввели; .split() разрезает её по пробелам на кусочки; map(int, …) превращает каждый кусочек в число; list(…) собирает числа в список a."]]},
+  { title:"Ввод списка слов (фамилий)", code:"a = input().split()", lines:[
+      ["a = input().split()", "Строка разрезается по пробелам — получается список слов. Числа не нужны, поэтому int не пишем."]]},
+  { title:"Сортировка пузырьком (по возрастанию)", code:
+"n = len(a)\nfor i in range(n - 1):\n    for j in range(n - 1 - i):\n        if a[j] > a[j + 1]:\n            a[j], a[j + 1] = a[j + 1], a[j]", lines:[
+      ["n = len(a)", "n — сколько элементов в списке."],
+      ["for i in range(n - 1):", "Делаем n − 1 проходов. После каждого прохода самый большой из оставшихся «всплывает» в конец."],
+      ["    for j in range(n - 1 - i):", "Идём по соседним парам. Последние i элементов уже на своих местах — их не трогаем."],
+      ["        if a[j] > a[j + 1]:", "Если левый сосед больше правого (стоят неправильно)…"],
+      ["            a[j], a[j + 1] = a[j + 1], a[j]", "…меняем их местами."]]},
+  { title:"Сортировка выбором (по возрастанию)", code:
+"n = len(a)\nfor i in range(n - 1):\n    m = i\n    for j in range(i + 1, n):\n        if a[j] < a[m]:\n            m = j\n    a[i], a[m] = a[m], a[i]", lines:[
+      ["n = len(a)", "n — сколько элементов в списке."],
+      ["for i in range(n - 1):", "На место i будем ставить самый маленький из оставшихся."],
+      ["    m = i", "m — номер (индекс) минимального. Пока считаем, что это a[i]."],
+      ["    for j in range(i + 1, n):", "Просматриваем оставшуюся часть списка."],
+      ["        if a[j] < a[m]:", "Нашли элемент меньше…"],
+      ["            m = j", "…запоминаем его номер."],
+      ["    a[i], a[m] = a[m], a[i]", "Меняем найденный минимум с элементом на месте i."]]},
+  { title:"Сортировка вставками (по возрастанию)", code:
+"n = len(a)\nfor i in range(1, n):\n    key = a[i]\n    j = i - 1\n    while j >= 0 and a[j] > key:\n        a[j + 1] = a[j]\n        j -= 1\n    a[j + 1] = key", lines:[
+      ["n = len(a)", "n — сколько элементов в списке."],
+      ["for i in range(1, n):", "Берём элементы по одному, начиная со второго."],
+      ["    key = a[i]", "key — элемент, который вставляем на нужное место."],
+      ["    j = i - 1", "j — номер соседа слева."],
+      ["    while j >= 0 and a[j] > key:", "Пока слева есть элементы больше key…"],
+      ["        a[j + 1] = a[j]", "…сдвигаем их на одну клетку вправо…"],
+      ["        j -= 1", "…и смотрим следующий элемент слева."],
+      ["    a[j + 1] = key", "Ставим key в освободившееся место."]]},
+  { title:"Вывод", code:"print(*a)\nprint(a[-1], a[-2], a[-3])", lines:[
+      ["print(*a)", "Выводит все элементы списка через пробел (звёздочка «распаковывает» список)."],
+      ["print(a[-1], a[-2], a[-3])", "Последний, предпоследний и третий с конца элементы."]]},
+];
+function buildFragments(){
+  const box = $("#fragments");
+  FRAG.forEach((f,i)=>{
+    const d = document.createElement("details");
+    d.innerHTML = `<summary>${esc(f.title)}</summary>
+      <pre class="code">${hl(f.code)}</pre>
+      <div class="copyrow"><button class="btn light">Копировать</button></div>
+      <table class="explain">${f.lines.map(l=>`<tr><td>${hl(l[0])}</td><td>${esc(l[1])}</td></tr>`).join("")}</table>`;
+    d.querySelector("button").onclick = e => copyText(f.code, e.target);
+    box.appendChild(d);
+  });
+  const n = document.createElement("div"); n.className="note";
+  n.innerHTML = "<b>По убыванию</b> — поменяйте знак сравнения: в пузырьке <code>a[j] &lt; a[j + 1]</code>, в выборе <code>a[j] &gt; a[m]</code> (ищем максимум), во вставках <code>a[j] &lt; key</code>.";
+  box.appendChild(n);
+}
+
+// ================= ЗАДАЧИ =================
+function distinctNums(cnt, lo, hi){ const s=new Set(); while(s.size<cnt) s.add(rnd(lo,hi)); return [...s]; }
+const SURN = ["Абенов","Иванова","Ким","Сейткали","Петров","Жумабаев","Ли","Орлова","Нурланова","Смирнов","Бекова","Гусев","Дюсенова","Ахметов","Волкова","Тарасов","Ермекова","Касымов","Морозов","Зайцева"];
+
+function makeTasks(){
+  const t1 = distinctNums(8, 35, 100);
+  const t1e = t1.slice().sort((x,y)=>y-x).slice(0,3);
+  const t2 = Array.from({length:9}, ()=>rnd(148,186));
+  const t3 = Array.from({length:10}, ()=>rnd(148,186));
+  const t4 = shuffle(SURN).slice(0,8);
+  const t4e = t4.slice(0,3).concat(t4.slice(3).sort());
+  S.tasks = {
+    t1:{ box:"#tasksOwn", pts:2, title:"Задача 1. Призёры олимпиады",
+      text:"Даны баллы участников олимпиады. Чтобы узнать призёров, сортировать весь список не нужно: после каждого прохода пузырька самый большой из оставшихся уходит в конец. Сделайте <b>только 3 прохода</b> пузырька и выведите баллы за 1, 2 и 3 место через пробел.",
+      input:t1.join(" "), exp:t1e.map(String), algo:true,
+      hint:"Возьмите код пузырька и во внешнем цикле вместо range(n - 1) напишите range(3). После трёх проходов: a[-1] — 1 место, a[-2] — 2 место, a[-3] — 3 место." },
+    t2:{ box:"#tasksOwn", pts:2, title:"Задача 2. Строимся по росту",
+      text:"Дан рост учеников в сантиметрах. На физкультуре строятся от самого высокого к самому низкому. Отсортируйте список <b>по убыванию</b> одним из изученных алгоритмов (своим кодом, без sorted и sort) и выведите его через пробел.",
+      input:t2.join(" "), exp:t2.slice().sort((x,y)=>y-x).map(String), algo:true,
+      hint:"Возьмите любой алгоритм и поменяйте знак сравнения (см. подсказку под справкой)." },
+    t3:{ box:"#tasksBuiltin", pts:1, title:"Задача 3. Строимся по росту — встроенной функцией",
+      text:"Новый класс, новые данные. Решите задачу 2 <b>встроенной сортировкой</b>: <code>sorted()</code> или <code>.sort()</code> с параметром <code>reverse=True</code>. Выведите список через пробел. Сравните, насколько короче стала программа.",
+      input:t3.join(" "), exp:t3.slice().sort((x,y)=>y-x).map(String),
+      hint:"a.sort(reverse=True), затем print(*a). Или сразу print(*sorted(a, reverse=True))." },
+    t4:{ box:"#tasksBuiltin", pts:1, title:"Задача 4. Дежурные и остальные",
+      text:"Дан список фамилий. Первые три ученика — дежурные на этой неделе, их порядок менять нельзя. Остальных расставьте по алфавиту встроенной сортировкой. Выведите весь список через пробел.",
+      input:t4.join(" "), exp:t4e,
+      hint:"Ввод: a = input().split(). Сортируем только срез с индекса 3: a[3:] = sorted(a[3:]). Затем print(*a)." },
+  };
+  for(const id in S.tasks) buildTask(id);
+}
+function buildTask(id){
+  const t = S.tasks[id]; t.solved=false; t.tries=0;
+  const card = document.createElement("div"); card.className="card task";
+  card.innerHTML = `<h2>${t.title} <span class="badge no" id="b_${id}">не решена</span></h2>
+    <p>${t.text}</p>
+    <div><b>Входные данные</b> (скопируйте и вставьте в IDLE, когда программа ждёт ввод):</div>
+    <div class="inputbox"><pre class="code">${esc(t.input)}</pre><button class="btn light">Копировать</button></div>
+    ${t.algo?`<div style="margin-top:6px"><b>Какой алгоритм вы использовали?</b> <select id="al_${id}" style="font-family:inherit;font-size:18px"><option value="">—</option><option>пузырёк</option><option>выбор</option><option>вставки</option></select></div>`:""}
+    <div class="answer"><b>Вывод программы:</b><input id="in_${id}" autocomplete="off" spellcheck="false"><button class="btn" id="ck_${id}">Проверить</button><button class="btn light" id="hi_${id}">Подсказка</button></div>
+    <div class="msg" id="m_${id}"></div>`;
+  $(t.box).appendChild(card);
+  card.querySelector(".inputbox button").onclick = e => copyText(t.input, e.target);
+  $("#ck_"+id).onclick = () => checkTask(id);
+  $("#in_"+id).addEventListener("keydown", e=>{ if(e.key==="Enter") checkTask(id); });
+  $("#hi_"+id).onclick = () => { const m=$("#m_"+id); m.className="msg bad"; m.style.background="#eef6ff"; m.style.color="#174a7a"; m.style.borderColor="#c9dcef"; m.textContent="Подсказка: "+t.hint; };
+}
+function checkTask(id){
+  const t = S.tasks[id]; if(t.solved) return;
+  const m = $("#m_"+id); m.removeAttribute("style");
+  const got = norm($("#in_"+id).value);
+  if(!got.length){ m.className="msg bad"; m.textContent="Впишите, что вывела ваша программа."; return; }
+  t.tries++;
+  const ok = got.length===t.exp.length && got.every((v,i)=>v===t.exp[i]);
+  if(ok){
+    t.solved = true; $("#in_"+id).disabled = true; $("#ck_"+id).disabled = true;
+    m.className="msg ok"; m.textContent="Верно! Задача решена.";
+    const b=$("#b_"+id); b.className="badge ok"; b.textContent="решена";
+    updateAll();
+  } else {
+    m.className="msg bad";
+    m.textContent = got.length!==t.exp.length ? "Не совпадает количество чисел/слов. Проверьте, что выводите нужную часть списка." : "Вывод не совпадает с правильным. Проверьте условие сравнения и границы циклов, запустите программу ещё раз.";
+  }
+}
+
+// ================= 3. ВОПРОСЫ =================
+function makeQuiz(){
+  let a; do{ a = distinctNums(3,1,9); } while(a.join()===a.slice().sort((x,y)=>x-y).join());
+  const s = a.slice().sort((x,y)=>x-y);
+  let b; do{ b = distinctNums(3,1,9); } while(b.join()===b.slice().sort((x,y)=>x-y).join());
+  const bs = b.slice().sort((x,y)=>x-y), bd = bs.slice().reverse();
+  let c = distinctNums(3,1,9);
+  let d = distinctNums(3,1,9); const ds = d.slice().sort((x,y)=>y-x);
+  S.quiz = [
+    { code:`a = ${pyList(a)}\nb = sorted(a)\nprint(a, b)`, ok:`${pyList(a)} ${pyList(s)}`,
+      opts:[`${pyList(a)} ${pyList(s)}`,`${pyList(s)} ${pyList(s)}`,`${pyList(a)} ${pyList(a)}`,`${pyList(s)} None`],
+      why:"sorted() создаёт новый список b, а список a не меняется." },
+    { code:`a = ${pyList(b)}\na.sort()\nprint(a)`, ok:pyList(bs),
+      opts:[pyList(bs),pyList(b),pyList(bd),"None"], why:"Метод .sort() сортирует сам список a." },
+    { code:`a = ${pyList(c)}\nprint(a.sort())`, ok:"None",
+      opts:["None",pyList(c.slice().sort((x,y)=>x-y)),pyList(c),"Ошибка"], why:"Метод .sort() сортирует список, но ничего не возвращает — выводится None." },
+    { code:`print(sorted(${pyList(d)}, reverse=True))`, ok:pyList(ds),
+      opts:uniq([pyList(ds),pyList(ds.slice().reverse()),pyList(d),"Ошибка"]), why:"reverse=True — сортировка по убыванию." },
+    { code:`print(sorted(["яблоко", "Арбуз", "ёлка"]))`, ok:"['Арбуз', 'яблоко', 'ёлка']",
+      opts:["['Арбуз', 'яблоко', 'ёлка']","['Арбуз', 'ёлка', 'яблоко']","['ёлка', 'яблоко', 'Арбуз']","['яблоко', 'ёлка', 'Арбуз']"],
+      why:"Заглавные буквы стоят раньше строчных, а «ё» — после «я»." },
+  ];
+  const box = $("#quiz");
+  S.quiz.forEach((qq,i)=>{
+    qq.answered=false; qq.right=false;
+    const d = document.createElement("div"); d.style.marginBottom="14px";
+    d.innerHTML = `<b>Вопрос ${i+1}.</b><pre class="code">${hl(qq.code)}</pre><div class="opts"></div><div class="msg"></div>`;
+    const ob = d.querySelector(".opts"), msg = d.querySelector(".msg");
+    shuffle(qq.opts).forEach(o=>{
+      const btn = document.createElement("button"); btn.className="opt"; btn.textContent=o;
+      btn.onclick = () => {
+        if(qq.answered) return;
+        qq.answered = true; qq.right = (o===qq.ok);
+        ob.querySelectorAll("button").forEach(x=>{ x.disabled=true; if(x.textContent===qq.ok) x.classList.add("ok"); });
+        if(!qq.right) btn.classList.add("bad");
+        msg.className = "msg " + (qq.right?"ok":"bad");
+        msg.textContent = (qq.right?"Верно! ":"Неверно. ") + qq.why;
+        updateAll();
+      };
+      ob.appendChild(btn);
+    });
+    box.appendChild(d);
+  });
+}
+
+// ================= ПОДСЧЁТ =================
+function parts(){
+  const tr = S.traces.map(traceScore);
+  const quizPts = S.quiz.filter(x=>x.right).length / S.quiz.length;
+  const tp = id => S.tasks[id].solved ? S.tasks[id].pts : 0;
+  return [
+    { name:"Трассировка: пример 1", max:1, got:tr[0], st:S.traces[0].done },
+    { name:"Трассировка: пример 2", max:1, got:tr[1], st:S.traces[1].done },
+    { name:"Трассировка: пример 3", max:1, got:tr[2], st:S.traces[2].done },
+    { name:"Задача 1 (призёры, свой код)", max:2, got:tp("t1"), st:S.tasks.t1.solved },
+    { name:"Задача 2 (по убыванию, свой код)", max:2, got:tp("t2"), st:S.tasks.t2.solved },
+    { name:"Вопросы по sorted() и .sort()", max:1, got:quizPts, st:S.quiz.every(x=>x.answered) },
+    { name:"Задача 3 (встроенной функцией)", max:1, got:tp("t3"), st:S.tasks.t3.solved },
+    { name:"Задача 4 (дежурные, срез)", max:1, got:tp("t4"), st:S.tasks.t4.solved },
+  ];
+}
+const r1 = x => Math.round(x*10)/10;
+function totals(){ const p = parts(); const total = r1(p.reduce((s,x)=>s+x.got,0)); return { p, total, grade: Math.max(0, Math.min(10, Math.round(total))) }; }
+function updateAll(){
+  const { p, total, grade } = totals();
+  $("#scoreTop").textContent = "Баллы: " + total + " из 10";
+  const doneTr = S.traces.filter(x=>x.done).length;
+  const trPct = Math.round(100*S.traces.reduce((s,x)=>s+traceScore(x),0)/3);
+  $("#st1").textContent = `решено ${doneTr} из 3 · ${trPct}%`;
+  const own = ["t1","t2"].filter(id=>S.tasks[id].solved).length;
+  $("#st2").textContent = `решено ${own} из 2`;
+  const bi = ["t3","t4"].filter(id=>S.tasks[id].solved).length;
+  const qa = S.quiz.filter(x=>x.answered).length;
+  $("#st3").textContent = `вопросы ${qa}/5 · задачи ${bi}/2`;
+  $("#st4").textContent = `оценка ${grade}`;
+  $("#resTable").innerHTML = `<tr><th>Задание</th><th>Статус</th><th>Баллы</th></tr>` +
+    p.map(x=>`<tr><td>${x.name}</td><td>${x.st?"✓ выполнено":"не выполнено"}</td><td>${r1(x.got)} из ${x.max}</td></tr>`).join("");
+  $("#resTotal").textContent = `Итого: ${total} из 10 баллов → оценка ${grade}`;
+}
+
+// ================= ОТПРАВКА =================
+let pending = null, sending = false;
+function payload(){
+  const { p, total, grade } = totals();
+  const now = new Date();
+  return {
+    fio: $("#fio").value.trim(), cls: $("#cls").value,
+    date: now.toLocaleDateString("ru-RU"), time: now.toLocaleTimeString("ru-RU"),
+    trace1: r1(p[0].got), trace2: r1(p[1].got), trace3: r1(p[2].got),
+    task1: p[3].got, task2: p[4].got, quiz: r1(p[5].got), task3: p[6].got, task4: p[7].got,
+    algo1: ($("#al_t1")||{}).value || "", algo2: ($("#al_t2")||{}).value || "",
+    total, grade
+  };
+}
+function checkWho(){
+  if(!$("#fio").value.trim() || !$("#cls").value){
+    const m=$("#sendMsg"); m.className="msg bad"; m.textContent="Заполните вверху фамилию, имя и выберите класс."; return false;
+  }
+  return true;
+}
+const DELAYS = [2000, 4000, 7000, 11000, 16000];
+async function trySend(attempt){
+  const m = $("#sendMsg");
+  if(!pending) return;
+  sending = true;
+  m.className="msg bad"; m.style.cssText="background:#eef6ff;color:#174a7a;border-color:#c9dcef";
+  m.textContent = "Отправка… (попытка " + (attempt+1) + ")";
+  try{
+    const res = await fetch(GOOGLE_SHEET_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(pending) });
+    const js = await res.json();
+    if(js && js.ok === true){
+      pending = null; sending = false;
+      m.removeAttribute("style"); m.className="msg ok"; m.textContent="Результат сохранён в таблице учителя ✓";
+      return;
+    }
+    throw new Error(js && js.busy ? "busy" : "not ok");
+  }catch(e){
+    if(attempt < DELAYS.length - 1){
+      m.textContent = "Таблица занята или нет связи. Повтор через " + Math.round(DELAYS[attempt]/1000) + " с…";
+      setTimeout(()=>trySend(attempt+1), DELAYS[attempt]);
+    } else {
+      sending = false;
+      m.removeAttribute("style"); m.className="msg bad";
+      m.textContent = "Не удалось отправить. Отправка повторится сама, когда появится интернет. Сохраните результат в файл (.txt).";
+    }
+  }
+}
+window.addEventListener("online", ()=>{ if(pending && !sending) trySend(0); });
+$("#sendBtn").onclick = () => {
+  if(!checkWho()) return;
+  if(!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.indexOf("PASTE_")===0){
+    const m=$("#sendMsg"); m.removeAttribute("style"); m.className="msg bad"; m.textContent="Адрес таблицы учителя не указан. Сохраните результат в файл (.txt)."; return;
+  }
+  pending = payload(); trySend(0);
+};
+$("#txtBtn").onclick = () => {
+  if(!checkWho()) return;
+  const d = payload(), { p } = totals();
+  let txt = `Рекурсия и сортировки — результат урока\r\nФамилия, имя: ${d.fio}\r\nКласс: ${d.cls}\r\nДата: ${d.date} ${d.time}\r\n\r\n`;
+  p.forEach(x=>{ txt += `${x.name}: ${x.st?"выполнено":"не выполнено"} — ${r1(x.got)} из ${x.max}\r\n`; });
+  txt += `\r\nАлгоритм в задаче 1: ${d.algo1||"—"}\r\nАлгоритм в задаче 2: ${d.algo2||"—"}\r\n\r\nИтого: ${d.total} из 10 → оценка ${d.grade}\r\n`;
+  const blob = new Blob(["﻿"+txt], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = ("sortirovki_" + d.cls + "_" + d.fio).replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_") + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+// ================= НАВИГАЦИЯ =================
+document.querySelectorAll("#nav button").forEach(b=>{
+  b.onclick = () => {
+    document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active"); document.getElementById(b.dataset.s).classList.add("active");
+    window.scrollTo(0,0);
+  };
+});
+// Поле ФИ не запоминаем
+window.addEventListener("pageshow", ()=>{ $("#fio").value=""; });
+
+// ================= ЗАПУСК =================
+document.querySelectorAll("pre.hl").forEach(p=>{ p.innerHTML = hl(p.textContent); });
+[genCount(), genPow(), genDigits()].forEach((d,i)=>buildTrace(d,i));
+buildFragments();
+makeTasks();
+makeQuiz();
+updateAll();
+</script>
+</body>
+</html>
