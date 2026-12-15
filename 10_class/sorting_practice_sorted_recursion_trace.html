@@ -6,7 +6,7 @@
 <title>Рекурсия и сортировки: трассировка, задачи, встроенная сортировка</title>
 <script>
 // ===== АДРЕС ВЕБ-ПРИЛОЖЕНИЯ GOOGLE APPS SCRIPT (вставьте между кавычками) =====
-const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzITRfroXFzCE450etJHex9nPLPgrOV6NUUxN68Y_LhJoEL8ixYZvt05n2d3ABaiTZ4VA/exec";
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbythMjQC3Zy-RgWjpDE5IHWgB3ZCB2LMstgxedavSYLazgE_rRVHbXUHEMXYTVediLqgQ/exec";
 </script>
 <style>
   :root{
@@ -44,6 +44,8 @@ const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzITRfroXFzCE4
   .trace td.given{background:#f1f6fb;color:#174a7a}
   .trace td.done{background:var(--okbg)}
   .trace tr.hidden{display:none}
+  .trace td.hlcell{background:#fff3c4 !important;box-shadow:inset 0 0 0 2px #f0b400}
+  .hlsub{background:#ffe38a;border-radius:4px;padding:0 3px;box-shadow:0 0 0 2px #f0b400}
   .trace select{font-size:17px;padding:3px 4px;border:2px solid var(--line);border-radius:6px;max-width:210px}
   .trace select.bad{border-color:var(--bad);background:var(--badbg)}
   .btn{font-family:inherit;font-size:18px;padding:6px 14px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -238,29 +240,32 @@ const S = { traces: [], tasks: {}, quiz: [] };
 // ================= 1. ТРАССИРОВКА =================
 // Пример A: подсчёт буквы «а»
 function genCount(){
-  const word = pick(["байт","канал","плата","память","данные","кабель","сигнал","массив","адрес","сканер","антенна","адаптер"]);
-  const code = 'def c(s):\n    if s == "":\n        return 0\n    if s[0] == "а":\n        return 1 + c(s[1:])\n    return c(s[1:])\n\nprint(c("'+word+'"))';
+  const word = pick(["байт","канал","плата","память","данные","кабель","сигнал","массив","адрес","сканер","антенна","адаптер","модем","сервер","пиксель","курсор","папка","клавиша","монитор","принтер"]);
+  const letters = uniq([...word].filter(ch=>!"ьъый".includes(ch)));
+  const multi = letters.filter(ch=>[...word].filter(x=>x===ch).length>1);
+  const L = (multi.length && Math.random()<0.6) ? pick(multi) : pick(letters);
+  const code = 'def c(s):\n    if s == "":\n        return 0\n    if s[0] == "'+L+'":\n        return 1 + c(s[1:])\n    return c(s[1:])\n\nprint(c("'+word+'"))';
   const suf = []; for(let i=0;i<=word.length;i++) suf.push(word.slice(i));
-  const total = [...word].filter(ch=>ch==="а").length;
+  const total = [...word].filter(ch=>ch===L).length;
   const callOpts = suf.map(s=>"c("+q(s)+")");
   const sOpts = suf.map(q);
   const rows = suf.map((s,i)=>{
     const base = s === "";
     const nxt = base ? null : suf[i+1];
     let ret;
-    if(base) ret = "0"; else ret = (s[0]==="а" ? "1 + c("+q(nxt)+")" : "c("+q(nxt)+")");
+    if(base) ret = "0"; else ret = (s[0]===L ? "1 + c("+q(nxt)+")" : "c("+q(nxt)+")");
     const retOpts = base ? ["0","1","c("+q("")+")"] : uniq(["1 + c("+q(nxt)+")","c("+q(nxt)+")","1 + c("+q(s)+")","0"]);
-    const val = [...s].filter(ch=>ch==="а").length;
+    const val = [...s].filter(ch=>ch===L).length;
     return { cells: {
         call:{v:"c("+q(s)+")", opts:callOpts},
         s:{v:q(s), opts:sOpts},
         b:{v: base?"да":"нет", opts:["да","нет"]},
-        a:{v: base?"—":(s[0]==="а"?"да":"нет"), opts:["да","нет","—"]},
+        a:{v: base?"—":(s[0]===L?"да":"нет"), opts:["да","нет","—"]},
         ret:{v:ret, opts:retOpts} },
       val:{v:String(val), opts:[...Array(total+3).keys()].map(String)} };
   });
-  return { title:"Пример 1. Сколько раз буква «а» встречается в техническом термине", code,
-    cols:[{k:"call",h:"Вызов"},{k:"s",h:"s"},{k:"b",h:'s == ""?'},{k:"a",h:'s[0] == "а"?'},{k:"ret",h:"↓ Возвращает"}],
+  return { title:"Пример 1. Сколько раз буква «"+L+"» встречается в техническом термине", code,
+    cols:[{k:"call",h:"Вызов"},{k:"s",h:"s"},{k:"b",h:'s == ""?'},{k:"a",h:'s[0] == "'+L+'"?'},{k:"ret",h:"↓ Возвращает"}],
     rows, result: String(total) };
 }
 // Пример B: степень
@@ -312,7 +317,7 @@ function genDigits(){
 
 function buildTrace(def, idx){
   const start = idx===0 ? 1 : 0;
-  const st = { def, phase:"down", start, firstTry:0, checks:0, done:false };
+  const st = { def, phase:"down", start, firstTry:0, checks:0, done:false, retCol: def.cols.findIndex(c=>c.k==="ret") };
   S.traces.push(st);
   const card = document.createElement("div"); card.className = "card";
   card.innerHTML = `<h2>${def.title}</h2>
@@ -361,9 +366,23 @@ function checkRow(idx, i){
     const sel = tr.querySelector(".vcell select");
     const ok = sel.value === def.rows[i].val.v;
     sel.classList.toggle("bad", !ok);
-    if(!ok){ st.rowFail = st.rowFail || {}; st.rowFail["u"+i]=true; msg.className="msg bad"; msg.textContent="Неверно. Возьмите значение из строки ниже и подставьте его в «Возвращает» этой строки."; return; }
+    if(!ok){ st.rowFail = st.rowFail || {}; st.rowFail["u"+i]=true; const R = def.rows[i];
+      if(i === def.rows.length-1){
+        msg.innerHTML = `Неверно. Это базовый случай: функция сразу возвращает <b class="mono">${esc(R.cells.ret.v)}</b>, новых вызовов нет.`;
+      } else {
+        const D = def.rows[i+1];
+        msg.innerHTML = `Неверно. Строкой ниже: <b class="mono">${esc(D.cells.call.v)} = ${esc(D.val.v)}</b>. В этой строке функция возвращает <b class="mono">${esc(R.cells.ret.v)}</b>. Подставьте <b class="mono">${esc(D.val.v)}</b> вместо <b class="mono">${esc(D.cells.call.v)}</b> и посчитайте.`;
+      }
+      msg.className="msg bad"; return; }
     if(!(st.rowFail && st.rowFail["u"+i])) st.firstTry++;
-    const td = sel.parentElement; td.textContent = sel.value; td.classList.add("done","mono");
+    const td = sel.parentElement; td.classList.add("done","mono");
+    const R0 = def.rows[i];
+    if(i < def.rows.length-1){
+      const D = def.rows[i+1];
+      const sub = R0.cells.ret.v.replace(D.cells.call.v, D.val.v);
+      td.textContent = (sub !== R0.val.v) ? sub + " = " + R0.val.v : R0.val.v;
+    } else td.textContent = R0.val.v;
+    clearHl(idx);
     tr.querySelector(".act").innerHTML = "✓"; msg.className="msg";
     if(i>0){ openUp(idx, i-1); }
     else {
@@ -382,7 +401,22 @@ function openUp(idx, i){
   const st = S.traces[idx], r = st.def.rows[i], tr = rowEl(idx,i);
   tr.querySelector(".vcell").innerHTML = `<select class="mono"><option value="">—</option>${r.val.opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>`;
   tr.querySelector(".act").innerHTML = `<button class="btn">Проверить</button>`; bindRow(idx,i);
-  $("#ph"+idx).textContent = "↑ Подъём: найдите значение в строке " + (i+1) + (i===st.def.rows.length-1 ? " (базовый случай)" : "");
+  clearHl(idx);
+  const last = st.def.rows.length-1;
+  if(i === last){
+    $("#ph"+idx).textContent = "↑ Подъём: строка " + (i+1) + " — базовый случай. Функция сразу возвращает число.";
+  } else {
+    const D = st.def.rows[i+1], callStr = D.cells.call.v, below = rowEl(idx,i+1);
+    const retTd = tr.children[st.retCol];
+    retTd.innerHTML = esc(r.cells.ret.v).replace(esc(callStr), `<span class="hlsub">${esc(callStr)}</span>`);
+    below.children[0].classList.add("hlcell");
+    below.querySelector(".vcell").classList.add("hlcell");
+    $("#ph"+idx).innerHTML = `↑ Подъём, строка ${i+1}: в «Возвращает» есть вызов <span class="hlsub mono">${esc(callStr)}</span>. Его ответ — в строке ниже. Замените вызов этим ответом и посчитайте.`;
+  }
+}
+function clearHl(idx){
+  document.querySelectorAll("#tt"+idx+" .hlcell").forEach(x=>x.classList.remove("hlcell"));
+  document.querySelectorAll("#tt"+idx+" .hlsub").forEach(x=>x.classList.remove("hlsub"));
 }
 function traceScore(st){
   if(!st.done) return 0;
