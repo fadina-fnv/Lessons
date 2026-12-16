@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка к СОЧ №2: рекурсия и сортировки</title>
+<script>
+// ===== GOOGLE_SHEET_URL =====
+// Вставьте между кавычками адрес веб-приложения Google Apps Script (тот же, что в СОЧ)
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzbSAFnyC5pIPmeJKMFFuFI48bO5zo25PLIe6jCMVTvPxCFcLJm2-bL6xIGdAUzhzaj/exec';
+// ============================
+</script>
+<style>
+
+:root{
+  --bg:#faf5f8; --card:#ffffff; --line:#e4d2de; --text:#231a33; --muted:#6b5470;
+  --accent:#5c3a5c; --accent-l:#f4e8f0; --ok:#3f6fb5; --ok-l:#e5edf9; --bad:#e08a1e; --bad-l:#fff1df;
+  --pink:#c98fa8; --orange:#ffad4f; --blue:#5f8acb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.45}
+header{background:#f4e8f0;border-bottom:2px solid var(--line);padding:12px 22px}
+header h1{margin:0;font-size:29px;color:var(--accent)}
+header p{margin:2px 0 0;color:var(--muted);font-size:19px}
+.student{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.student label{font-weight:bold}
+.student input,.student select{font:inherit;padding:5px 9px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+.student input{width:300px}
+.student input:disabled,.student select:disabled{background:#f7f0f4;color:var(--text)}
+.leavebadge{margin-left:auto;font-size:17px;color:var(--muted)}
+main{max-width:1100px;margin:0 auto;padding:16px 22px 60px}
+section.page{display:none}
+section.page.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 16px}
+h2{color:var(--accent);margin:4px 0 10px;font-size:26px}
+h3{color:var(--accent);margin:4px 0 8px;font-size:22px}
+.note{background:var(--accent-l);border-left:5px solid var(--pink);padding:10px 14px;border-radius:8px;margin:10px 0}
+.key{background:#fff1df;border-left:5px solid var(--orange);padding:10px 14px;border-radius:8px;margin:10px 0}
+code,.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+code{font-size:.9em;background:#f4e8f0;padding:0 4px;border-radius:4px}
+.k{color:#e07000}.b{color:#8a2be2}.s{color:#1c8a1c}.c{color:#b33}.fn{color:#0000ff}
+.btn{font:inherit;font-size:19px;padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+table{border-collapse:collapse}
+.vcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px;border:1px solid var(--line);border-radius:10px;background:#fffcfe;padding:8px 0;overflow-x:auto;margin:8px 0}
+.cl{white-space:pre;padding:2px 12px 2px 8px;line-height:1.55}
+.cl .ln{display:inline-block;width:2ch;color:#b9a5b5;margin-right:12px;text-align:right}
+/* карта заданий */
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tmap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tm{font:inherit;font-size:20px;font-weight:bold;width:48px;height:48px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+.tm.done{background:var(--accent-l);border-color:var(--pink)}
+.tm.cur{outline:3px solid var(--accent);outline-offset:1px}
+.tmap .spacer{flex:1}
+.tn{font-weight:bold;color:var(--accent);font-size:22px}
+.pts{display:inline-block;font-size:17px;padding:0 9px;border-radius:8px;background:var(--accent-l);color:var(--accent);margin-left:8px;font-weight:normal}
+/* варианты ответа */
+.opts{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.opt{font:inherit;font-size:19px;text-align:left;padding:8px 13px;border:2px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;color:var(--text)}
+.opt.sel{border-color:var(--accent);background:var(--accent-l);font-weight:bold}
+.opt.monoopt{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px}
+/* клетки */
+.cells{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cell{width:62px;height:48px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",Consolas,monospace;font-size:21px;background:#fdf8fb}
+.cell input{width:54px;height:40px;border:none;text-align:center;font:inherit;font-size:21px;background:#fffaf3;border-radius:6px}
+.cell.in{border-color:var(--accent)}
+.lbl{font-size:18px;color:var(--muted);margin-top:6px}
+.gap{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;padding:0 5px;border:2px solid var(--accent);border-radius:6px;background:#fffaf3;text-align:center}
+.trace2{width:auto;margin:6px 0;font-size:18px}
+.trace2 td{border:1px solid var(--line);padding:5px 10px;font-family:"JetBrains Mono",Consolas,monospace}
+/* трассировка */
+.trace{width:100%;margin-top:8px;font-size:18px}
+.trace th,.trace td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.trace th{background:#f4e8f0}
+.trace th.up{background:#fff1df}
+.trace td.given{background:#f7f0f4;color:var(--accent)}
+.trace select{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;padding:3px 4px;border:2px solid var(--line);border-radius:6px;max-width:220px;background:#fff;color:var(--text)}
+.trace select.filled{border-color:var(--pink)}
+.trace select:disabled{opacity:.45}
+.trace td.hlcell{background:#fff3c4 !important;box-shadow:inset 0 0 0 2px #f0b400}
+.phase{font-weight:bold;margin:8px 0 2px;color:var(--accent)}
+.scratch{border:2px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;background:#fffcfe}
+.scratch summary{cursor:pointer;font-weight:bold;color:var(--accent)}
+.scratch input.scr{width:100%;font-size:17px;padding:4px 6px;border:2px solid var(--line);border-radius:6px}
+.warnline{color:#a35f00;font-weight:bold}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+/* итог */
+.res{width:100%;font-size:19px}
+.res th,.res td{border:1px solid var(--line);padding:7px 12px;text-align:left}
+.res th{background:#f4e8f0}
+.res td.cc{text-align:center}
+.big{font-size:30px;font-weight:bold;color:var(--accent)}
+.sendmsg{margin:8px 0;font-size:19px}
+.sendmsg.okbox{background:var(--ok-l);color:#24497f;padding:8px 12px;border-radius:8px}
+.sendmsg.waitbox{background:var(--accent-l);color:var(--accent);padding:8px 12px;border-radius:8px}
+.sendmsg.warnbox{background:var(--bad-l);color:#6e430c;padding:8px 12px;border-radius:8px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fff1df;color:#6e430c;border:2px solid var(--orange);border-radius:10px;padding:8px 16px;z-index:50;display:none;font-size:19px}
+.modal{position:fixed;inset:0;background:rgba(92,58,92,.25);display:none;align-items:center;justify-content:center;z-index:40}
+.modal .box{background:#fff;border-radius:14px;padding:20px 24px;max-width:560px;border:2px solid var(--line)}
+
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px 22px;background:#fbf2f7;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+nav button{font:inherit;font-size:18px;padding:6px 13px;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--text)}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+nav button .badge{display:inline-block;margin-left:6px;font-size:15px;padding:0 7px;border-radius:9px;background:var(--accent-l);color:var(--accent)}
+nav button.active .badge{background:#fff}
+nav button .badge.full{background:var(--ok-l);color:var(--ok)}
+.task{background:#fff;border:2px solid var(--line);border-left-width:8px;border-radius:12px;padding:14px 18px;margin:0 0 14px;scroll-margin-top:80px}
+.task.ok{border-color:var(--ok);background:#fbfdff}
+.task.bad{border-color:var(--bad);background:#fffcf7}
+.tag{display:inline-block;font-size:17px;padding:0 8px;border-radius:8px;margin-left:6px}
+.tag.ok{background:var(--blue);color:#fff}.tag.bad{background:var(--orange);color:#231a33}
+.opt.right{border-color:var(--ok);background:var(--ok-l)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-l)}
+.fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:19px}
+.fb.ok{background:var(--ok-l);color:#24497f}
+.fb.bad{background:var(--bad-l);color:#6e430c}
+.cell.ok{border-color:var(--ok);background:var(--ok-l)}
+.cell.bad{border-color:var(--bad);background:var(--bad-l)}
+.gap.ok{border-color:var(--ok);background:var(--ok-l)}
+.gap.bad{border-color:var(--bad);background:var(--bad-l)}
+.trace select.okc{border-color:var(--ok);background:var(--ok-l)}
+.trace select.badc{border-color:var(--bad);background:var(--bad-l)}
+.pick .cl{cursor:pointer}
+.pick .cl:hover{background:#f7ecf3}
+.cl.sel{background:#ffe3bf;font-weight:bold}
+.cl.right{background:var(--ok-l);font-weight:bold}
+.cl.wrong{background:var(--bad-l)}
+.tmap2{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tm2{font:inherit;font-size:20px;font-weight:bold;width:46px;height:46px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+.tm2.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.tm2.bad{background:var(--orange);border-color:var(--orange);color:#231a33}
+.okn{color:var(--ok);font-size:22px}
+.grade{font-size:44px;font-weight:bold;color:var(--accent)}
+.crittab{border-collapse:collapse;margin:6px 0;font-size:18px}
+.crittab td{border:1px solid var(--line);padding:4px 10px}
+pre.pcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;background:#fffcfe;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.5;overflow-x:auto}
+.formatt td,.formatt th{border:1px solid var(--line);padding:6px 10px;text-align:left;font-size:18px}
+.formatt th{background:#f4e8f0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Подготовка к СОЧ №2: рекурсия и сортировки</h1>
+  <p>Задания в том же виде, что на СОЧ. Ответ проверяется сразу, после проверки — объяснение.</p>
+</header>
+<div class="student">
+  <label for="fio">Фамилия, имя:</label>
+  <input id="fio" type="text" autocomplete="off" spellcheck="false">
+  <label for="klass">Класс:</label>
+  <select id="klass"><option value="">—</option><option>10А</option><option>10Б</option></select>
+</div>
+<nav id="nav"></nav>
+<main>
+<section class="page" id="p-format"></section>
+<section class="page" id="p-m1"></section>
+<section class="page" id="p-m2"></section>
+<section class="page" id="p-m3"></section>
+<section class="page" id="p-m4"></section>
+<section class="page" id="p-m5"></section>
+<section class="page" id="p-idle"></section>
+<section class="page" id="p-res"><div class="card"><h2>Итог подготовки</h2><div id="res-body"></div></div></section>
+</main>
+<script>
+/* ================= Общие функции ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[rnd(0,arr.length-1)];
+const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const uniq=a=>[...new Set(a)];
+const fmt=a=>'['+a.join(', ')+']';
+const pyList=a=>'['+a.map(x=>typeof x==='string'?"'"+x+"'":x).join(', ')+']';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const q=s=>'"'+s+'"';
+const norm=s=>String(s).replace(/\s+/g,'').replace(/"/g,"'");
+function randDistinct(n,max=30){const s=new Set();while(s.size<n)s.add(rnd(1,max));return [...s];}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const tstr=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());};
+
+/* Подсветка Python в стиле IDLE */
+const KW=['for','in','if','else','elif','while','and','or','not','def','return','True','False','None'];
+const BI=['range','len','print','sorted','min','max','input','int','str','list','map'];
+function hl(code){
+  const re=/(#[^\n]*)|('[^'\n]*'|"[^"\n]*")|([A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g;
+  let out='',afterDef=false;
+  code.replace(re,(m,c,s,w,o)=>{
+    if(c){out+='<span class="c">'+esc(c)+'</span>';afterDef=false;}
+    else if(s){out+='<span class="s">'+esc(s)+'</span>';afterDef=false;}
+    else if(w){
+      if(KW.includes(w)){out+='<span class="k">'+w+'</span>';afterDef=(w==='def');}
+      else if(afterDef){out+='<span class="fn">'+w+'</span>';afterDef=false;}
+      else if(BI.includes(w)) out+='<span class="b">'+w+'</span>';
+      else out+=w;
+    } else { out+=esc(o); if(o.trim()) afterDef=false; }
+    return m;
+  });
+  return out;
+}
+function codeBox(lines){
+  return '<div class="vcode">'+lines.map((l,k)=>'<div class="cl"><span class="ln">'+(k+1)+'</span>'+hl(l)+'</div>').join('')+'</div>';
+}
+
+
+/* ================= Задание 1. Трассировка рекурсии ================= */
+function genCount(){
+  const words=['база','окно','дата','лого','клик','тест','ключ','файл','порт','сеть','диск'];
+  let word,L;
+  for(;;){
+    word=pick(words);
+    if([...word].length>5) continue;
+    const letters=uniq([...word].filter(ch=>!'ьъый'.includes(ch)));
+    const multi=letters.filter(ch=>[...word].filter(x=>x===ch).length>1);
+    L=(multi.length&&Math.random()<0.7)?pick(multi):pick(letters);
+    break;
+  }
+  const code='def c(s):\n    if s == "":\n        return 0\n    if s[0] == "'+L+'":\n        return 1 + c(s[1:])\n    return c(s[1:])\n\nprint(c("'+word+'"))';
+  const suf=[];for(let i=0;i<=word.length;i++) suf.push(word.slice(i));
+  const total=[...word].filter(ch=>ch===L).length;
+  const callOpts=suf.map(s=>'c('+q(s)+')'), sOpts=suf.map(q);
+  const rows=suf.map((s,i)=>{
+    const base=s==='', nxt=base?null:suf[i+1];
+    const ret=base?'0':(s[0]===L?'1 + c('+q(nxt)+')':'c('+q(nxt)+')');
+    const retOpts=base?['0','1','c('+q('')+')']:uniq(['1 + c('+q(nxt)+')','c('+q(nxt)+')','1 + c('+q(s)+')','0']);
+    const val=[...s].filter(ch=>ch===L).length;
+    return {cells:{call:{v:'c('+q(s)+')',opts:shuffle(callOpts)},s:{v:q(s),opts:shuffle(sOpts)},
+      b:{v:base?'да':'нет',opts:['да','нет']},a:{v:base?'—':(s[0]===L?'да':'нет'),opts:['да','нет','—']},
+      ret:{v:ret,opts:shuffle(retOpts)}},
+      val:{v:String(val),opts:[...Array(total+3).keys()].map(String)}};
+  });
+  return {kind:'count',title:'Сколько раз буква «'+L+'» встречается в слове',code,
+    cols:[{k:'call',h:'Вызов'},{k:'s',h:'s'},{k:'b',h:'s == ""?'},{k:'a',h:'s[0] == "'+L+'"?'},{k:'ret',h:'↓ Возвращает'}],
+    argKey:'s',rows,result:String(total)};
+}
+function genPow(){
+  const a=pick([2,2,3]), n=a===2?pick([3,4]):3;
+  const code='def st(a, n):\n    if n == 0:\n        return 1\n    return a * st(a, n - 1)\n\nprint(st('+a+', '+n+'))';
+  const ks=[];for(let k=n;k>=0;k--) ks.push(k);
+  const callOpts=ks.map(k=>'st('+a+', '+k+')');
+  const valSet=uniq([...ks.map(k=>a**k),...ks.filter(k=>k>0).map(k=>a*k),0]).sort((x,y)=>x-y).map(String);
+  const rows=ks.map(k=>{
+    const base=k===0;
+    const ret=base?'1':a+' * st('+a+', '+(k-1)+')';
+    const retOpts=base?['1','0',a+' * st('+a+', 0)']:uniq([a+' * st('+a+', '+(k-1)+')',a+' + st('+a+', '+(k-1)+')','st('+a+', '+(k-1)+')',a+' * st('+a+', '+k+')']);
+    return {cells:{call:{v:'st('+a+', '+k+')',opts:shuffle(callOpts)},n:{v:String(k),opts:shuffle(ks.map(String))},
+      b:{v:base?'да':'нет',opts:['да','нет']},ret:{v:ret,opts:shuffle(retOpts)}},
+      val:{v:String(a**k),opts:valSet}};
+  });
+  return {kind:'pow',title:'Возведение числа '+a+' в степень',code,
+    cols:[{k:'call',h:'Вызов'},{k:'n',h:'n'},{k:'b',h:'n == 0?'},{k:'ret',h:'↓ Возвращает'}],
+    argKey:'n',rows,result:String(a**n)};
+}
+function genDigits(nFix){
+  const n=nFix||pick([443,995,587,8080,3306,1080,5432,3389,2083]);
+  const code='def k(n):\n    if n < 10:\n        return 1\n    return 1 + k(n // 10)\n\nprint(k('+n+'))';
+  const chain=[];let x=n;for(;;){chain.push(x);if(x<10)break;x=Math.floor(x/10);}
+  const len=chain.length;
+  const callOpts=uniq([...chain.map(v=>'k('+v+')'),'k('+(n%10)+')']);
+  const nOpts=uniq([...chain.map(String),String(n%10),String(n%100)]);
+  const rows=chain.map((v,i)=>{
+    const base=v<10, nx=Math.floor(v/10);
+    const ret=base?'1':'1 + k('+nx+')';
+    const retOpts=base?['1','0','1 + k(0)']:uniq(['1 + k('+nx+')','k('+nx+')','1 + k('+(v%10)+')','1']);
+    return {cells:{call:{v:'k('+v+')',opts:shuffle(callOpts)},n:{v:String(v),opts:shuffle(nOpts)},
+      b:{v:base?'да':'нет',opts:['да','нет']},ret:{v:ret,opts:shuffle(retOpts)}},
+      val:{v:String(len-i),opts:[...Array(len+2).keys()].map(String)}};
+  });
+  return {kind:'digits',title:'Сколько цифр в номере сетевого порта',code,
+    cols:[{k:'call',h:'Вызов'},{k:'n',h:'n'},{k:'b',h:'n < 10?'},{k:'ret',h:'↓ Возвращает'}],
+    argKey:'n',rows,result:String(len)};
+}
+function withUnion(d){
+  const union={};
+  d.cols.forEach(c=>union[c.k]=shuffle(uniq(d.rows.flatMap(r=>r.cells[c.k].opts))));
+  union.val=uniq(d.rows.flatMap(r=>r.val.opts)).sort((x,y)=>isNaN(+x)||isNaN(+y)?(x<y?-1:x>y?1:0):(+x)-(+y));
+  d.union=union; return d;
+}
+function genTrace(){
+  const d=withUnion(pick([genCount,genPow,genDigits])());
+  return {type:'trace',max:4,kind:d.kind,title:d.title,code:d.code,cols:d.cols,argKey:d.argKey,rows:d.rows,union:d.union,result:d.result};
+}
+const revS=x=>[...x].reverse().join('');
+function genRevTrace(w){
+  const suf=[];for(let i=0;i<=w.length;i++) suf.push(w.slice(i));
+  const callOpts=suf.map(x=>'r('+q(x)+')'), sOpts=suf.map(q);
+  const rows=suf.map((x,i)=>{
+    const base=x==='', nxt=base?null:suf[i+1];
+    const ret=base?'""':'r('+q(nxt)+') + '+q(x[0]);
+    const retOpts=base?['""','0','r("")']:uniq([ret,q(x[0])+' + r('+q(nxt)+')','r('+q(x)+') + '+q(x[0]),'r('+q(nxt)+')']);
+    const val=q(revS(x));
+    const vOpts=uniq([val,q(x),q(x.slice(1)+(x[0]||'')),q(revS(x.slice(1)))]);
+    return {cells:{call:{v:'r('+q(x)+')',opts:shuffle(callOpts)},s:{v:q(x),opts:shuffle(sOpts)},b:{v:base?'да':'нет',opts:['да','нет']},ret:{v:ret,opts:shuffle(retOpts)}},
+      val:{v:val,opts:shuffle(vOpts)}};
+  });
+  return withUnion({cols:[{k:'call',h:'Вызов'},{k:'s',h:'s'},{k:'b',h:'s == ""?'},{k:'ret',h:'↓ Возвращает'}],argKey:'s',rows});
+}
+const sdig=v=>[...String(v)].reduce((a,c)=>a+(+c),0);
+function genSdTrace(n){
+  const chain=[];let x=n;for(;;){chain.push(x);if(x<10)break;x=Math.floor(x/10);}
+  const callOpts=chain.map(v=>'sd('+v+')'), nOpts=uniq([...chain.map(String),String(n%10)]);
+  const rows=chain.map(v=>{
+    const base=v<10, nx=Math.floor(v/10);
+    const ret=base?String(v):(v%10)+' + sd('+nx+')';
+    const retOpts=base?[String(v),'0','1']:uniq([ret,'sd('+nx+')',(v%10)+' + sd('+v+')',String(v%10)]);
+    const vOpts=uniq([sdig(v),v%10,String(v).length,sdig(v)+1].map(String));
+    return {cells:{call:{v:'sd('+v+')',opts:shuffle(callOpts)},n:{v:String(v),opts:shuffle(nOpts)},b:{v:base?'да':'нет',opts:['да','нет']},ret:{v:ret,opts:shuffle(retOpts)}},
+      val:{v:String(sdig(v)),opts:vOpts.sort((a,b)=>a-b)}};
+  });
+  return withUnion({cols:[{k:'call',h:'Вызов'},{k:'n',h:'n'},{k:'b',h:'n < 10?'},{k:'ret',h:'↓ Возвращает'}],argKey:'n',rows});
+}
+
+/* ================= Задание 2. Понятия рекурсии ================= */
+const RECQ=[
+ {q:'Что такое базовый случай (условие остановки) в рекурсивной функции?',o:['Условие, при котором функция сразу возвращает ответ, не вызывая саму себя','Первый вызов функции из основной программы','Строка, в которой функция вызывает саму себя','Самое большое значение аргумента'],e:'Базовый случай — условие остановки: функция возвращает готовый ответ и больше не вызывает себя.'},
+ {q:'Что произойдёт, если в рекурсивной функции нет базового случая?',o:['Функция будет вызывать себя снова и снова, пока Python не остановит программу с ошибкой RecursionError','Функция вернёт 0','Функция выполнится только один раз','Python сам добавит условие остановки'],e:'Без базового случая вызовы не заканчиваются. Python ограничивает глубину (около 1000 вызовов) и останавливает программу ошибкой RecursionError.'},
+ {q:'Чем рекурсивное решение отличается от итеративного?',o:['В рекурсивном решении функция вызывает саму себя, а в итеративном повторение выполняет цикл for или while','Рекурсивное решение всегда работает быстрее','Итеративное решение не может обрабатывать строки','В рекурсивном решении нельзя использовать if'],e:'Рекурсия: функция вызывает саму себя. Итерация: повторение выполняет цикл for или while.'},
+ {q:'Сумму чисел от 1 до n написали рекурсией и циклом. При n = 100000 рекурсивная функция завершилась ошибкой RecursionError, а программа с циклом сработала. Почему?',o:['Число вложенных вызовов функции ограничено (около 1000), а цикл не создаёт новых вызовов','В программе с циклом нет базового случая','Рекурсия не умеет складывать большие числа','Цикл работает только при больших n'],e:'Каждый рекурсивный вызов ждёт ответа следующего, и их число ограничено (около 1000). Цикл новых вызовов не создаёт.'},
+ {q:'Что такое рекурсивный шаг?',o:['Вызов функцией самой себя с изменённым аргументом, который приближает к базовому случаю','Условие остановки рекурсии','Вывод результата на экран','Объявление функции с помощью def'],e:'Рекурсивный шаг — вызов функции с изменённым аргументом (например, s[1:] или n − 1), который приближает к базовому случаю.'}
+];
+function genRecCode(traceKind){
+  const kinds=traceKind==='digits'?[0,1,2]:[0,1,2,3];
+  const kind=pick(kinds);
+  if(kind===0){
+    const w=pick(['кот','сон','мир','лес','код','байт','порт','диск','клик']);
+    const rev=[...w].reverse().join(''), rot=w.slice(1)+w[0];
+    return {q:'Что выведет программа?'+codeBox(['def r(s):','    if s == "":','        return ""','    return r(s[1:]) + s[0]','','print(r("'+w+'"))']),
+      o:uniq([rev,w,rot,w.slice(1)]),mono:true,help:genRevTrace(w),e:esc('r("'+w+'") = r("'+w.slice(1)+'") + "'+w[0]+'". Каждый вызов ставит первую букву в конец, поэтому строка переворачивается: '+rev+'.')};
+  }
+  if(kind===1){
+    const w=pick(['байт','файл','порт','сеть','диск','ключ','пиксель','сервер','курсор']);
+    return {q:'Функцию вызвали так: <code>f("'+w+'")</code>. В функции есть рекурсивный вызов <code>f(s[1:])</code>. С каким аргументом будет следующий вызов?',
+      o:uniq(['"'+w.slice(1)+'"','"'+w.slice(0,-1)+'"','"'+w+'"','"'+w[0]+'"']),mono:true,e:esc('s[1:] — строка без первого символа: "'+w.slice(1)+'".')};
+  }
+  if(kind===2){
+    const n=rnd(102,989), sd=[...String(n)].reduce((s,c)=>s+(+c),0);
+    return {q:'Что выведет программа?'+codeBox(['def sd(n):','    if n < 10:','        return n','    return n % 10 + sd(n // 10)','','print(sd('+n+'))']),
+      o:uniq([sd,3,n%10,Math.floor(n/10)].map(String)),mono:true,help:genSdTrace(n),e:esc('sd складывает последнюю цифру (n % 10) с суммой цифр остального числа (n // 10): '+[...String(n)].reverse().join(' + ')+' = '+sd+'.')};
+  }
+  const n=pick([45,312,2026,8080,587]), L=String(n).length;
+  return {q:'Сколько раз будет вызвана функция <code>k</code> (вместе с первым вызовом)?'+codeBox(['def k(n):','    if n < 10:','        return 1','    return 1 + k(n // 10)','','print(k('+n+'))']),
+    o:uniq([L,L+1,L-1>0?L-1:L+2,1].map(String)),help:withUnion(genDigits(n)),e:'Каждый вызов отбрасывает одну цифру (n // 10), последний вызов — для однозначного числа. В числе '+n+' цифр '+L+', значит, вызовов '+L+'.'};
+}
+function genRec(traceKind){
+  const items=[];
+  const a=pick(RECQ); items.push({q:esc(a.q),o:a.o,e:a.e});
+  const b=genRecCode(traceKind); items.push(b);
+  return items.map(it=>Object.assign(mkMC(it.q,it.o,it.mono,1,it.e),it.help?{help:it.help}:{}));
+}
+function mkMC(qHtml,opts,mono,max,e){
+  const o=shuffle(uniq(opts.map(String)).map((t,i)=>({t,ok:i===0})));
+  return {type:'mc',max,q:qHtml,opts:o.map(x=>esc(x.t)),ans:o.findIndex(x=>x.ok),mono:!!mono,e:e||''};
+}
+
+/* ================= Сортировки: код и общие данные ================= */
+const ALG=['bubble','selection','insertion'];
+const ALG_NAME={bubble:'Пузырьковая сортировка',selection:'Сортировка выбором',insertion:'Сортировка вставками'};
+const SRC={
+bubble:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(n - 1):','    for j in range(n - 1 - i):','        if a[j] > a[j + 1]:','            a[j], a[j + 1] = a[j + 1], a[j]','print(a)'],
+selection:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(n - 1):','    min_i = i','    for j in range(i + 1, n):','        if a[j] < a[min_i]:','            min_i = j','    if min_i != i:','        a[i], a[min_i] = a[min_i], a[i]','print(a)'],
+insertion:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(1, n):','    key = a[i]','    j = i - 1','    while j >= 0 and a[j] > key:','        a[j + 1] = a[j]','        j -= 1','    a[j + 1] = key','print(a)']
+};
+const LISTN=['nums','b','arr','marks','data','lst'], MINN=['imin','m','idx','pos'], KEYN=['x','cur','tmp','val'];
+function mkNames(minPool){return {a:pick(LISTN),min_i:pick(minPool||MINN),key:pick(KEYN)};}
+function ren(s,nm){return String(s).replace(/\b(a|min_i|key)\b/g,w=>nm[w]);}
+function runAlg(alg,arr){
+  const a=arr.slice(),n=a.length,st=[];
+  if(alg==='bubble'){for(let i=0;i<n-1;i++){for(let j=0;j<n-1-i;j++) if(a[j]>a[j+1]) [a[j],a[j+1]]=[a[j+1],a[j]]; st.push(a.slice());}}
+  else if(alg==='selection'){for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++) if(a[j]<a[m]) m=j; if(m!==i)[a[i],a[m]]=[a[m],a[i]]; st.push(a.slice());}}
+  else {for(let i=1;i<n;i++){const key=a[i];let j=i-1;while(j>=0&&a[j]>key){a[j+1]=a[j];j--;}a[j+1]=key;st.push(a.slice());}}
+  return st;
+}
+const algOpts=()=>ALG.map(a=>ALG_NAME[a]);
+
+/* Задание 3. Узнай алгоритм по коду */
+const FRAG={
+ bubble:[['if a[j] > a[j + 1]:','    a[j], a[j + 1] = a[j + 1], a[j]'],['for i in range(n - 1):','    for j in range(n - 1 - i):','        if a[j] > a[j + 1]:']],
+ selection:[['if a[j] < a[min_i]:','    min_i = j'],['if min_i != i:','    a[i], a[min_i] = a[min_i], a[i]'],['min_i = i','for j in range(i + 1, n):']],
+ insertion:[['while j >= 0 and a[j] > key:','    a[j + 1] = a[j]','    j -= 1'],['key = a[i]','j = i - 1'],['    j -= 1','a[j + 1] = key']]
+};
+function genByCode(){
+  const alg=pick(ALG), nm=mkNames();
+  let qq;
+  if(Math.random()<0.5){
+    const lines=SRC[alg].map(l=>ren(l,nm)); lines[0]=nm.a+' = '+fmt(randDistinct(5));
+    qq='Какой алгоритм сортировки записан в этой программе?'+codeBox(lines);
+  } else {
+    qq='Это фрагмент одной из трёх программ сортировки. Из какой?'+codeBox(pick(FRAG[alg]).map(l=>ren(l,nm)));
+  }
+  const WHY={bubble:'Пузырьковая: сравниваются соседние элементы [j] и [j + 1] и меняются местами, если стоят не по порядку.',selection:'Выбор: в переменной запоминается индекс минимума, потом минимум меняется местами с элементом [i].',insertion:'Вставки: элемент запоминается в отдельной переменной, бóльшие сдвигаются вправо, и он встаёт на освободившееся место.'};
+  return {type:'mc',max:1,q:qq,opts:algOpts().map(esc),ans:ALG.indexOf(alg),e:WHY[alg]};
+}
+/* Задание 4. Узнай алгоритм по состояниям списка */
+function genByStates(){
+  const alg=pick(ALG);
+  let arr,st,tries=0;
+  while(tries++<500){
+    arr=randDistinct(6);
+    const key=al=>{const r=runAlg(al,arr);return r[0].join(',')+'|'+r[1].join(',');};
+    if(new Set(ALG.map(key)).size===3){st=runAlg(alg,arr);break;}
+  }
+  return {type:'mc',max:1,
+    q:'Даны исходный список и состояния после первых двух проходов. Какой алгоритм сортирует этот список по возрастанию?'+
+      '<table class="trace2"><tr><td>Исходный</td><td>'+fmt(arr)+'</td></tr><tr><td>После 1-го прохода</td><td>'+fmt(st[0])+'</td></tr><tr><td>После 2-го прохода</td><td>'+fmt(st[1])+'</td></tr></table>',
+    opts:algOpts().map(esc),ans:ALG.indexOf(alg),e:{bubble:'Пузырьковая: после каждого прохода наибольшее число оказывается в конце списка.',selection:'Выбор: после каждого прохода в начало встаёт очередной минимум, остальные числа почти не двигаются.',insertion:'Вставки: упорядочена левая часть, а следующее число вставляется в неё на своё место.'}[alg]};
+}
+/* Задание 5. Список после прохода */
+function genCells(){
+  const alg=pick(ALG), n=rnd(5,6), k=rnd(1,2);
+  let arr,st,tries=0;
+  do{arr=randDistinct(n);st=runAlg(alg,arr)[k-1];}while(tries++<300&&st.join()===arr.join());
+  const changed=st.map((v,i)=>v!==arr[i]?i:-1).filter(i=>i>=0);
+  const blanks=new Set([pick(changed)]);
+  while(blanks.size<3) blanks.add(rnd(0,n-1));
+  return {type:'cells',max:1,arr,st,k,blanks:[...blanks].sort((x,y)=>x-y),
+    q:'<b>'+ALG_NAME[alg]+'</b> по возрастанию. Исходный список: <b>'+fmt(arr)+'</b>. Каким станет список после <b>'+k+'-го прохода</b>? Впишите пропущенные числа.'};
+}
+/* Задание 6. Эффективность */
+const EFFQ=[
+ {q:'Список стоит в обратном порядке (это худший случай: перестановок нужно больше всего). Какой алгоритм сделает меньше всего перестановок?',o:['Сортировка выбором','Пузырьковая сортировка','Сортировка вставками','Все делают одинаково'],e:'Выбор делает не больше одного обмена за проход, а пузырёк и вставки — по обмену на каждую неправильную пару.'},
+ {q:'Какой алгоритм быстрее всего (за меньшее число сравнений) отсортирует почти отсортированный список?',o:['Сортировка вставками','Сортировка выбором','Пузырьковая сортировка (без досрочной остановки)','Все одинаково'],e:'Во вставках каждый элемент почти сразу оказывается на месте — нужно одно-два сравнения. Пузырёк и выбор сравнивают все пары всегда.'},
+ {q:'Список уже отсортирован. Сколько перестановок сделают пузырьковая сортировка, сортировка выбором и вставками?',o:['Ни одной — все три алгоритма','По одной на каждый проход','Только сортировка выбором сделает перестановки','Столько же, сколько сравнений'],e:'Перестановка нужна, только если числа стоят не по порядку. В отсортированном списке таких нет.'},
+ {q:'На каком списке пузырьковая сортировка и сортировка вставками сделают больше всего перестановок?',o:['Список в обратном порядке','Уже отсортированный список','Почти отсортированный список','Список из двух элементов'],e:'В обратном порядке каждое число стоит не на своём месте — это худший случай.'},
+ {q:'Почему эффективность алгоритмов сравнивают по числу сравнений и перестановок, а не по секундам?',o:['Время в секундах зависит от компьютера, а число действий — нет','Секунды нельзя измерить','Сравнения важнее перестановок','Так быстрее писать программу'],e:'На разных компьютерах время разное, а число сравнений и перестановок одинаковое.'},
+ {q:'Сколько обменов делает сортировка выбором за один проход?',o:['Не больше одного','Столько же, сколько сравнений','Ровно два','Каждый раз, когда находит число меньше'],e:'За проход находится один минимум и делается не больше одного обмена.'},
+ {q:'По каким двум показателям в нашем модуле сравнивали эффективность сортировок?',o:['Число сравнений и число перестановок','Длина программы и число строк','Число переменных и число циклов','Размер чисел в списке и их сумма'],e:'Эффективность сравнивали по числу сравнений и числу перестановок (счётчики в визуализаторе).'}
+];
+function genEff(){ const e=pick(EFFQ); return mkMC(esc(e.q),e.o,false,1,e.e); }
+/* Задание 7. Код по убыванию с пропусками */
+const DESCSIGN={bubble:{line:5,code:'        if a[j] < a[j + 1]:',frag:'<',ok:['<']},
+  selection:{line:6,code:'        if a[j] > a[min_i]:',frag:'>',ok:['>']},
+  insertion:{line:6,code:'    while j >= 0 and a[j] < key:',frag:'<',ok:['<']}};
+const GAPS={
+ bubble:[[3,'n - 1',['n-1']],[4,'n - 1 - i',['n-1-i','n-i-1']],[6,'a[j + 1], a[j]',['a[j+1],a[j]']],[2,'len(a)',['len(a)']]],
+ selection:[[4,'i',['i']],[5,'i + 1',['i+1']],[7,'j',['j']],[8,'!=',['!=']],[9,'a[min_i], a[i]',['a[min_i],a[i]']]],
+ insertion:[[3,'1',['1']],[4,'a[i]',['a[i]']],[5,'i - 1',['i-1']],[7,'a[j]',['a[j]']],[8,'-=',['-=']],[9,'key',['key']]]
+};
+function genGaps(){
+  const alg=pick(ALG), nm=mkNames(['m','idx','pos']);
+  const src=SRC[alg].slice(); const ds=DESCSIGN[alg]; src[ds.line-1]=ds.code;
+  const lines=src.map(l=>ren(l,nm)); lines[0]=nm.a+' = '+fmt(randDistinct(5));
+  const other=pick(GAPS[alg]);
+  const g=[[ds.line,ds.frag,ds.ok],[other[0],ren(other[1],nm),other[2].map(s=>ren(s,nm)).concat([ren(other[1],nm)])]].sort((x,y)=>x[0]-y[0]);
+  const gaps=g.map(x=>{const l=lines[x[0]-1];return {line:x[0],pos:l.lastIndexOf(x[1]),len:x[1].length,ok:uniq(x[2].map(norm))};});
+  return {type:'gaps',max:1,lines,gaps,
+    q:'<b>'+ALG_NAME[alg]+'.</b> Впишите пропущенное, чтобы программа сортировала список <b>по убыванию</b> (от большего к меньшему). Пробелы можно не ставить.'};
+}
+/* Задание 8. sorted() и .sort() */
+function distinct3(){let a;do{a=randDistinct(3,9);}while(a.join()===a.slice().sort((x,y)=>x-y).join()||a.join()===a.slice().sort((x,y)=>y-x).join());return a;}
+function genBuiltin(){
+  const t=rnd(0,4);
+  if(t===0){const a=distinct3(),s=a.slice().sort((x,y)=>x-y);
+    return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'b = sorted(a)','print(a, b)']),[pyList(a)+' '+pyList(s),pyList(s)+' '+pyList(s),pyList(a)+' '+pyList(a),pyList(s)+' None'],true,1,'sorted() создаёт новый отсортированный список b, а список a не меняется.');}
+  if(t===1){const a=distinct3(),s=a.slice().sort((x,y)=>x-y);
+    return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'a.sort()','print(a)']),[pyList(s),pyList(a),pyList(s.slice().reverse()),'None'],true,1,'Метод .sort() сортирует сам список a.');}
+  if(t===2){const a=distinct3();
+    return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'print(a.sort())']),['None',pyList(a.slice().sort((x,y)=>x-y)),pyList(a),'Ошибка'],true,1,'.sort() сортирует список, но ничего не возвращает — выводится None.');}
+  if(t===3){const a=distinct3(),d=a.slice().sort((x,y)=>y-x);
+    return mkMC('Что выведет программа?'+codeBox(['print(sorted('+pyList(a)+', reverse=True))']),uniq([pyList(d),pyList(d.slice().reverse()),pyList(a),'Ошибка']),true,1,'reverse=True — сортировка по убыванию.');}
+  const a=randDistinct(5,9), b=a.slice(0,2).concat(a.slice(2).sort((x,y)=>x-y));
+  if(b.join()===a.join()) return genBuiltin();
+  return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'a[2:] = sorted(a[2:])','print(a)']),uniq([pyList(b),pyList(a.slice().sort((x,y)=>x-y)),pyList(a.slice(2).sort((x,y)=>x-y)),pyList(a)]),true,1,'Сортируется только срез с индекса 2, первые два элемента остаются на месте.');
+}
+
+
+/* ===== Трассировка: строки открываются по выбору ученика ===== */
+const isCall=s=>/\(/.test(s||'');
+function traceVisible(t,a){
+  a=a||{rows:[],vals:[]};
+  const maxRows=t.rows.length+2;
+  let n=1;
+  for(;;){
+    const ret=n-1===0?t.rows[0].cells.ret.v:(a.rows[n-1]||{}).ret;
+    if(ret&&isCall(ret)){ if(n<maxRows) n++; else return {n,complete:false,capped:true}; }
+    else return {n,complete:!!ret};
+  }
+}
+function rowOpts(t,r,k){ return r<t.rows.length ? (k==='val'?t.rows[r].val.opts:t.rows[r].cells[k].opts) : t.union[k]; }
+const NOTE_TRACE='<div class="note"><b>↓ Спуск.</b> Каждая строка — один вызов функции. Если в «Возвращает» есть вызов функции, ниже появится следующая строка. Если функция возвращает готовый ответ — это базовый случай, спуск закончен.<br><b>↑ Подъём.</b> Заполните «Значение» снизу вверх: подставьте значение из строки ниже вместо вызова. Когда вы выбираете значение, нужная клетка строки ниже подсвечивается.</div>';
+function traceBlock(t,a){
+  const vis=traceVisible(t,a);
+  let ph;
+  if(vis.capped) ph='<span class="warnline">Вызовов получилось слишком много. Проверьте выбор в столбце «Возвращает».</span>';
+  else if(!vis.complete) ph='↓ Спуск: заполните строку '+vis.n+'.';
+  else ph='↑ Подъём: заполните столбец «Значение» снизу вверх. Последнее значение (в первой строке) — это то, что выведет программа.';
+  let h='<div class="phase">'+ph+'</div><div style="overflow-x:auto"><table class="trace"><tr>'+t.cols.map(c=>'<th>'+esc(c.h)+'</th>').join('')+'<th class="up">↑ Значение</th></tr>';
+  for(let r=0;r<vis.n;r++){
+    h+='<tr data-r="'+r+'">';
+    t.cols.forEach(c=>{
+      if(r===0) h+='<td class="given mono" data-k="'+c.k+'">'+esc(t.rows[0].cells[c.k].v)+'</td>';
+      else { const cur=(a.rows[r]||{})[c.k]||'';
+        h+='<td data-k="'+c.k+'"><select data-r="'+r+'" data-k="'+c.k+'" class="'+(cur?'filled':'')+'"><option value="">—выбрать—</option>'+rowOpts(t,r,c.k).map(o=>'<option value="'+esc(o)+'"'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></td>'; }
+    });
+    const cv=(a.vals||[])[r]||'';
+    h+='<td class="vcell"><select data-r="'+r+'" data-k="val" class="'+(cv?'filled':'')+'"'+(vis.complete?'':' disabled')+'><option value="">—</option>'+rowOpts(t,r,'val').map(o=>'<option value="'+esc(o)+'"'+(o===cv?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></td></tr>';
+  }
+  h+='</table></div>';
+  if(vis.complete) h+='<p>Программа выведет: <b class="mono" style="color:#0000ff">'+esc((a.vals||[])[0]||'…')+'</b> <span class="lbl">(значение в первой строке)</span></p>';
+  return h;
+}
+
+function scoreTrace(t,a){
+  a=a||{rows:[],vals:[]};
+  const N=t.rows.length, vis=traceVisible(t,a), V=vis.complete?vis.n:vis.n; const m=Math.min(N,V);
+  const cell=(r,k)=>r===0?t.rows[0].cells[k].v:((a.rows[r]||{})[k]||'');
+  const condKeys=t.cols.map(c=>c.k).filter(k=>k!=='call'&&k!=='ret'&&k!==t.argKey);
+  const crit=[];
+  let ok=vis.complete&&V===N;
+  for(let r=0;r<N&&ok;r++) if(cell(r,'call')!==t.rows[r].cells.call.v||cell(r,t.argKey)!==t.rows[r].cells[t.argKey].v) ok=false;
+  crit.push(ok);
+  ok=m>0; for(let r=0;r<m;r++) condKeys.forEach(k=>{if(cell(r,k)!==t.rows[r].cells[k].v) ok=false;}); crit.push(ok);
+  ok=m>0; for(let r=0;r<m;r++) if(cell(r,'ret')!==t.rows[r].cells.ret.v) ok=false; crit.push(ok);
+  ok=vis.complete&&V===N; for(let r=0;r<N&&ok;r++) if(((a.vals||[])[r]||'')!==t.rows[r].val.v) ok=false; crit.push(ok);
+  return {pts:crit.filter(Boolean).length,crit};
+}
+
+
+/* ================= Найди ошибку в решении ИИ ================= */
+const CNT_SRC=['def count(s):','    if s == "":','        return 0','    if s[0] == "!":','        return 1 + count(s[1:])','    return count(s[1:])','','print(count(input()))'];
+const SD_SRC=['def sd(n):','    if n < 10:','        return n','    return n % 10 + sd(n // 10)','','print(sd(int(input())))'];
+const REC_BUGS=[
+ {src:CNT_SRC,what:'считать, сколько раз в строке встречается «!»',l:6,bad:'    return count(s)',e:'Строка 6: нет среза — строка не становится короче, функция вызывает себя с тем же аргументом бесконечно → RecursionError. Нужно count(s[1:]).'},
+ {src:CNT_SRC,what:'считать, сколько раз в строке встречается «!»',l:3,bad:'        return 1',e:'Строка 3: для пустой строки «!» нет, ответ должен быть 0. С return 1 ответ всегда на 1 больше.'},
+ {src:CNT_SRC,what:'считать, сколько раз в строке встречается «!»',l:5,bad:'        return 1 + count(s[0:])',e:'Строка 5: s[0:] — вся строка целиком, она не укорачивается → RecursionError. Нужно s[1:].'},
+ {src:CNT_SRC,what:'считать, сколько раз в строке встречается «!»',l:4,bad:'    if s[1] == "!":',e:'Строка 4: s[1] — второй символ. Первый символ не проверяется, а на строке из одного символа будет IndexError. Нужно s[0].'},
+ {src:SD_SRC,what:'находить сумму цифр числа',l:4,bad:'    return n % 10 + sd(n % 10)',e:'Строка 4: n % 10 — последняя цифра, а отбросить её нужно делением n // 10. Сейчас последняя цифра считается дважды, а остальные теряются.'},
+ {src:SD_SRC,what:'находить сумму цифр числа',l:2,bad:'    if n < 0:',e:'Строка 2: условие n < 0 никогда не выполнится для положительного числа — базового случая нет, → RecursionError. Нужно n < 10.'}
+];
+const SORT_SRC={
+bubble:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(n - 1):','    for j in range(n - 1 - i):','        if a[j] > a[j + 1]:','            a[j], a[j + 1] = a[j + 1], a[j]','print(a)'],
+selection:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(n - 1):','    min_i = i','    for j in range(i + 1, n):','        if a[j] < a[min_i]:','            min_i = j','    if min_i != i:','        a[i], a[min_i] = a[min_i], a[i]','print(a)'],
+insertion:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(1, n):','    key = a[i]','    j = i - 1','    while j >= 0 and a[j] > key:','        a[j + 1] = a[j]','        j -= 1','    a[j + 1] = key','print(a)']
+};
+const SORT_BUGS={
+ bubble:[
+  {l:4,bad:'    for j in range(n - i):',e:'Строка 4: при i = 0 j дойдёт до n − 1, и a[j + 1] выйдет за конец списка — IndexError. Нужно range(n - 1 - i).'},
+  {l:5,bad:'        if a[j] < a[j + 1]:',e:'Строка 5: со знаком < список отсортируется по убыванию, а нужно по возрастанию. Нужно a[j] > a[j + 1].'},
+  {l:6,bad:'            a[j], a[j + 1] = a[j], a[j + 1]',e:'Строка 6: справа те же элементы в том же порядке — обмена нет. Нужно a[j + 1], a[j].'}],
+ selection:[
+  {l:7,bad:'            min_i = i',e:'Строка 7: найденный меньший элемент не запоминается — обменов не будет. Нужно min_i = j.'},
+  {l:6,bad:'        if a[j] > a[min_i]:',e:'Строка 6: со знаком > ищется максимум — список отсортируется по убыванию. Нужно a[j] < a[min_i].'},
+  {l:5,bad:'    for j in range(i + 1, n - 1):',e:'Строка 5: range(i + 1, n - 1) не доходит до последнего элемента. Нужно range(i + 1, n).'}],
+ insertion:[
+  {l:8,bad:'        j += 1',e:'Строка 8: j должно уменьшаться — идём влево, к началу списка. Нужно j -= 1.'},
+  {l:9,bad:'    a[j] = key',e:'Строка 9: свободное место после цикла — a[j + 1]. Нужно a[j + 1] = key.'},
+  {l:7,bad:'        a[j] = a[j + 1]',e:'Строка 7: число копируется не вправо, а влево. Нужно a[j + 1] = a[j].'}]
+};
+function genBugs(){
+  const rb=shuffle(REC_BUGS);
+  const pickRec=[rb[0],rb.find(x=>x.src!==rb[0].src)||rb[1]];
+  const tasks=pickRec.map(b=>{const lines=b.src.slice();lines[b.l-1]=b.bad;
+    return {type:'line',max:1,lines,ans:b.l,e:b.e,q:'ИИ написал рекурсивную функцию, которая должна '+b.what+'. В программе <b>одна ошибка</b>. Нажмите на строку с ошибкой.'};});
+  shuffle(ALG).slice(0,2).forEach(alg=>{
+    const nm=mkNames(), b=pick(SORT_BUGS[alg]); const lines=SORT_SRC[alg].map(l=>ren(l,nm)); lines[b.l-1]=ren(b.bad,nm);
+    tasks.push({type:'line',max:1,lines,ans:b.l,e:esc(ren(b.e,nm)),q:'ИИ написал программу «'+ALG_NAME[alg]+'» по возрастанию, но в ней <b>одна ошибка</b>. Нажмите на строку с ошибкой.'});
+  });
+  return tasks;
+}
+
+/* ================= Наборы модулей ================= */
+function genM1(){
+  const kinds=shuffle([genCount,genPow,genDigits]).slice(0,2);
+  return kinds.map(g=>{const d=withUnion(g());return {type:'trace',max:4,kind:d.kind,title:d.title,code:d.code,cols:d.cols,argKey:d.argKey,rows:d.rows,union:d.union,result:d.result};});
+}
+function genM2(){
+  const conc=shuffle(RECQ).map(a=>mkMC(esc(a.q),a.o,false,1,a.e));
+  const kindOf=q=>q.indexOf('вызвана')>=0?'k':q.indexOf('sd(n // 10)')>=0?'sd':q.indexOf('r(s[1:])')>=0?'r':'f';
+  const seen=new Set(), code=[];
+  for(let g=0;g<200&&code.length<3;g++){const it=genRecCode('');const k=kindOf(it.q);if(seen.has(k))continue;seen.add(k);
+    code.push(Object.assign(mkMC(it.q,it.o,it.mono,1,it.e),it.help?{help:it.help}:{}));}
+  return [...conc,...code];
+}
+function genM3(){ return [genByCode(),genByStates(),genCells(),genCells(),genGaps(),genBuiltin(),genBuiltin()]; }
+function genM4(){ return shuffle(EFFQ).map(e=>mkMC(esc(e.q),e.o,false,1,e.e)); }
+const MODS=[
+ {id:'m1',title:'Модуль 1. Трассировка рекурсии',short:'Трассировка',gen:genM1,intro:'Как задание 1 на СОЧ. Строки открываются по вашим ответам. Заполните таблицу целиком и нажмите «Проверить»: каждая часть таблицы — 1 балл.'},
+ {id:'m2',title:'Модуль 2. Рекурсия: понятия и код',short:'Рекурсия',gen:genM2,intro:'Все 5 вопросов по понятиям рекурсии, которые могут встретиться на СОЧ, и 3 вопроса по коду. Под кодом есть таблица трассировки — по желанию.'},
+ {id:'m3',title:'Модуль 3. Сортировки',short:'Сортировки',gen:genM3,intro:'Узнайте алгоритм, выполните проход, допишите код по убыванию, разберитесь с sorted() и .sort().'},
+ {id:'m4',title:'Модуль 4. Эффективность сортировок',short:'Эффективность',gen:genM4,intro:'Все 7 вопросов об эффективности, которые могут встретиться на СОЧ. Формулы не нужны — нужно понимать, какой алгоритм лучше и когда.'},
+ {id:'m5',title:'Модуль 5*. Найди ошибку в решении ИИ',short:'Ошибка ИИ*',extra:true,gen:genBugs,intro:'ИИ тоже ошибается. Найдите строку с ошибкой. Модуль дополнительный — в оценку за урок не входит.'}
+];
+const S={};
+
+/* ================= Отрисовка модулей ================= */
+function startModule(m){S[m.id]={tasks:m.gen(),res:[],ans:{},help:{},helpOpen:{}};renderModule(m);}
+function modStats(id){const s=S[id];if(!s) return null;
+  const max=s.tasks.reduce((a,t)=>a+t.max,0), pts=s.res.reduce((a,r)=>a+(r?r.pts:0),0), done=s.res.filter(Boolean).length;
+  return {max,pts,done,total:s.tasks.length};}
+function renderModule(m){
+  const s=S[m.id], sec=$('p-'+m.id);
+  let h='<div class="card"><h2>'+m.title+'</h2><p>'+m.intro+'</p><div id="'+m.id+'-pt"></div><div class="tmap2" id="'+m.id+'-map"></div><div class="lbl">Синий — верно, оранжевый — есть ошибки, белый — ещё не выполнено.</div></div>';
+  s.tasks.forEach((t,i)=>h+='<div class="task" id="'+m.id+'-t'+i+'"></div>');
+  h+='<div class="card" id="'+m.id+'-end" style="display:none"></div>';
+  sec.innerHTML=h;
+  s.tasks.forEach((t,i)=>renderTask(m,i));
+  updProgress(m);
+}
+function renderTask(m,i){
+  const s=S[m.id], t=s.tasks[i], box=$(m.id+'-t'+i), r=s.res[i], done=!!r;
+  box.className='task'+(done?(r.pts===t.max?' ok':' bad'):'');
+  let h='<div class="tn">Задание '+(i+1)+(t.max>1?'<span class="pts">'+t.max+' балла</span>':'')+(done?(r.pts===t.max?' <span class="tag ok">✔ верно</span>':' <span class="tag bad">'+(t.max>1?r.pts+' из '+t.max:'✘ неверно')+'</span>'):'')+'</div>';
+  if(t.type==='trace'){
+    if(!s.ans[i]) s.ans[i]={rows:[],vals:[]};
+    h+='<div><b>'+t.title+'.</b> Заполните таблицу трассировки. Первая строка — образец.</div>'+NOTE_TRACE+codeBox(t.code.split('\n'))+traceBlock(t,s.ans[i]);
+    if(done) h+=traceAnswer(t);
+  } else if(t.type==='mc'){
+    const sel=s.ans[i];
+    h+='<div>'+t.q+'</div><div class="opts">'+t.opts.map((o,k)=>{let c='opt'+(t.mono?' monoopt':'');if(done){if(k===t.ans)c+=' right';else if(k===sel)c+=' wrong';}else if(sel===k)c+=' sel';return '<button class="'+c+'" data-k="'+k+'"'+(done?' disabled':'')+'>'+o+'</button>';}).join('')+'</div>';
+    if(t.help){ if(!s.help[i]) s.help[i]={rows:[],vals:[]};
+      h+='<details class="scratch" id="'+m.id+'-scr'+i+'"'+(s.helpOpen[i]?' open':'')+'><summary>Таблица трассировки — по желанию</summary><p class="lbl">Заполните её так же, как в задании на трассировку. Ответ выберите в вариантах выше.</p>'+NOTE_TRACE+traceBlock(t.help,s.help[i])+'</details>'; }
+  } else if(t.type==='cells'){
+    const a=s.ans[i]||{};
+    h+='<div>'+t.q+'</div><div class="lbl">Исходный список:</div><div class="cells">'+t.arr.map(v=>'<div class="cell">'+v+'</div>').join('')+'</div>';
+    h+='<div class="lbl">После '+t.k+'-го прохода:</div><div class="cells">'+t.st.map((v,k)=>{if(!t.blanks.includes(k)) return '<div class="cell">'+v+'</div>';
+      const c=done?(parseInt(a[k],10)===v?' ok':' bad'):' in'; return '<div class="cell'+c+'"><input inputmode="numeric" autocomplete="off" data-c="'+k+'" value="'+esc(a[k]||'')+'"'+(done?' disabled':'')+'></div>';}).join('')+'</div>';
+  } else if(t.type==='gaps'){
+    const a=s.ans[i]||[];
+    let html='<div class="vcode">';
+    t.lines.forEach((l,k)=>{const num=k+1, gi=t.gaps.findIndex(g=>g.line===num); let body;
+      if(gi>=0){const g=t.gaps[gi], w=Math.max(4,g.len+2), c=done?(g.ok.includes(norm(a[gi]||''))?' ok':' bad'):'';
+        body=hl(l.slice(0,g.pos))+'<input class="gap'+c+'" data-g="'+gi+'" style="width:'+w+'ch" autocomplete="off" spellcheck="false" value="'+esc(a[gi]||'')+'"'+(done?' disabled':'')+'>'+hl(l.slice(g.pos+g.len));}
+      else body=hl(l);
+      html+='<div class="cl"><span class="ln">'+num+'</span>'+body+'</div>';});
+    h+='<div>'+t.q+'</div>'+html+'</div>';
+  } else if(t.type==='line'){
+    const sel=s.ans[i];
+    h+='<div>'+t.q+'</div><div class="vcode'+(done?'':' pick')+'">'+t.lines.map((l,k)=>{const n=k+1;let c='cl';if(done){if(n===t.ans)c+=' right';else if(n===sel)c+=' wrong';}else if(sel===n)c+=' sel';
+      return '<div class="'+c+'" data-l="'+n+'"><span class="ln">'+n+'</span>'+hl(l)+'</div>';}).join('')+'</div>';
+  }
+  if(!done) h+='<div class="row"><button class="btn chk">Проверить</button></div><div class="fbx"></div>';
+  else h+='<div class="fb '+(r.pts===t.max?'ok':'bad')+'">'+(r.pts===t.max?'✔ Верно! ':'✘ ')+r.fb+'</div>';
+  box.innerHTML=h;
+  bindTask(m,i,box);
+}
+function traceAnswer(t){
+  let h='<div class="lbl" style="margin-top:8px">Правильная таблица:</div><div style="overflow-x:auto"><table class="trace"><tr>'+t.cols.map(c=>'<th>'+esc(c.h)+'</th>').join('')+'<th class="up">↑ Значение</th></tr>';
+  t.rows.forEach(r=>{h+='<tr>'+t.cols.map(c=>'<td class="mono">'+esc(r.cells[c.k].v)+'</td>').join('')+'<td class="mono">'+esc(r.val.v)+'</td></tr>';});
+  return h+'</table></div>';
+}
+function bindTrace(box,a,rerender,scope){
+  const root=scope||box;
+  const clearHl=()=>root.querySelectorAll('.hlcell').forEach(x=>x.classList.remove('hlcell'));
+  root.querySelectorAll('.trace select[data-k]').forEach(s=>{
+    s.onchange=()=>{const r=+s.dataset.r,k=s.dataset.k; if(k==='val') a.vals[r]=s.value; else {a.rows[r]=a.rows[r]||{};a.rows[r][k]=s.value;} rerender();};
+    if(s.dataset.k==='val'){const r=+s.dataset.r;
+      const on=()=>{clearHl();const tr=root.querySelector('.trace tr[data-r="'+r+'"]'),below=root.querySelector('.trace tr[data-r="'+(r+1)+'"]');
+        const retTd=tr.querySelector('td[data-k="ret"]');if(retTd)retTd.classList.add('hlcell');
+        if(below){below.querySelector('td[data-k="call"]').classList.add('hlcell');below.querySelector('.vcell').classList.add('hlcell');}};
+      s.addEventListener('focus',on);s.addEventListener('mouseenter',on);s.addEventListener('blur',clearHl);}
+  });
+}
+function bindTask(m,i,box){
+  const s=S[m.id], t=s.tasks[i], done=!!s.res[i];
+  const rr=()=>renderTask(m,i);
+  if(t.type==='trace'){ if(done) box.querySelectorAll('.trace select').forEach(x=>x.disabled=true); else bindTrace(box,s.ans[i],rr); }
+  if(t.type==='mc'&&!done) box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{s.ans[i]=+b.dataset.k;rr();});
+  if(t.help){const d=$(m.id+'-scr'+i); d.querySelector('summary').addEventListener('click',()=>{s.helpOpen[i]=!d.open;}); bindTrace(box,s.help[i],rr,d);}
+  if(t.type==='cells'&&!done) box.querySelectorAll('input[data-c]').forEach(x=>x.oninput=()=>{const o=s.ans[i]||{};o[x.dataset.c]=x.value.trim();s.ans[i]=o;});
+  if(t.type==='gaps'&&!done) box.querySelectorAll('input[data-g]').forEach(x=>x.oninput=()=>{const o=s.ans[i]||[];o[+x.dataset.g]=x.value;s.ans[i]=o;});
+  if(t.type==='line'&&!done) box.querySelectorAll('.pick .cl').forEach(c=>c.onclick=()=>{s.ans[i]=+c.dataset.l;rr();});
+  const chk=box.querySelector('.chk'); if(chk) chk.onclick=()=>check(m,i,box);
+}
+function flash(box,msg){const f=box.querySelector('.fbx');f.innerHTML='<div class="fb bad">'+msg+'</div>';setTimeout(()=>{if(f.textContent===msg)f.innerHTML='';},1800);}
+function check(m,i,box){
+  const s=S[m.id], t=s.tasks[i], a=s.ans[i]; let pts=0, fb='';
+  if(t.type==='trace'){
+    const vis=traceVisible(t,a);
+    if(!vis.complete||![...Array(vis.n).keys()].every(r=>a.vals[r])){flash(box,'Заполните таблицу до конца: спуск и все значения на подъёме.');return;}
+    const sc=scoreTrace(t,a), names=['вызовы и аргументы','проверка условий','«Возвращает»','значения на подъёме и ответ'];
+    pts=sc.pts; fb='Программа выведет '+t.result+'. По частям: '+names.map((n,k)=>n+' — '+(sc.crit[k]?'✔':'✘')).join('; ')+'. Сравните свою таблицу с правильной ниже.';
+  } else if(t.type==='mc'){
+    if(a===undefined||a===null){flash(box,'Сначала выберите ответ.');return;}
+    pts=a===t.ans?1:0; fb=t.e||'';
+  } else if(t.type==='cells'){
+    if(!a||t.blanks.some(b=>!a[b])){flash(box,'Заполните все пропуски.');return;}
+    pts=t.blanks.every(b=>parseInt(a[b],10)===t.st[b])?1:0; fb='После '+t.k+'-го прохода: '+fmt(t.st)+'.';
+  } else if(t.type==='gaps'){
+    if(!a||t.gaps.some((g,k)=>!a[k]||!a[k].trim())){flash(box,'Заполните все пропуски.');return;}
+    pts=t.gaps.every((g,k)=>g.ok.includes(norm(a[k])))?1:0;
+    fb='Правильно: '+t.gaps.map(g=>'строка '+g.line+' — <code>'+esc(t.lines[g.line-1].substr(g.pos,g.len))+'</code>').join('; ')+'. Для убывания меняется только знак сравнения.';
+  } else if(t.type==='line'){
+    if(!a){flash(box,'Сначала нажмите на строку кода.');return;}
+    pts=a===t.ans?1:0; fb=t.e;
+  }
+  s.res[i]={pts,fb};
+  renderTask(m,i); updProgress(m);
+}
+function updProgress(m){
+  const st=modStats(m.id), s=S[m.id];
+  $(m.id+'-pt').innerHTML='Баллы: <b class="okn">'+st.pts+' из '+st.max+'</b> &nbsp;·&nbsp; выполнено заданий: '+st.done+' из '+st.total;
+  $(m.id+'-map').innerHTML=s.tasks.map((t,i)=>{const r=s.res[i];return '<button class="tm2 '+(r?(r.pts===t.max?'ok':'bad'):'')+'" data-i="'+i+'">'+(i+1)+'</button>';}).join('');
+  document.querySelectorAll('#'+m.id+'-map .tm2').forEach(b=>b.onclick=()=>$(m.id+'-t'+b.dataset.i).scrollIntoView({behavior:'smooth',block:'start'}));
+  const end=$(m.id+'-end');
+  if(st.done===st.total){end.style.display='block';
+    end.innerHTML='<h3>Модуль выполнен: '+st.pts+' из '+st.max+'</h3><p>Результат сохранится в «Итоге». Новый набор заданий заменит результат этого модуля.</p><button class="btn sec" id="'+m.id+'-again">Новый набор заданий</button>';
+    $(m.id+'-again').onclick=()=>{startModule(m);window.scrollTo(0,0);};}
+  renderNav();
+}
+
+/* ================= Формат СОЧ ================= */
+function renderFormat(){
+  $('p-format').innerHTML='<div class="card"><h2>Как будет проходить СОЧ №2 (22.12)</h2>'+
+  '<p>Всего <b>20 баллов</b> за 40 минут. Сначала тест в электронном модуле, потом задачи в IDLE.</p>'+
+  '<table class="formatt" style="border-collapse:collapse;width:100%"><tr><th>Часть</th><th>Что будет</th><th>Баллы</th></tr>'+
+  '<tr><td>1. Тест (≈ 20 мин)</td><td>Трассировка рекурсии таблицей (4 балла: вызовы и аргументы, проверка условий, «Возвращает», значения на подъёме); 2 вопроса по рекурсии; узнать сортировку по коду и по проходам; список после прохода; код по убыванию с пропусками; sorted() и .sort(); эффективность</td><td>12</td></tr>'+
+  '<tr><td>2. Задачи IDLE (≈ 18 мин)</td><td>Задача 1 — рекурсивная функция со срезом строки, по образцу (4 балла). Задача 2 — переделать свою сортировку по убыванию (2). Задача 3 — встроенная сортировка (2)</td><td>8</td></tr></table>'+
+  '<div class="key"><b>Как оцениваются задачи IDLE.</b> Баллы ставятся и за части программы: базовый случай, проверка s[0], вызов со срезом s[1:], знак сравнения, sorted() / .sort(). Программы проверяются на других данных, поэтому ответ должен вычисляться, а не печататься готовым.</div>'+
+  '<div class="note"><b>Во время теста</b> каждый выход из окна записывается. В вопросах «что выведет программа» под кодом будет таблица трассировки — заполняйте её, если сомневаетесь.</div>'+
+  '<p>Сегодня: модули 1–4 (оценка за урок), затем тренировочные задачи в IDLE и проверка — так же, как на СОЧ. Модуль 5* — для тех, кто успеет.</p></div>';
+}
+
+/* ================= Тренировочные задачи IDLE ================= */
+const IDLE_TASKS=[
+ {t:'Задача 1 (4 балла)',sampleTitle:'Образец к задаче 1',sampleTxt:'Задача: найти длину строки без функции <code>len()</code>. Решение — рекурсивная функция <code>count(s)</code>: каждый символ добавляет 1.',
+  sEx:['Семей','5'],
+  sample:'def count(s):\n    if s == "":\n        return 0\n    return 1 + count(s[1:])\n\ns = input()\nprint(count(s))',
+  txt:'Напишите рекурсивную функцию <code>count(s)</code>, которая возвращает количество <b>знаков препинания</b> (точка, запятая, восклицательный и вопросительный знаки) в строке <code>s</code>. Циклы и метод <code>count()</code> не используйте. Программа читает строку и выводит ответ функции.',
+  hint:'Подсказка: <code>s[0] in ".,!?"</code> даёт <code>True</code>, если первый символ — один из этих знаков.',
+  ex:['Итого: 1500 тенге. Спасибо!','2'],
+  crit:['для пустой строки функция возвращает 0 (базовый случай) — 1 балл;','проверяется первый символ <code>s[0]</code> — 1 балл;','есть рекурсивный вызов <code>count(s[1:])</code> — 1 балл;','программа выводит верный ответ — 1 балл.']},
+ {t:'Задача 2 (2 балла)',txt:'ИИ написал программу, которая должна выводить фамилии <b>в обратном алфавитном порядке</b> (от Я к А) сортировкой выбором. Но программа выводит их от А к Я. Исправьте программу. Встроенные <code>sorted()</code> и <code>.sort()</code> использовать нельзя.',
+  code:'a = input().split()\nn = len(a)\nfor i in range(n - 1):\n    m = i\n    for j in range(i + 1, n):\n        if a[j] < a[m]:\n            m = j\n    if m != i:\n        a[i], a[m] = a[m], a[i]\nprint(*a)',
+  ex:['Тарасов Бекова Нурланова','Тарасов Нурланова Бекова'],
+  crit:['своя сортировка с изменённым знаком сравнения — 1 балл;','программа выводит верный ответ — 1 балл.']},
+ {t:'Задача 3 (2 балла)',sampleTitle:'Образец к задаче 3',sampleTxt:'Задача: вывести названия городов в обратном алфавитном порядке встроенной функцией.',
+  sEx:['Тараз Актобе Семей','Тараз Семей Актобе'],
+  sample:'a = input().split()\nprint(*sorted(a, reverse=True))',sampleNote:'Вспомните: срез <code>[a:b]</code> — элементы с индекса a до b − 1; индекс <code>-1</code> — последний элемент.',
+  txt:'На соревнованиях судьи ставят оценки. Самую высокую и самую низкую оценки отбрасывают. С помощью встроенной сортировки <code>sorted()</code> или <code>.sort()</code> отсортируйте оценки по возрастанию и выведите <b>все, кроме самой низкой и самой высокой</b>.',
+  ex:['7 9 8 10 6','7 8 9'],
+  crit:['используется <code>sorted()</code> или <code>.sort()</code> — 1 балл;','программа выводит верный ответ — 1 балл.']}
+];
+const exT=(a,b)=>'<table class="formatt" style="border-collapse:collapse;margin:6px 0;min-width:60%"><tr><th>Формат ввода</th><th>Формат вывода</th></tr><tr><td class="mono">'+esc(a)+'</td><td class="mono">'+esc(b)+'</td></tr></table>';
+function renderIdle(){
+  let h='<div class="card"><h2>Тренировочные задачи в IDLE</h2>'+
+  '<div class="key"><b>Репетиция СОЧ.</b> 1) На рабочем столе создайте папку <code>Тренировка Фамилия Имя класс</code>. 2) Решите задачи и сохраните их в эту папку: <code>Фамилия_задача1.py</code>, <code>Фамилия_задача2.py</code>, <code>Фамилия_задача3.py</code>. 3) Откройте файл проверки задач на Padlet, выберите папку и вариант <b>«Т (тренировка)»</b>, нажмите «Проверить». 4) В конце урока удалите папку «Тренировка…» с рабочего стола.</div>'+
+  '<p class="lbl">На СОЧ порядок работы тот же, только папка будет называться <code>СОЧ №2 Фамилия Имя класс</code>, а задачи — другие, на листе вашего варианта.</p></div>';
+  IDLE_TASKS.forEach(x=>{
+    if(x.sample) h+='<div class="card"><h3>'+x.sampleTitle+'</h3><p>'+x.sampleTxt+'</p>'+exT(x.sEx[0],x.sEx[1])+'<p style="margin:6px 0 0"><b>Решение</b></p><pre class="pcode">'+hl(x.sample)+'</pre>'+(x.sampleNote?'<p class="lbl">'+x.sampleNote+'</p>':'')+'</div>';
+    h+='<div class="task"><div class="tn">'+x.t+'</div><p>'+x.txt+'</p>'+(x.hint?'<p class="lbl">'+x.hint+'</p>':'')+(x.code?'<pre class="pcode">'+hl(x.code)+'</pre>':'')+exT(x.ex[0],x.ex[1])+
+      '<p style="margin:8px 0 2px"><b>Критерии оценивания</b></p><ul style="margin:0">'+x.crit.map(c=>'<li>'+c+'</li>').join('')+'</ul></div>';
+  });
+  $('p-idle').innerHTML=h;
+}
+
+/* ================= Навигация ================= */
+const PAGES=[{id:'format',t:'Формат СОЧ'},...MODS.map(m=>({id:m.id,t:m.short,mod:m})),{id:'idle',t:'Задачи IDLE'},{id:'res',t:'Итог'}];
+let cur='format';
+function renderNav(){
+  $('nav').innerHTML=PAGES.map(p=>{let b='';
+    if(p.mod&&S[p.mod.id]){const st=modStats(p.mod.id);b='<span class="badge'+(st.done===st.total?' full':'')+'">'+st.pts+'/'+st.max+'</span>';}
+    const num=p.mod?(MODS.indexOf(p.mod)+1)+'. ':'';
+    return '<button data-p="'+p.id+'" class="'+(p.id===cur?'active':'')+'">'+num+p.t+b+'</button>';}).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.p));
+}
+function showPage(id){
+  cur=id;
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('show',s.id==='p-'+id));
+  const m=MODS.find(x=>x.id===id); if(m&&!S[m.id]) startModule(m);
+  if(id==='res') renderResult();
+  renderNav(); window.scrollTo(0,0);
+}
+
+/* ================= Итог ================= */
+function calc(){
+  let pts=0,max=0; const rows=[];
+  MODS.forEach(m=>{const st=modStats(m.id)||{pts:0,max:{m1:8,m2:8,m3:7,m4:7,m5:4}[m.id],done:0,total:{m1:2,m2:8,m3:7,m4:7,m5:4}[m.id]};rows.push({m,st});if(!m.extra){pts+=st.pts;max+=st.max;}});
+  const p=max?pts/max*100:0; return {rows,pts,max,p,grade:max?Math.max(1,Math.round(p/10)):0};
+}
+function renderResult(){
+  const r=calc();
+  let h='<table class="res"><tr><th>Модуль</th><th>Выполнено</th><th>Баллы</th></tr>';
+  r.rows.forEach(({m,st})=>{h+='<tr><td>'+m.title+(m.extra?' <span class="lbl">(не входит в оценку)</span>':'')+'</td><td class="cc">'+st.done+' / '+st.total+'</td><td class="cc">'+st.pts+' из '+st.max+'</td></tr>';});
+  h+='</table><p>Баллы за модули 1–4: <b>'+r.pts+'</b> из <b>'+r.max+'</b> ('+Math.round(r.p)+'%). Невыполненные задания считаются неверными.</p>';
+  h+='<p>Оценка за урок (10-балльная шкала): <span class="grade">'+r.grade+'</span></p>';
+  h+='<div class="row"><button class="btn" id="send">Отправить результат учителю</button><button class="btn sec" id="save">Сохранить файл (.txt)</button></div><div id="sendmsg" class="sendmsg"></div><div id="savemsg"></div>';
+  $('res-body').innerHTML=h;
+  $('save').onclick=saveTxt; $('send').onclick=sendResult;
+  if(SEND.busy) $('send').disabled=true;
+  if(SEND.lastMsg) sendMsg(SEND.lastMsg,SEND.lastCls);
+}
+const SEND={busy:false,lastMsg:'',lastCls:''};
+function sendMsg(t,cls){SEND.lastMsg=t;SEND.lastCls=cls||'';const m=$('sendmsg');if(m){m.className='sendmsg '+(cls||'');m.innerHTML=t;}}
+function sendResult(){
+  const fio=$('fio').value.trim(), kl=$('klass').value;
+  if(!fio||!kl){sendMsg('Введите фамилию, имя и выберите класс вверху страницы.','warnbox');return;}
+  if(!/^https:\/\/script\.google\.com\//.test(GOOGLE_SHEET_URL)){sendMsg('Адрес таблицы не настроен. Сохраните файл (.txt) и сообщите учителю.','warnbox');return;}
+  if(SEND.busy) return;
+  const r=calc(), st=id=>{const x=r.rows.find(z=>z.m.id===id).st;return x.pts+' из '+x.max;}, d=new Date();
+  const data={sheet:'Подготовка',sendId:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:d.toLocaleDateString('ru-RU'),time:pad(d.getHours())+':'+pad(d.getMinutes()),
+    fio,klass:kl,m1:st('m1'),m2:st('m2'),m3:st('m3'),m4:st('m4'),ok:r.pts,total:r.max,pct:Math.round(r.p),grade:r.grade,m5:st('m5')};
+  SEND.busy=true; $('send').disabled=true;
+  const delays=[2000,4000,7000,11000,16000]; let attempt=0;
+  const done=(t,cls)=>{SEND.busy=false;const b=$('send');if(b)b.disabled=false;sendMsg(t,cls);};
+  const retry=why=>{
+    if(attempt>=5){done('Не удалось отправить ('+why+'). Сохраните файл (.txt) и нажмите «Отправить» ещё раз чуть позже.','warnbox');return;}
+    if(!navigator.onLine){sendMsg('Нет интернета. Результат отправится сам, как только связь появится. Не закрывайте страницу.','waitbox');window.addEventListener('online',()=>setTimeout(tryOnce,800),{once:true});return;}
+    const dl=delays[attempt-1]+Math.floor(Math.random()*1500);
+    sendMsg(why+'. Повтор через '+Math.round(dl/1000)+' с (попытка '+(attempt+1)+' из 5)…','waitbox'); setTimeout(tryOnce,dl);
+  };
+  function tryOnce(){attempt++;sendMsg('Отправка… (попытка '+attempt+' из 5)','waitbox');
+    fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
+      .then(x=>x.json()).then(j=>{if(j&&j.ok===true) done('✔ Результат сохранён в таблице учителя: '+r.pts+' из '+r.max+', оценка '+r.grade+'.','okbox'); else if(j&&j.busy) retry('Таблица занята'); else retry('Ошибка таблицы');})
+      .catch(()=>retry('Нет ответа от таблицы'));}
+  tryOnce();
+}
+function saveTxt(){
+  const fio=$('fio').value.trim(), kl=$('klass').value;
+  if(!fio||!kl){$('savemsg').innerHTML='<span class="warnline">Введите фамилию, имя и выберите класс вверху страницы.</span>';return;}
+  const r=calc(), d=new Date();
+  let t='Подготовка к СОЧ №2. Рекурсия и сортировки\r\nУченик: '+fio+'\r\nКласс: '+kl+'\r\nДата: '+d.toLocaleDateString('ru-RU')+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'\r\n\r\n';
+  r.rows.forEach(({m,st})=>{t+=m.title+': выполнено '+st.done+'/'+st.total+', баллы '+st.pts+' из '+st.max+(m.extra?' (не входит в оценку)':'')+'\r\n';});
+  t+='\r\nИтого (модули 1–4): '+r.pts+' из '+r.max+' ('+Math.round(r.p)+'%)\r\nОценка за урок: '+r.grade+' из 10\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/plain;charset=utf-8'}));
+  a.download=('Подготовка_СОЧ2_'+fio+'_'+kl).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_')+'.txt';
+  document.body.appendChild(a);a.click();a.remove(); $('savemsg').innerHTML='<p class="lbl">Файл сохранён.</p>';
+}
+
+/* ================= Запуск ================= */
+$('fio').value='';
+window.addEventListener('pageshow',()=>{$('fio').value='';});
+renderFormat(); renderIdle(); showPage('format');
+</script>
+</body>
+</html>

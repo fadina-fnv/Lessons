@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОЧ №2. Проверка задач IDLE</title>
+<script>
+// ===== GOOGLE_SHEET_URL =====
+// Вставьте между кавычками адрес веб-приложения Google Apps Script (тот же, что в тесте)
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzbSAFnyC5pIPmeJKMFFuFI48bO5zo25PLIe6jCMVTvPxCFcLJm2-bL6xIGdAUzhzaj/exec';
+// ============================
+</script>
+<style>
+:root{
+  --bg:#faf5f8; --card:#ffffff; --line:#e4d2de; --text:#231a33; --muted:#6b5470;
+  --accent:#5c3a5c; --accent-l:#f4e8f0; --ok:#3f6fb5; --ok-l:#e5edf9; --bad:#e08a1e; --bad-l:#fff1df;
+  --pink:#c98fa8; --orange:#ffad4f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.45}
+header{background:#f4e8f0;border-bottom:2px solid var(--line);padding:12px 22px}
+header h1{margin:0;font-size:29px;color:var(--accent)}
+header p{margin:2px 0 0;color:var(--muted);font-size:19px}
+.student{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.student label{font-weight:bold}
+.student input,.student select{font:inherit;padding:5px 9px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+.student input{width:300px}
+main{max-width:1150px;margin:0 auto;padding:16px 22px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 16px}
+h2{color:var(--accent);margin:4px 0 10px;font-size:25px}
+.note{background:var(--accent-l);border-left:5px solid var(--pink);padding:10px 14px;border-radius:8px;margin:10px 0}
+code,.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+code{font-size:.9em;background:#f4e8f0;padding:0 4px;border-radius:4px}
+.k{color:#e07000}.b{color:#8a2be2}.s{color:#1c8a1c}.c{color:#b33}.fn{color:#0000ff}
+.btn{font:inherit;font-size:19px;padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.pts{display:inline-block;font-size:17px;padding:0 9px;border-radius:8px;background:var(--accent-l);color:var(--accent);margin-left:8px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.tgrid{grid-template-columns:1fr}}
+.vcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fffcfe;padding:8px 0;overflow:auto;max-height:420px;min-height:60px}
+.cl{white-space:pre;padding:1px 12px 1px 8px;line-height:1.5}
+.cl .ln{display:inline-block;width:2.5ch;color:#b9a5b5;margin-right:10px;text-align:right}
+.empty{color:var(--muted);padding:10px 14px;font-style:italic}
+.fname{font-size:17px;color:var(--muted)}
+.crit{width:100%;border-collapse:collapse;font-size:18px}
+.crit td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+.crit td.m{width:42px;text-align:center;font-weight:bold;font-size:20px}
+.crit td.p{width:64px;text-align:center}
+.crit tr.y td.m{color:var(--ok)} .crit tr.n td.m{color:var(--bad)}
+.out{font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;color:#1a4fd6;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 10px;white-space:pre-wrap;max-height:160px;overflow:auto;margin:4px 0}
+.err{color:#6e430c;background:var(--bad-l);border-radius:8px;padding:6px 10px;font-size:17px;margin:4px 0;font-family:"JetBrains Mono",Consolas,monospace;white-space:pre-wrap}
+.lbl{font-size:18px;color:var(--muted)}
+.manual{display:none;margin-top:6px}
+.manual textarea{width:100%;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;border:2px solid var(--line);border-radius:8px;padding:6px}
+.big{font-size:30px;font-weight:bold;color:var(--accent)}
+.status{font-size:18px;padding:6px 12px;border-radius:8px;display:inline-block}
+.status.wait{background:var(--accent-l);color:var(--accent)}
+.status.ok{background:var(--ok-l);color:#24497f}
+.status.bad{background:var(--bad-l);color:#6e430c}
+.sendmsg{margin:8px 0;font-size:19px}
+.sendmsg.okbox{background:var(--ok-l);color:#24497f;padding:8px 12px;border-radius:8px}
+.sendmsg.waitbox{background:var(--accent-l);color:var(--accent);padding:8px 12px;border-radius:8px}
+.sendmsg.warnbox{background:var(--bad-l);color:#6e430c;padding:8px 12px;border-radius:8px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>СОЧ №2. Проверка задач IDLE</h1>
+  <p>Часть 2: три задачи, 8 баллов. Программа проверяется на данных, которых нет в условии.</p>
+</header>
+<div class="student">
+  <label for="fio">Фамилия, имя:</label>
+  <input id="fio" type="text" autocomplete="off" spellcheck="false">
+  <label for="klass">Класс:</label>
+  <select id="klass"><option value="">—</option><option>10А</option><option>10Б</option></select>
+  <label for="variant">Вариант:</label>
+  <select id="variant"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option value="Т">Т (тренировка)</option></select>
+  <label for="who">Проверяет:</label>
+  <select id="who"><option>ученик</option><option>учитель</option></select>
+</div>
+<main>
+  <div class="card">
+    <div class="row">
+      <span class="status wait" id="pystatus">Загружаю Python…</span>
+      <span style="flex:1"></span>
+      <label class="btn sec" for="folderIn">📁 Выбрать папку ученика</label>
+      <input type="file" id="folderIn" webkitdirectory multiple>
+    </div>
+    <div class="lbl">Выберите файл .py для каждой задачи или сразу папку <code>СОЧ №2 Фамилия Имя класс</code>: фамилия и класс заполнятся по имени папки, файлы с номерами 1, 2, 3 разложатся сами. Затем нажмите «Проверить».</div>
+  </div>
+  <div id="tasks"></div>
+  <div class="card">
+    <div class="row">
+      <button class="btn" id="checkBtn">Проверить</button>
+      <span style="flex:1"></span>
+      <button class="btn sec" id="saveBtn">Сохранить файл (.txt)</button>
+      <button class="btn sec" id="nextBtn">Следующий ученик</button>
+    </div>
+    <div id="total"></div>
+    <div class="sendmsg" id="sendmsg"></div>
+  </div>
+</main>
+
+<script>
+const PYODIDE_URL = new URLSearchParams(location.search).get('pyo') || 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const pad=n=>String(n).padStart(2,'0');
+
+/* ================= Задачи по вариантам ================= */
+const cmpStr=(x,y)=>x<y?-1:x>y?1:0;
+const nums=s=>s.trim().split(/\s+/).map(Number);
+const words=s=>s.trim().split(/\s+/);
+const CNT={
+  digits:s=>[...s].filter(c=>/[0-9]/.test(c)).length,
+  spaces:s=>[...s].filter(c=>c===' ').length,
+  upper:s=>[...s].filter(c=>c!==c.toLowerCase()&&c===c.toUpperCase()).length,
+  letter_o:s=>[...s].filter(c=>c==='о').length,
+  letter_a:s=>[...s].filter(c=>c==='а').length,
+  punct:s=>[...s].filter(c=>'.,!?'.includes(c)).length
+};
+const T1NAME={digits:'количество цифр',spaces:'количество пробелов',upper:'количество заглавных букв',letter_o:'количество строчных букв «о»',letter_a:'количество строчных букв «а»',punct:'количество знаков препинания . , ! ?'};
+const V={
+ 1:{t1:{kind:'digits',tests:['Пароль 2026qwerty5','В 10Б 25 учеников']},
+    t2:{alg:'пузырёк',typ:'n',tests:['162 175 158 181 169 173 160','3 9 1 7 5 8']},
+    t3:{task:'четыре лучших результата по убыванию',typ:'n',f:a=>a.slice().sort((x,y)=>y-x).slice(0,4),tests:['72 88 95 61 79 84','10 40 30 20 50']}},
+ 2:{t1:{kind:'spaces',tests:['сортировка выбором и вставками','Оплата  через   терминал']},
+    t2:{alg:'выбор',typ:'n',tests:['78 95 64 88 100 71 59','4 10 2 8 6']},
+    t3:{task:'две самые низкие цены по возрастанию',typ:'n',f:a=>a.slice().sort((x,y)=>x-y).slice(0,2),tests:['3400 2900 3150 2750 3800','990 1200 850']}},
+ 3:{t1:{kind:'upper',tests:['Семей Абай Казахстан','СОЧ по Информатике']},
+    t2:{alg:'вставки',typ:'n',tests:['45 12 67 33 90 21 58','11 4 15 9 1']},
+    t3:{task:'первые три по алфавиту',typ:'w',f:a=>a.slice().sort(cmpStr).slice(0,3),tests:['Орлова Ахметов Ким Смирнов Бекова Иванова','Нурланова Гусев Бекова Тарасов']}},
+ 'Т':{t1:{kind:'punct',tests:['Привет, мир! Как дела? Хорошо.','Итого к оплате: 3500 тенге, сдача 500.']},
+    t2:{alg:'выбор',typ:'w',tests:['Орлова Ахметов Ким Смирнов','в а г б']},
+    t3:{task:'оценки без самой низкой и самой высокой, по возрастанию',typ:'n',f:a=>a.slice().sort((x,y)=>x-y).slice(1,-1),tests:['7 9 8 10 6 9','5 3 4']}},
+ 4:{t1:{kind:'letter_o',tests:['около окна стоит компьютер','Окно и кот']},
+    t2:{alg:'пузырёк',typ:'w',tests:['Семей Алматы Павлодар Астана Караганда Атырау','груша яблоко вишня слива']},
+    t3:{task:'все покупки в обратном алфавитном порядке',typ:'w',f:a=>a.slice().sort(cmpStr).reverse(),tests:['хлеб молоко сахар чай масло','рис гречка мука']}}
+};
+function expected(v,ti,inp){
+  const t=V[v]['t'+ti];
+  if(ti===1) return [String(CNT[t.kind](inp))];
+  const arr=t.typ==='n'?nums(inp):words(inp);
+  if(ti===2) return (t.typ==='n'?arr.slice().sort((x,y)=>y-x):arr.slice().sort(cmpStr).reverse()).map(String);
+  return t.f(arr).map(String);
+}
+const toks=s=>String(s).replace(/[\[\],'"()]/g,' ').trim().split(/\s+/).filter(Boolean);
+function outOk(out,exp){const o=toks(out);if(o.length<exp.length)return false;const tail=o.slice(o.length-exp.length);return tail.every((x,i)=>x===exp[i]||(+x===+exp[i]&&x!==''&&!isNaN(+x)));}
+
+/* ================= Подсветка ================= */
+const KW=['for','in','if','else','elif','while','and','or','not','def','return','True','False','None'];
+const BI=['range','len','print','sorted','min','max','input','int','str','list','map'];
+function hl(code){
+  const re=/(#[^\n]*)|('[^'\n]*'|"[^"\n]*")|([A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g;
+  let out='',afterDef=false;
+  code.replace(re,(m,c,s,w,o)=>{
+    if(c){out+='<span class="c">'+esc(c)+'</span>';}
+    else if(s){out+='<span class="s">'+esc(s)+'</span>';}
+    else if(w){ if(KW.includes(w)){out+='<span class="k">'+w+'</span>';afterDef=(w==='def');}
+      else if(afterDef){out+='<span class="fn">'+w+'</span>';afterDef=false;}
+      else if(BI.includes(w)) out+='<span class="b">'+w+'</span>'; else out+=w; }
+    else { out+=esc(o); if(o.trim()) afterDef=false; }
+    return m;
+  });
+  return out;
+}
+const codeBox=code=>code?'<div class="vcode">'+code.replace(/\r/g,'').split('\n').map((l,k)=>'<div class="cl"><span class="ln">'+(k+1)+'</span>'+hl(l)+'</div>').join('')+'</div>':'<div class="vcode"><div class="empty">Файл не выбран</div></div>';
+
+/* ================= Python в фоновом потоке ================= */
+const RUNNER=`
+import sys, io, json
+def run_student(code, inp, fname, tests):
+    res = {'err': None, 'out': '', 'tests': []}
+    old_in, old_out = sys.stdin, sys.stdout
+    sys.stdin = io.StringIO(inp if inp.endswith('\\n') else inp + '\\n')
+    buf = io.StringIO()
+    sys.stdout = buf
+    def _input(prompt=''):
+        line = sys.stdin.readline()
+        if line == '':
+            raise EOFError('EOF when reading a line')
+        return line.rstrip('\\n')
+    ns = {'__name__': '__main__', 'input': _input}
+    try:
+        exec(compile(code, 'program.py', 'exec'), ns)
+    except BaseException as e:
+        res['err'] = type(e).__name__ + ': ' + str(e)
+    finally:
+        sys.stdin, sys.stdout = old_in, old_out
+    res['out'] = buf.getvalue()[:5000]
+    f = ns.get(fname) if fname else None
+    if callable(f):
+        for t in tests:
+            sys.stdout = io.StringIO()
+            try:
+                res['tests'].append(repr(f(t)))
+            except BaseException:
+                res['tests'].append('ERR')
+            finally:
+                sys.stdout = old_out
+    return json.dumps(res, ensure_ascii=False)
+`;
+const WORKER_SRC=`
+let py=null;
+const ready=(async()=>{
+  importScripts(self.PYURL+'pyodide.js');
+  py=await loadPyodide({indexURL:self.PYURL});
+  py.runPython(self.RUNNER);
+  postMessage({type:'ready'});
+})().catch(e=>postMessage({type:'fail',err:String(e)}));
+onmessage=async(e)=>{
+  if(e.data.type==='init'){return;}
+  await ready;
+  const d=e.data;
+  try{
+    const f=py.globals.get('run_student');
+    const r=f(d.code,d.inp,d.fname||'',py.toPy(d.tests||[]));
+    postMessage({type:'res',id:d.id,res:JSON.parse(r)});
+  }catch(err){postMessage({type:'res',id:d.id,res:{err:String(err),out:'',tests:[]}});}
+};`;
+let worker=null, pyReady=false, pyFailed=false, pending={}, reqId=0;
+function startWorker(){
+  pyReady=false;
+  const src='self.PYURL='+JSON.stringify(PYODIDE_URL)+';self.RUNNER='+JSON.stringify(RUNNER)+';'+WORKER_SRC;
+  try{ worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'}))); }
+  catch(e){ pyFail(); return; }
+  worker.onmessage=e=>{
+    const m=e.data;
+    if(m.type==='ready'){pyReady=true;pyFailed=false;setStatus('Python готов ✓','ok');}
+    else if(m.type==='fail'){pyFail();}
+    else if(m.type==='res'&&pending[m.id]){clearTimeout(pending[m.id].timer);pending[m.id].resolve(m.res);delete pending[m.id];}
+  };
+  worker.onerror=()=>pyFail();
+  setTimeout(()=>{if(!pyReady&&!pyFailed) pyFail();},90000);
+}
+function pyFail(){
+  pyFailed=true;
+  setStatus('Python не загрузился (нет интернета). Запустите программы в IDLE и вставьте их вывод в поля под кодом.','bad');
+  document.querySelectorAll('.manual').forEach(x=>x.style.display='block');
+}
+function setStatus(t,c){const s=$('pystatus');s.textContent=t;s.className='status '+c;}
+async function runPy(code,inp,fname,tests){
+  if(!pyReady) await waitReady();
+  if(!pyReady) return {err:'Python не загрузился',out:'',tests:[]};
+  return new Promise(resolve=>{
+    const id=++reqId;
+    const timer=setTimeout(()=>{ // зависла (бесконечный цикл) — перезапускаем Python
+      delete pending[id]; try{worker.terminate();}catch(e){}
+      setStatus('Перезапускаю Python…','wait'); startWorker();
+      resolve({err:'Программа не закончила работу за 6 секунд (возможно, бесконечный цикл)',out:'',tests:[]});
+    },6000);
+    pending[id]={resolve,timer};
+    worker.postMessage({id,code,inp,fname,tests});
+  });
+}
+async function waitReady(){for(let k=0;k<120&&!pyReady&&!pyFailed;k++) await new Promise(r=>setTimeout(r,500));}
+
+/* ================= Разбор кода ================= */
+const strip=code=>code.replace(/\r/g,'').split('\n').map(l=>l.replace(/#.*$/,'')).join('\n');
+function funcInfo(code){
+  const src=strip(code), lines=src.split('\n'), found=[];
+  lines.forEach((l,i)=>{
+    const m=l.match(/^(\s*)def\s+(\w+)\s*\(\s*(\w+)\s*\)\s*:/);
+    if(m){ const ind=m[1].length; let body=[];
+      for(let k=i+1;k<lines.length;k++){const L=lines[k]; if(L.trim()===''){body.push(L);continue;} if(L.match(/^\s*/)[0].length<=ind) break; body.push(L);}
+      body=body.join('\n');
+      found.push({name:m[2],p:m[3],body,rec:new RegExp('\\b'+m[2]+'\\s*\\(').test(body)});
+    }
+  });
+  return found.find(f=>f.rec)||found[0]||null;
+}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+/* ================= Карточки задач ================= */
+const TASKS=[
+ {n:1,max:4,title:'Задача 1. Рекурсивная функция со срезом строки'},
+ {n:2,max:2,title:'Задача 2. Сортировка по убыванию своим кодом'},
+ {n:3,max:2,title:'Задача 3. Встроенная сортировка'}
+];
+const CODE={1:'',2:'',3:''}, FN={1:'',2:'',3:''}, RES={};
+function drawTasks(){
+  $('tasks').innerHTML=TASKS.map(t=>'<div class="card" id="card'+t.n+'"><h2>'+t.title+'<span class="pts">'+t.max+' '+(t.max===4?'балла':'балла')+'</span></h2>'+
+    '<div class="row"><label class="btn sec" for="f'+t.n+'">Выбрать файл .py</label><input type="file" id="f'+t.n+'" accept=".py,.txt"><span class="fname" id="fn'+t.n+'">'+esc(FN[t.n]||'')+'</span></div>'+
+    '<div class="tgrid"><div id="code'+t.n+'">'+codeBox(CODE[t.n])+'<div class="manual" id="man'+t.n+'"><div class="lbl">Вывод программы в IDLE на данных из проверки (если Python здесь не загрузился):</div><textarea rows="2" id="mo'+t.n+'"></textarea></div></div>'+
+    '<div id="res'+t.n+'"><div class="lbl">Критерии появятся после проверки.</div></div></div></div>').join('');
+  TASKS.forEach(t=>{$('f'+t.n).onchange=async e=>{const f=e.target.files[0];if(f) await setFile(t.n,f);};});
+  if(pyFailed) document.querySelectorAll('.manual').forEach(x=>x.style.display='block');
+}
+async function setFile(n,f){
+  CODE[n]=await f.text(); FN[n]=f.name; delete RES[n];
+  $('fn'+n).textContent=f.name;
+  $('code'+n).innerHTML=codeBox(CODE[n])+$('code'+n).querySelector('.manual').outerHTML;
+  if(pyFailed) $('man'+n).style.display='block';
+  $('res'+n).innerHTML='<div class="lbl">Критерии появятся после проверки.</div>';
+}
+$('folderIn').onchange=async e=>{
+  const files=[...e.target.files].filter(f=>/\.py$/i.test(f.name));
+  if(!files.length) return;
+  const folder=(files[0].webkitRelativePath||'').split('/')[0];
+  if(folder){
+    let name=folder.replace(/[_]+/g,' ').replace(/СОЧ\s*№?\s*2/i,'').trim();
+    if(/^Тренировк/i.test(name)){ name=name.replace(/^Тренировк\S*/i,'').trim(); $('variant').value='Т'; }
+    const km=name.match(/(?:^|\s)(10\s*[АаБбAaBb])(?=\s|$)/);
+    if(km){const k='10'+(/[БбBb]/.test(km[1])?'Б':'А'); $('klass').value=k; name=name.replace(km[1],'').trim();}
+    if(name) $('fio').value=name.replace(/\s+/g,' ');
+  }
+  for(const n of [1,2,3]){
+    const f=files.find(f=>new RegExp('(задач\\w*|task|z)\\s*_?\\s*'+n+'(\\D|$)','i').test(f.name))||files.find(f=>new RegExp('(^|\\D)'+n+'\\.py$','i').test(f.name));
+    if(f) await setFile(n,f);
+  }
+  $('who').value='учитель';
+  e.target.value='';
+};
+
+/* ================= Проверка ================= */
+function critRows(list){
+  return '<table class="crit">'+list.map(c=>'<tr class="'+(c.ok?'y':'n')+'"><td class="m">'+(c.ok?'✓':'✗')+'</td><td>'+c.t+'</td><td class="p">'+(c.ok?c.p:0)+' из '+c.p+'</td></tr>').join('')+'</table>';
+}
+async function runBoth(n,v,fname){
+  const tests=V[v]['t'+n].tests, outs=[];
+  if(pyFailed){
+    const man=$('mo'+n).value;
+    return {mode:'вывод из IDLE',runs:[{out:man,err:null}],ok:man.trim()!==''&&outOk(man,expected(v,n,tests[0])),funcTests:null};
+  }
+  const r=[];
+  for(const inp of tests){ const x=await runPy(CODE[n],inp,fname,n===1?['','ab','5a5']:[]); r.push(x); if(/за 6 секунд/.test(x.err||'')) break; }
+  return {mode:'запуск',runs:r,ok:tests.every((inp,k)=>r[k]&&!r[k].err&&outOk(r[k].out,expected(v,n,inp))),funcTests:r[0].tests};
+}
+async function checkTask(n,v){
+  const code=CODE[n];
+  if(!code.trim()) return {pts:0,parts:'нет файла',crit:[],html:'<div class="err">Файл не выбран — 0 баллов.</div>',out:''};
+  const src=strip(code); let crit=[];
+  if(n===1){
+    const fi=funcInfo(code), kind=V[v].t1.kind;
+    const r=await runBoth(1,v,fi?fi.name:'');
+    let base=false,first=false,call=false;
+    if(fi){
+      const p=reEsc(fi.p);
+      base=new RegExp('(if|elif)\\s+(\\(?\\s*'+p+'\\s*==\\s*(""|\'\')|(""|\'\')\\s*==\\s*'+p+'|len\\s*\\(\\s*'+p+'\\s*\\)\\s*(==\\s*0|<\\s*1)|not\\s+'+p+'\\b)').test(fi.body)&&/return\s+0\b/.test(fi.body);
+      if(!base&&fi.rec&&r.funcTests&&r.funcTests[0]==='0') base=true;
+      first=new RegExp('\\b'+p+'\\s*\\[\\s*(0\\s*\\]|:\\s*1\\s*\\]|0\\s*:\\s*1\\s*\\])').test(fi.body);
+      call=new RegExp('\\b'+reEsc(fi.name)+'\\s*\\(\\s*'+p+'\\s*\\[\\s*1\\s*:\\s*(len\\s*\\(\\s*'+p+'\\s*\\)\\s*)?\\]\\s*\\)').test(fi.body);
+    }
+    crit=[{t:'Базовый случай: для пустой строки функция возвращает 0',p:1,ok:base},
+          {t:'Проверяется первый символ строки <code>s[0]</code>',p:1,ok:first},
+          {t:'Рекурсивный вызов функции со срезом <code>s[1:]</code>',p:1,ok:call},
+          {t:'Программа выводит верный ответ ('+T1NAME[kind]+') на данных проверки',p:1,ok:r.ok}];
+    if(!fi) crit[0].t+=' <span class="lbl">(функция def не найдена)</span>';
+    return finishTask(n,crit,r);
+  }
+  if(n===2){
+    const r=await runBoth(2,v,'');
+    const noBuilt=!/\bsorted\s*\(|\.sort\s*\(/.test(src);
+    const loops=(src.match(/\b(for|while)\b/g)||[]).length>=2;
+    const desc=/(\w+)\s*\[\s*j\s*\]\s*<\s*\1\s*\[\s*j\s*\+\s*1\s*\]/.test(src)||/(\w+)\s*\[\s*j\s*\+\s*1\s*\]\s*>\s*\1\s*\[\s*j\s*\]/.test(src)||
+      /(\w+)\s*\[\s*j\s*\]\s*>\s*\1\s*\[\s*(?!j\b)\w+\s*\]/.test(src)||/(\w+)\s*\[\s*j\s*\]\s*<\s*(?!\1\b)\w+\s*:/.test(src);
+    crit=[{t:'Свой алгоритм сортировки (без sorted и sort), знак сравнения изменён для сортировки по убыванию',p:1,ok:noBuilt&&loops&&desc},
+          {t:'Программа выводит список по убыванию на данных проверки',p:1,ok:r.ok}];
+    return finishTask(n,crit,r);
+  }
+  const r=await runBoth(3,v,'');
+  crit=[{t:'Используется встроенная сортировка <code>sorted()</code> или <code>.sort()</code>',p:1,ok:/\bsorted\s*\(|\.sort\s*\(/.test(src)},
+        {t:'Программа выводит верный результат ('+V[v].t3.task+') на данных проверки',p:1,ok:r.ok}];
+  return finishTask(n,crit,r);
+}
+function finishTask(n,crit,r){
+  const pts=crit.reduce((s,c)=>s+(c.ok?c.p:0),0);
+  let h=critRows(crit);
+  const run=r.runs[0]||{};
+  h+='<div class="lbl" style="margin-top:6px">Вывод программы на данных проверки:</div><div class="out">'+esc(run.out||'(пусто)')+'</div>';
+  if(run.err) h+='<div class="err">'+esc(run.err)+'</div>';
+  if(r.mode==='запуск'&&r.runs[1]&&r.runs[1].err&&!run.err) h+='<div class="err">На втором наборе данных: '+esc(r.runs[1].err)+'</div>';
+  h+='<p><b>'+pts+' из '+crit.reduce((s,c)=>s+c.p,0)+'</b></p>';
+  return {pts,parts:crit.map(c=>c.ok?c.p:0).join('+'),html:h,out:r.runs.map(x=>(x.out||'')+(x.err?' ['+x.err+']':'')).join(' | '),mode:r.mode};
+}
+$('checkBtn').onclick=async()=>{
+  const fio=$('fio').value.trim(), kl=$('klass').value, v=$('variant').value;
+  if(!fio||!kl||!v){sendMsg('Введите фамилию и имя, выберите класс и вариант.','warnbox');return;}
+  if(!CODE[1]&&!CODE[2]&&!CODE[3]){sendMsg('Выберите файлы с программами.','warnbox');return;}
+  $('checkBtn').disabled=true; sendMsg('Проверяю…','waitbox');
+  if(!pyReady&&!pyFailed){setStatus('Жду загрузки Python…','wait'); await waitReady();}
+  for(const t of TASKS){ RES[t.n]=await checkTask(t.n,v); $('res'+t.n).innerHTML=RES[t.n].html; }
+  const total=RES[1].pts+RES[2].pts+RES[3].pts;
+  $('total').innerHTML='<p>Задачи: <span class="big">'+total+' из 8</span> &nbsp; <span class="lbl">(задача 1 — '+RES[1].pts+', задача 2 — '+RES[2].pts+', задача 3 — '+RES[3].pts+')</span></p>';
+  $('checkBtn').disabled=false;
+  sendResult(fio,kl,v,total);
+};
+
+/* ===== Отправка: ждём {ok:true}, автоповтор ===== */
+function sendMsg(t,cls){const m=$('sendmsg');m.className='sendmsg '+(cls||'');m.innerHTML=t;}
+function attemptNo(fio,kl){const k='soch2_att_'+fio+'_'+kl;let n=1;try{n=(+localStorage.getItem(k)||0)+1;localStorage.setItem(k,n);}catch(e){}return n;}
+function sendResult(fio,kl,v,total){
+  if(!/^https:\/\/script\.google\.com\//.test(GOOGLE_SHEET_URL)){sendMsg('Адрес таблицы не настроен. Сохраните файл (.txt).','warnbox');return;}
+  const d=new Date();
+  const data={sheet:'Практика',sendId:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    date:d.toLocaleDateString('ru-RU'),time:pad(d.getHours())+':'+pad(d.getMinutes()),who:$('who').value,fio,klass:kl,variant:v,
+    attempt:attemptNo(fio,kl),mode:RES[1].mode||RES[2].mode||RES[3].mode||'',
+    p1:RES[1].pts,p1parts:RES[1].parts,p2:RES[2].pts,p2parts:RES[2].parts,p3:RES[3].pts,p3parts:RES[3].parts,total,
+    code1:CODE[1],code2:CODE[2],code3:CODE[3],out1:RES[1].out,out2:RES[2].out,out3:RES[3].out};
+  const delays=[2000,4000,7000,11000,16000]; let attempt=0;
+  const retry=why=>{
+    if(attempt>=5){sendMsg('Не удалось отправить ('+why+'). Сохраните файл (.txt) и нажмите «Проверить» ещё раз чуть позже.','warnbox');return;}
+    if(!navigator.onLine){sendMsg('Нет интернета. Результат отправится сам, как только связь появится.','waitbox');window.addEventListener('online',()=>setTimeout(tryOnce,800),{once:true});return;}
+    const dl=delays[attempt-1]+Math.floor(Math.random()*1500);
+    sendMsg(why+'. Повтор через '+Math.round(dl/1000)+' с (попытка '+(attempt+1)+' из 5)…','waitbox'); setTimeout(tryOnce,dl);
+  };
+  function tryOnce(){
+    attempt++; sendMsg('Отправка… (попытка '+attempt+' из 5)','waitbox');
+    fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
+      .then(r=>r.json()).then(j=>{ if(j&&j.ok===true) sendMsg('✔ Результат сохранён в таблице учителя: '+total+' из 8.','okbox'); else if(j&&j.busy) retry('Таблица занята'); else retry('Ошибка таблицы'); })
+      .catch(()=>retry('Нет ответа от таблицы'));
+  }
+  tryOnce();
+}
+$('saveBtn').onclick=()=>{
+  const fio=$('fio').value.trim(), kl=$('klass').value, v=$('variant').value;
+  if(!fio||!kl||!RES[1]){sendMsg('Сначала заполните ФИ, класс и нажмите «Проверить».','warnbox');return;}
+  const d=new Date(), total=RES[1].pts+RES[2].pts+RES[3].pts;
+  let t='СОЧ №2 — часть 2 (задачи IDLE)\r\nУченик: '+fio+'\r\nКласс: '+kl+'\r\nВариант: '+v+'\r\nДата: '+d.toLocaleDateString('ru-RU')+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'\r\n\r\n';
+  TASKS.forEach(x=>{t+=x.title+': '+RES[x.n].pts+' из '+x.max+' (по критериям '+RES[x.n].parts+')\r\n';});
+  t+='\r\nИтого: '+total+' из 8\r\n';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));
+  a.download=('СОЧ2_задачи_'+fio+'_'+kl).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_')+'.txt';
+  document.body.appendChild(a);a.click();a.remove();
+};
+$('nextBtn').onclick=()=>{
+  if(!confirm('Очистить экран для следующего ученика?')) return;
+  $('fio').value=''; [1,2,3].forEach(n=>{CODE[n]='';FN[n]='';delete RES[n];});
+  $('total').innerHTML=''; sendMsg('',''); drawTasks(); window.scrollTo(0,0);
+};
+
+/* ================= Запуск ================= */
+$('fio').value='';
+window.addEventListener('pageshow',()=>{ if(!RES[1]) $('fio').value=''; });
+drawTasks();
+startWorker();
+</script>
+</body>
+</html>
