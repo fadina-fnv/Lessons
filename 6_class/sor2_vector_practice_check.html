@@ -170,8 +170,8 @@ function parseSlide(doc){ const items=[]; let gc=0; const texts=desc(doc,'t').ma
 
 /* ================= Критерии ================= */
 const TASKS=[
- {n:1,title:'Задание 1. Маяк по образцу',goal:'6.2.2.2',crit:['Не меньше 4 разных видов фигур','Есть фигура «Пером» (полилиния или кривая)','Заливка изменена (не синяя по умолчанию) у 3 фигур и больше','Контур изменён (цвет или толщина) у 2 фигур и больше','Есть надпись «Маяк»']},
- {n:2,title:'Задание 2. Тюльпан',goal:'6.2.2.3',crit:['Бутон: на верхней линии добавлены 3 узла','Бутон: нижние узлы сделаны гладкими','Бабочка видна (на переднем плане)','Стебель — за вазой','Ваза, стебель, лист и бутон — одна группа']}
+ {n:1,title:'Задание 1. Маяк по образцу',goal:'6.2.2.2',crit:['Используй не меньше 4 разных видов фигур','Нарисуй хотя бы одну фигуру «Пером» («Полилиния» или «Кривая»)','Измени заливку у 3 фигур и больше (не оставляй синюю)','Измени контур у 2 фигур и больше: цвет, толщину или тип линии','Добавь надпись «Маяк»']},
+ {n:2,title:'Задание 2. Тюльпан',goal:'6.2.2.3',crit:['Добавь 3 узла на верхнюю линию бутона','Сделай нижние узлы бутона гладкими','Выведи бабочку на передний план','Перемести стебель за вазу','Сгруппируй вазу, стебель, лист и бутон']}
 ];
 const KINDN={rect:'прямоугольник',roundRect:'скруглённый прямоугольник',ellipse:'эллипс',line:'линия',straightConnector1:'линия'};
 function kindOf(it){ if(it.kind==='txt') return null; if(it.cust) return 'полилиния/кривая'; if(it.ln==='cxnSp'||/connector|^line/i.test(it.prst||'')) return 'линия'; return KINDN[it.prst]||('фигура: '+it.prst); }
@@ -205,13 +205,13 @@ function previewSVG(S){ const its=S?S.items.filter(it=>!it.hidden):[];
 
 /* ================= Сдача ================= */
 const fio=document.getElementById('fio'), cls=document.getElementById('cls'), fileI=document.getElementById('file'), go=document.getElementById('go'), out=document.getElementById('out');
-fio.value=''; let checked=false, file=null;
+fio.value=''; let checked=false, file=null, staleOk=false;
 function upd(){ go.disabled = checked || !file || fio.value.trim().length<3 || !cls.value; }
 fio.oninput=upd; cls.onchange=upd;
-fileI.onchange=()=>{ file=fileI.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:'или перетащи файл сюда'; upd(); };
+fileI.onchange=()=>{ staleOk=false; out.innerHTML=''; file=fileI.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:'или перетащи файл сюда'; upd(); };
 const dz=document.getElementById('dropz');
 dz.ondragover=e=>{ e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave=()=>dz.classList.remove('over');
-dz.ondrop=e=>{ e.preventDefault(); dz.classList.remove('over'); if(checked) return; file=e.dataTransfer.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:''; upd(); };
+dz.ondrop=e=>{ e.preventDefault(); dz.classList.remove('over'); if(checked) return; staleOk=false; out.innerHTML=''; file=e.dataTransfer.files[0]||null; document.getElementById('fname').textContent=file?'Выбран файл: '+file.name:''; upd(); };
 const msg=(c,t)=>`<div class="msg ${c}">${t}</div>`;
 
 async function readSlides(f){
@@ -226,6 +226,14 @@ async function readSlides(f){
   return slides; }
 
 go.onclick=async()=>{
+  const age=Date.now()-(file.lastModified||Date.now());
+  if(!staleOk && age>5*60*1000){
+    const t=new Date(file.lastModified).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    out.innerHTML=`<div class="msg warn">Файл последний раз сохранён в ${t} (${Math.round(age/60000)} мин назад). Ты точно сохранил(а) последние изменения?<br>
+      Если нет — вернись в PowerPoint, нажми <kbd>Ctrl</kbd> + <kbd>S</kbd> и выбери файл заново. Попытка проверки не потратится.<br>
+      <button class="btn light" id="stale" style="margin-top:8px">Да, всё сохранено — проверить</button></div>`;
+    document.getElementById('stale').onclick=()=>{ staleOk=true; go.onclick(); };
+    return; }
   out.innerHTML=msg('info','Проверяю…');
   if(!/\.pptx$/i.test(file.name)){ out.innerHTML=msg('warn','Нужен файл презентации в формате .pptx. Сохрани презентацию как «Презентация PowerPoint (.pptx)».'); return; }
   if(typeof DecompressionStream==='undefined'){ out.innerHTML=msg('warn','Этот браузер слишком старый для проверки. Открой файл в Chrome или Edge.'); return; }
