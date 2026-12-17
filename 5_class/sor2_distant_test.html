@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОР №2. Цифровые изображения — дистанционно</title>
+<script>
+/* ===== GOOGLE_SHEET_URL — сюда вставить ссылку веб-приложения Google Apps Script (заканчивается на /exec) ===== */
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyFZN4suzlpD9I55e7xOXwJNlmEHoTnXn9AHSaZlGgphTxdZnMfzfKgafNa901yR4OZcA/exec';
+/* ========================================================================================================= */
+</script>
+<style>
+:root{--ink:#1f2d4d;--muted:#4a5a7a;--blue:#2f6fd6;--blue-l:#e3eefc;--line:#c9d8ef;--ok:#23914a;--ok-l:#e2f5e7;--warn:#d07400;--warn-l:#fff0d9;--vio:#7448c4;--vio-l:#efe7fb;--sun:#ffd24d}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:var(--ink);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.45;-webkit-user-select:none;user-select:none}
+input,select{-webkit-user-select:text;user-select:text}
+header{background:#fff4c8;border-bottom:3px solid #f2b000;padding:14px 18px}
+header h1{margin:0;font-size:31px;color:#1d4ea3;line-height:1.15}
+.student{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;align-items:flex-end}
+.student label{display:flex;flex-direction:column;font-size:17px;color:var(--muted);font-weight:bold}
+.student input,.student select{font:inherit;font-size:21px;padding:6px 10px;border:2px solid #9fb8de;border-radius:8px;background:#fff;color:var(--ink)}
+.student input{width:320px;max-width:100%}.student select{width:120px}
+.student .empty{border-color:var(--warn);background:#fffaf2}
+.student input:disabled,.student select:disabled{background:#eef3fa;opacity:1;color:var(--ink)}
+main{max-width:920px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:18px}
+.card h2{margin:0 0 10px;font-size:27px;color:#1d4ea3}
+.card ul{margin:6px 0;padding-left:26px}.card li{margin:4px 0}
+.big-btn{font:inherit;font-size:22px;font-weight:bold;padding:12px 22px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+.big-btn.sec{background:#fff;color:var(--blue)}
+.big-btn:disabled{opacity:.45;cursor:default}
+.center{text-align:center}
+.alert{background:var(--warn-l);border:2px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0}
+.note{background:var(--blue-l);border-left:6px solid var(--blue);border-radius:8px;padding:10px 14px;margin:10px 0}
+.nums{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.nums button{font:inherit;font-size:20px;font-weight:bold;width:46px;height:46px;border-radius:50%;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;padding:0}
+.nums button.ans{background:var(--vio);border-color:var(--vio);color:#fff}
+.nums button.cur{box-shadow:0 0 0 4px var(--sun)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:18px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid var(--line);vertical-align:-3px;margin-right:5px;background:#fff}
+.legend i.a{background:var(--vio);border-color:var(--vio)}.legend i.c{box-shadow:0 0 0 3px var(--sun)}
+.tbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:20px;margin-bottom:6px}
+.qcard{border:3px solid var(--line);border-radius:16px;padding:18px}
+.qt{font-size:25px;font-weight:bold;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+.opts button{font:inherit;font-size:22px;text-align:left;padding:12px 16px;border:3px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.opts button:hover{background:#f4f8ff}
+.opts button.sel{border-color:var(--vio);background:var(--vio-l);font-weight:bold}
+.navrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.finrow{text-align:center;margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
+table.res{width:100%;border-collapse:collapse;font-size:21px;margin:10px 0}
+table.res td,table.res th{border:2px solid var(--line);padding:8px 10px;text-align:left}
+table.res th{background:var(--blue-l)}
+.score{font-size:46px;font-weight:bold;color:#1d4ea3;text-align:center;margin:8px 0}
+.rev{list-style:none;padding:0 !important}
+.rev li{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:19px;border:2px solid}
+.rev li.ok{background:var(--ok-l);border-color:#9bd8ad}
+.rev li.no{background:var(--warn-l);border-color:#f3c08f}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.sendst{text-align:center;font-size:20px;margin:10px 0;padding:8px;border-radius:8px}
+.sendst.ok{background:var(--ok-l);color:var(--ok);font-weight:bold}.sendst.no{background:var(--warn-l);color:#9a5600;font-weight:bold}.sendst.wait{background:var(--blue-l)}
+.modal{position:fixed;inset:0;background:rgba(31,45,77,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.modal .box{background:#fff;border:3px solid var(--blue);border-radius:16px;padding:20px 24px;max-width:560px;width:100%;font-size:22px}
+@media (max-width:640px){body{font-size:19px}header h1{font-size:25px}.qt{font-size:22px}.student input{width:100%}.student label{flex:1 1 100%}.student label.c{flex:0 0 auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 СОР №2. Цифровые изображения (дистанционно)</h1>
+  <div class="student">
+    <label>Фамилия и имя<input id="fio" type="text" autocomplete="off" spellcheck="false"></label>
+    <label class="c">Класс<select id="cls"><option value="">—</option><option>5А</option><option>5Б</option><option>5В</option></select></label>
+  </div>
+</header>
+<main id="app"></main>
+<div class="modal" id="modal"><div class="box"><div id="mText"></div><div class="btns"><button class="big-btn sec" id="mNo"></button><button class="big-btn" id="mYes"></button></div></div></div>
+
+<script>
+const MAX_ATTEMPTS = 1;
+const TEST_ID = 'sor2-5-grafika-distant';
+
+/* ===================== ВОПРОСЫ (верный ответ — первый, при показе перемешиваются) ===================== */
+const TOPICS = [
+ {id:'g',  name:'Растровая и векторная графика (5.2.2.1)', n:2},
+ {id:'c',  name:'Цветовые модели RGB и CMYK (5.2.2.1)', n:2, parts:[['rgb',1],['cmyk',1]]},
+ {id:'p',  name:'Фигуры, контур, заливка, текст (5.2.2.3)', n:2},
+ {id:'e',  name:'Выделение, кадрирование, слои (5.2.2.2)', n:2},
+ {id:'ai', name:'Входные данные и результат ИИ (5.3.3.2)', n:2},
+ {id:'pr', name:'Работа в Paint: слои, выделение, фигуры, текст, кадрирование, сохранение (5.2.2.3, 5.2.2.2)', n:8, parts:[['k1',1],['k2',1],['k3',1],['k4',1],['k5',1],['k6',1],['k7',1],['k8',1]]}
+];
+const BANK = {
+ g:[
+  {q:'Растровое изображение складывается из…',o:['маленьких квадратиков-пикселей, у каждого свой цвет','геометрических фигур, описанных формулами','букв и цифр','прозрачных слоёв']},
+  {q:'Векторное изображение строится из…',o:['геометрических фигур: линий, кругов, многоугольников','пикселей','фотографий','одного большого пикселя']},
+  {q:'Картинку сильно увеличили, и её края стали «ступеньками». Какая это графика?',o:['растровая','векторная','такое бывает с любой графикой','такое не бывает ни с какой графикой']},
+  {q:'Какое изображение можно сильно увеличить без потери качества?',o:['векторное','растровое','любое','никакое']},
+  {q:'Для какого изображения лучше подходит растровая графика?',o:['фото класса, снятое на телефон','логотип школы для большого баннера','схема из стрелок и кругов','значок приложения, который часто увеличивают']},
+  {q:'Эмблему класса напечатают и на маленьком значке, и на большом плакате. Какую графику выбрать?',o:['векторную — она увеличивается без потери качества','растровую — в ней больше пикселей','растровую — у неё файл меньше','неважно, результат будет одинаковый']},
+  {q:'Какой графический редактор работает с растровой графикой?',o:['Paint','CorelDRAW','Inkscape','Adobe Illustrator']},
+  {q:'Какой недостаток у векторной графики?',o:['трудно получить изображение, похожее на фотографию','при увеличении становятся видны пиксели','такой рисунок нельзя напечатать','у такого рисунка нельзя изменить размер']},
+  {q:'Какой недостаток у растровой графики?',o:['при увеличении ухудшается качество','ею нельзя передать фотографию','в ней можно использовать только два цвета','у пикселя нельзя изменить цвет']}
+ ],
+ rgb:[
+  {q:'Что означают буквы RGB?',o:['красный, зелёный, синий','голубой, пурпурный, жёлтый','красный, серый, белый','розовый, голубой, белый']},
+  {q:'Рисунок покажут на интерактивной панели в классе. Какую цветовую модель выбрать?',o:['RGB','CMYK']},
+  {q:'Фотографию поставят обоями на экран телефона. Какую цветовую модель выбрать?',o:['RGB','CMYK']},
+  {q:'Как экран телефона получает разные цвета по модели RGB?',o:['смешивает красный, зелёный и синий свет','смешивает голубую, пурпурную и жёлтую краски','показывает только чёрный и белый']},
+  {q:'В модели RGB все три цвета светят в полную силу. Какой цвет получится?',o:['белый','чёрный','коричневый']}
+ ],
+ cmyk:[
+  {q:'Какие цвета входят в модель CMYK?',o:['голубой, пурпурный, жёлтый и чёрный','красный, зелёный, синий','красный, жёлтый, синий и зелёный','только чёрный и белый']},
+  {q:'Афишу концерта напечатают в типографии. Какую цветовую модель выбрать?',o:['CMYK','RGB']},
+  {q:'Открытку для мамы распечатают на принтере. Какую цветовую модель выбрать?',o:['CMYK','RGB']},
+  {q:'Что означает буква K в названии CMYK?',o:['чёрный цвет','красный цвет','коричневый цвет','количество пикселей']},
+  {q:'Принтер печатает цветную картинку по модели CMYK. Как он получает разные цвета на бумаге?',o:['смешивает голубую, пурпурную, жёлтую и чёрную краски','смешивает красный, зелёный и синий свет','использует только чёрную краску']}
+ ],
+ p:[
+  {q:'Какую клавишу удерживают, чтобы инструментом «Овал» нарисовать ровный круг?',o:['Shift','Ctrl','Alt','Enter']},
+  {q:'Как нарисовать в Paint квадрат?',o:['выбрать «Прямоугольник» и рисовать, удерживая Shift','выбрать «Овал» и удерживать Ctrl','нарисовать карандашом четыре линии на глаз','выбрать «Многоугольник» и нажать Enter']},
+  {q:'Контур фигуры — это…',o:['линия-граница, которая ограничивает фигуру','цвет внутри фигуры','тень от фигуры','размер рисунка в пикселях']},
+  {q:'Заливка фигуры — это…',o:['закрашивание внутренней части фигуры','линия вокруг фигуры','удаление фигуры','перемещение фигуры']},
+  {q:'Нужен круг с жёлтой серединой и коричневой границей. Как настроить фигуру?',o:['контур — коричневый, заливка — жёлтая','контур — жёлтый, заливка — коричневая','только контур жёлтого цвета','только заливку коричневого цвета']},
+  {q:'«Заливкой цветом» закрашивали окошко домика, а закрасился весь рисунок. Почему?',o:['в контуре окошка есть разрыв','выбран слишком яркий цвет','рисунок слишком большой','не нажата клавиша Shift']},
+  {q:'Каким инструментом добавляют надпись на рисунок?',o:['«Текст» (буква А)','«Карандаш»','«Заливка цветом»','«Обрезать»']},
+  {q:'В параметре «Заливка» выбрали «Без заливки». Что получится?',o:['останется только контур, середина будет пустой','останется только середина, без границы','фигура исчезнет','фигура станет чёрной']}
+ ],
+ e:[
+  {q:'Кадрирование изображения — это…',o:['оставить нужную часть рисунка, а остальное обрезать','увеличить рисунок в 2 раза','повернуть рисунок','нарисовать рамку вокруг рисунка']},
+  {q:'Как обрезать рисунок в Paint?',o:['выделить нужную часть и нажать «Обрезать»','стереть лишнее ластиком','нажать Ctrl + Z','выбрать «Изменить размер»']},
+  {q:'Как переместить часть рисунка на другое место?',o:['выделить её и перетащить мышью','нарисовать её заново, а старую стереть','нажать «Обрезать»','залить её белым цветом']},
+  {q:'На что похожи слои в графическом редакторе?',o:['на прозрачные плёнки, наложенные друг на друга','на страницы тетради, лежащие рядом','на пиксели','на кнопки панели инструментов']},
+  {q:'Птица нарисована на верхнем слое, а дерево — на нижнем, в том же месте. Что мы увидим?',o:['птица закроет часть дерева','дерево закроет птицу','птица и дерево исчезнут','дерево станет прозрачным']},
+  {q:'Рисунок со слоями сохранили в формате PNG. Что стало со слоями?',o:['они объединились в один','каждый слой сохранился отдельным файлом','слои удалились вместе с рисунком','рисунок стал векторным']},
+  {q:'Как сохранить рисунок, чтобы слои остались и работу можно было продолжить?',o:['как проект Paint','в формате PNG','в формате JPG','в формате BMP']},
+  {q:'Нужно выделить фрагмент неровной формы. Что выбрать?',o:['выделение произвольной области','выделение прямоугольной области','«Выделить все»','ластик']},
+  {q:'Облако должно закрывать часть солнца. Как расположить слои?',o:['слой облака — выше слоя солнца','слой солнца — выше слоя облака','скрыть слой облака','удалить слой солнца']}
+ ],
+ ai:[
+  {q:'Что является входными данными для ИИ, который рисует картинки?',o:['текстовый запрос','готовая картинка','мышь и клавиатура','цветовая модель']},
+  {q:'Что является входными данными для ИИ, который узнаёт, что изображено на фото?',o:['изображение (фотография)','ответ «это кот»','запрос «нарисуй кота»','размер экрана']},
+  {q:'По запросу «собака» ИИ нарисовал собаку зимой, а нужна была летом. Почему?',o:['в запросе не было указано время года — ИИ выбрал сам','ИИ всегда рисует зиму','ИИ сломался','собак нельзя рисовать летом']},
+  {q:'Какой запрос даст более предсказуемый результат?',o:['«Белый котёнок с бантом на диване, днём, цветной рисунок»','«Котёнок»','«Красивая картинка»','«Нарисуй что-нибудь интересное»']},
+  {q:'ИИ не узнал предмет на тёмном размытом фото. Почему?',o:['плохие входные данные: детали не видны','ИИ не любит фотографии','фото было слишком ярким','фото было векторным']},
+  {q:'Какое правило верно для ИИ и других цифровых систем?',o:['какие входные данные — такой и результат','результат не зависит от входных данных','чем короче запрос, тем точнее результат','ИИ всегда знает, что мы хотели']},
+  {q:'ИИ нарисовал велосипед в шапке. Скорее всего…',o:['в запросе было слово «шапка» — ИИ выполнил его буквально','ИИ так шутит','велосипеды всегда рисуют в шапках','ИИ сломался']},
+  {q:'Почему картинку размером 8 × 5 пикселей ИИ распознаёт плохо?',o:['в ней мало информации — деталей не видно','маленькие картинки ИИ не нравятся','такая картинка векторная','у такой картинки нет цвета']}
+ ],
+ /* ===== вместо практики: по одному вопросу на каждый критерий практической работы ===== */
+ k1:[
+  {q:'Куст нарисован на одном слое, дерево — на другом. Куст должен закрывать низ ствола. Что сделать?',o:['поднять слой с кустом выше слоя с деревом','поднять слой с деревом выше слоя с кустом','удалить слой с деревом','скрыть слой с кустом']},
+  {q:'На рисунке ствол дерева виден поверх куста, а нужно наоборот. Почему так получилось?',o:['слой с деревом лежит выше слоя с кустом','слой с кустом лежит выше слоя с деревом','куст нарисован без заливки','рисунок не обрезан']}
+ ],
+ k2:[
+  {q:'Снеговик нарисован на отдельном слое и на летней картинке лишний. Как убрать его, не испортив остальной рисунок?',o:['удалить слой со снеговиком','стереть снеговика ластиком на слое с фоном','обрезать рисунок','залить снеговика белым цветом']},
+  {q:'Как в Paint удалить слой?',o:['щёлкнуть по слою правой кнопкой мыши и выбрать «Удалить слой»','нажать Ctrl + Z','нажать «Обрезать»','выбрать «Выделить все»']}
+ ],
+ k3:[
+  {q:'Скворечник нарисован на отдельном слое. Его нужно перенести на дерево. С чего начать?',o:['выбрать слой со скворечником','выбрать слой с деревом','нажать «Обрезать»','нажать Ctrl + Z']},
+  {q:'Скворечник выделили прямоугольной рамкой. Как перенести его на дерево?',o:['навести указатель внутрь рамки и перетащить','нажать «Обрезать»','нажать Ctrl + Z','щёлкнуть мимо рамки']},
+  {q:'Скворечник обвели рамкой выделения и перетащили, но он остался на месте, а рамка оказалась пустой. В чём ошибка?',o:['выбран не тот слой','не нажат Shift','рисунок не сохранён','выбран не тот цвет']}
+ ],
+ k4:[
+  {q:'Нужен воздушный шар — ровный круг с красной серединой и чёрной границей. Как его нарисовать?',o:['«Овал» с клавишей Shift; контур — чёрный, заливка — красная','«Овал» с клавишей Ctrl; контур — красный, заливка — чёрная','«Прямоугольник» с клавишей Shift; заливка — красная','«Карандаш»: обвести круг на глаз']},
+  {q:'Нарисовали круг для воздушного шара, а внутри он пустой, хотя нужна заливка. Что выбрано неправильно?',o:['в параметре «Заливка» стоит «Без заливки»','в параметре «Контур» стоит «Сплошной цвет»','не нажата клавиша Shift','круг нарисован на новом слое']}
+ ],
+ k5:[
+  {q:'Как нарисовать палатку-треугольник инструментом «Многоугольник»?',o:['протянуть первую сторону, щёлкнуть в месте третьей вершины и замкнуть фигуру щелчком в начальной точке','протянуть мышь с клавишей Shift','один раз щёлкнуть в центре палатки','нарисовать три круга']},
+  {q:'Палатку нарисовали «Многоугольником», но она не залилась оранжевым цветом. Что нужно было сделать?',o:['замкнуть фигуру и выбрать заливку оранжевым цветом','нажать «Обрезать»','удалить слой','нарисовать палатку карандашом']}
+ ],
+ k6:[
+  {q:'Название напечатано в рамке инструмента «Текст». Что сделать, чтобы надпись закрепилась на рисунке?',o:['щёлкнуть мышью вне рамки','нажать Delete','нажать «Обрезать»','закрыть Paint']},
+  {q:'Как написать название на табличке?',o:['выбрать «Текст», растянуть рамку на табличке, напечатать и щёлкнуть вне рамки','выбрать «Карандаш» и написать мышью','выбрать «Заливку цветом»','нажать «Обрезать»']}
+ ],
+ k7:[
+  {q:'Нужно оставить только часть рисунка внутри пунктирной рамки. Что сделать?',o:['выделить прямоугольником область по рамке и нажать «Обрезать»','нажать «Обрезать», ничего не выделяя','стереть лишнее ластиком','выбрать «Изменить размер»']},
+  {q:'Что изменится после кадрирования рисунка?',o:['холст станет меньше — останется только выделенная часть','рисунок станет векторным','слои объединятся в один','рисунок повернётся']},
+  {q:'На какие слои действует обрезка (кадрирование) в Paint?',o:['на все слои сразу','только на текущий слой','только на нижний слой с фоном','только на скрытые слои']}
+ ],
+ k8:[
+  {q:'Как сохранить работу, чтобы слои сохранились и её можно было продолжить?',o:['Файл → Сохранить как → Проект Paint','Файл → Сохранить как → Изображение PNG','Файл → Печать','нажать Ctrl + Z']},
+  {q:'Работу нужно сдать картинкой, на которой видны все слои вместе. Как сохранить?',o:['Файл → Сохранить как → Изображение PNG','Файл → Сохранить как → Проект Paint','Файл → Создать','нажать Ctrl + Z']}
+ ]
+};
+/* в дистанционной версии убираем из общих тем вопросы, которые повторяют практические */
+['Каким инструментом добавляют надпись на рисунок?','Нужен круг с жёлтой серединой и коричневой границей. Как настроить фигуру?'].forEach(t=>BANK.p=BANK.p.filter(x=>x.q!==t));
+['Как обрезать рисунок в Paint?','Как переместить часть рисунка на другое место?','Как сохранить рисунок, чтобы слои остались и работу можно было продолжить?'].forEach(t=>BANK.e=BANK.e.filter(x=>x.q!==t));
+const TOTAL = TOPICS.reduce((a,t)=>a+t.n,0);
+
+/* ===================== СОСТОЯНИЕ ===================== */
+let phase='intro', qs=[], cur=0, attempt=1, exits=[], startedAt=0, finishedAt=0, lastExit=0, awayFrom=0;
+const app=document.getElementById('app'), fioEl=document.getElementById('fio'), clsEl=document.getElementById('cls');
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function plural(n,a,b,c){n=Math.abs(n)%100;const d=n%10;if(n>10&&n<20)return c;if(d>1&&d<5)return b;if(d===1)return a;return c;}
+const hhmm=d=>d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const fio=()=>fioEl.value.trim().replace(/\s+/g,' ');
+const dur=sec=>{sec=Math.round(sec);return sec<60?sec+' с':Math.floor(sec/60)+' мин '+(sec%60)+' с';};
+const awayTotal=()=>exits.reduce((a,e)=>a+(e.sec||0),0);
+const exitList=()=>exits.map(e=>e.t+' ('+(e.sec==null?'не вернулся':dur(e.sec))+')').join(', ');
+
+function aKey(){return 'sor:'+TEST_ID+':'+new Date().toLocaleDateString('ru-RU')+':'+clsEl.value+':'+fio().toLowerCase();}
+function usedAttempts(){try{return +localStorage.getItem(aKey())||0;}catch(e){return 0;}}
+function saveAttempts(n){try{localStorage.setItem(aKey(),String(n));}catch(e){}}
+
+function build(){
+  qs=[];
+  TOPICS.forEach(t=>{
+    const set = t.parts ? shuffle([].concat(...t.parts.map(p=>shuffle(BANK[p[0]]).slice(0,p[1])))) : shuffle(BANK[t.id]).slice(0,t.n);
+    set.forEach(q=>qs.push({t:t.id,q:q.q,right:q.o[0],opts:shuffle(q.o),ans:null}));
+  });
+}
+
+function ask(html,yes,no,onYes){
+  const m=document.getElementById('modal');
+  document.getElementById('mText').innerHTML=html;
+  const y=document.getElementById('mYes'), n=document.getElementById('mNo');
+  y.textContent=yes; n.textContent=no;
+  y.onclick=()=>{m.classList.remove('open');onYes();};
+  n.onclick=()=>m.classList.remove('open');
+  m.classList.add('open');
+}
+
+/* ===================== НАЧАЛО ===================== */
+const ready=()=>fio() && clsEl.value;
+function markEmpty(){fioEl.classList.toggle('empty',!fio());clsEl.classList.toggle('empty',!clsEl.value);}
+function renderIntro(){
+  app.innerHTML='<div class="card"><h2>Суммативное оценивание за раздел «Цифровые изображения»</h2>'+
+   '<ul><li>В тесте <b>'+TOTAL+' вопросов</b>, в каждом один верный ответ. Каждый верный ответ — <b>1 балл</b>.</li>'+
+   '<li>К вопросам можно переходить <b>в любом порядке</b> и менять ответ. Вопросы с ответом закрашиваются фиолетовым.</li>'+
+   '<li>Проверка — после нажатия «Завершить». Вопрос без ответа считается неверным.</li>'+
+   '<li>После теста ты увидишь свои ошибки и правильные ответы.</li>'+
+   '<li>Это дистанционная версия СОР: вместо практической работы в Paint — 8 вопросов о том, как её выполнить.</li></ul>'+
+   '<div class="note">Во время теста не открывай другие окна и вкладки: каждый выход и время вне окна записываются и будут видны учителю.</div>'+
+   '<div class="alert" id="needName">Чтобы начать, впиши фамилию и имя и выбери класс вверху страницы.</div>'+
+   '<div class="alert" id="noTries" style="display:none">Ты уже выполнил(а) этот тест. Обратись к учителю.</div>'+
+   '<p class="center"><button class="big-btn" id="startBtn" disabled>Начать тест</button></p></div>';
+  document.getElementById('startBtn').onclick=start;
+  updIntro();
+}
+function updIntro(){
+  const b=document.getElementById('startBtn'); if(!b) return;
+  const left=!ready()||usedAttempts()<MAX_ATTEMPTS;
+  b.disabled=!(ready()&&left);
+  document.getElementById('needName').style.display=ready()?'none':'';
+  document.getElementById('noTries').style.display=ready()&&!left?'':'none';
+}
+function start(){
+  if(!ready()||usedAttempts()>=MAX_ATTEMPTS) return;
+  attempt=usedAttempts()+1; build(); cur=0; exits=[]; awayFrom=0; startedAt=Date.now();
+  sendState={status:'',cls:'',sent:false};
+  phase='quiz'; fioEl.disabled=true; clsEl.disabled=true; renderQuiz(); window.scrollTo(0,0);
+}
+
+/* ===================== ВОПРОСЫ ===================== */
+const answered=()=>qs.filter(q=>q.ans!==null).length;
+function renderQuiz(){
+  const q=qs[cur], n=answered();
+  let h='<div class="card"><div class="tbar"><span>Вопрос <b>'+(cur+1)+'</b> из '+TOTAL+'</span><span>Отвечено <b>'+n+'</b> из '+TOTAL+'</span></div>'+
+   '<div class="nums">'+qs.map((x,k)=>'<button data-n="'+k+'" class="'+(x.ans!==null?'ans':'')+(k===cur?' cur':'')+'">'+(k+1)+'</button>').join('')+'</div>'+
+   '<div class="legend"><span><i class="a"></i>ответ выбран</span><span><i></i>ответа пока нет</span><span><i class="c"></i>текущий вопрос</span></div>';
+  if(exits.length) h+='<div class="note">Выходов из окна теста: <b>'+exits.length+'</b>, всего вне окна: <b>'+dur(awayTotal())+'</b>. Это записывается и будет видно учителю.</div>';
+  h+='<div class="qcard"><div class="qt">'+(cur+1)+'. '+esc(q.q)+'</div><div class="opts">'+
+   q.opts.map((o,k)=>'<button data-k="'+k+'" class="'+(q.ans===o?'sel':'')+'">'+esc(o)+'</button>').join('')+'</div>'+
+   '<div class="navrow"><button class="big-btn sec" id="prevBtn"'+(cur===0?' disabled':'')+'>← Назад</button>'+
+   '<button class="big-btn sec" id="nextBtn"'+(cur===qs.length-1?' disabled':'')+'>Дальше →</button></div></div>'+
+   '<div class="finrow"><button class="big-btn'+(n<TOTAL?' sec':'')+'" id="finBtn">Завершить тест ✓</button></div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('.nums button').forEach(b=>b.onclick=()=>{cur=+b.dataset.n;renderQuiz();});
+  app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{q.ans=q.opts[+b.dataset.k];renderQuiz();});
+  document.getElementById('prevBtn').onclick=()=>{if(cur>0){cur--;renderQuiz();}};
+  document.getElementById('nextBtn').onclick=()=>{if(cur<qs.length-1){cur++;renderQuiz();}};
+  document.getElementById('finBtn').onclick=()=>{
+    const left=TOTAL-answered();
+    ask(left?'Без ответа '+plural(left,'остался','осталось','осталось')+' <b>'+left+'</b> '+plural(left,'вопрос','вопроса','вопросов')+'. '+(left===1?'Он будет засчитан':'Они будут засчитаны')+' как неверные.<br><br>Завершить тест?'
+            :'Ты ответил(а) на все вопросы. После завершения изменить ответы будет нельзя.<br><br>Завершить тест?',
+        'Завершить','Вернуться к вопросам',finish);
+  };
+}
+function finish(){
+  if(phase!=='quiz') return;
+  phase='done'; finishedAt=Date.now(); saveAttempts(attempt);
+  renderResult(); window.scrollTo(0,0);
+  sendReliable(payload());
+}
+
+/* ===================== РЕЗУЛЬТАТ ===================== */
+function calc(){
+  const per=TOPICS.map(t=>({id:t.id,name:t.name,got:0,max:t.n}));
+  qs.forEach(q=>{if(q.ans===q.right) per.find(p=>p.id===q.t).got++;});
+  const tot=per.reduce((a,p)=>a+p.got,0);
+  return {per,tot,max:TOTAL,minutes:Math.max(1,Math.round((finishedAt-startedAt)/60000)),unanswered:qs.filter(q=>q.ans===null).length};
+}
+function renderResult(){
+  const r=calc();
+  let h='<div class="card"><h2>Результат теста</h2>'+
+   '<p style="font-size:22px">Ученик: <b>'+esc(fio())+'</b>, класс: <b>'+esc(clsEl.value)+'</b></p>'+
+   '<div class="score">'+r.tot+' из '+r.max+' '+plural(r.max,'балла','баллов','баллов')+'</div>'+
+   '<div id="sendStatus" class="sendst '+sendState.cls+'">'+sendState.status+'</div>'+
+   '<div style="overflow-x:auto"><table class="res"><tr><th>Тема</th><th>Верно</th></tr>'+
+   r.per.map(p=>'<tr><td>'+p.name+'</td><td><b>'+p.got+'</b> из '+p.max+'</td></tr>').join('')+'</table></div>';
+  if(exits.length) h+='<div class="note">Выходов из окна теста: <b>'+exits.length+'</b>, всего вне окна: <b>'+dur(awayTotal())+'</b>.</div>';
+  h+='<h2 style="font-size:24px;margin-top:16px">Мои ответы</h2><ul class="rev">'+
+   qs.map((q,k)=>{const ok=q.ans===q.right;
+     return '<li class="'+(ok?'ok':'no')+'">'+(ok?'✅ ':'🔸 ')+(k+1)+'. '+esc(q.q)+'<br>'+
+       (ok?'Твой ответ: <b>'+esc(q.ans)+'</b>':'Твой ответ: '+(q.ans===null?'<i>нет ответа</i>':esc(q.ans))+'<br>Правильно: <b>'+esc(q.right)+'</b>')+'</li>';}).join('')+'</ul>'+
+   '<div class="btns"><button class="big-btn" id="sendBtn">📨 Отправить учителю ещё раз</button><button class="big-btn sec" id="txtBtn">💾 Сохранить результат (.txt)</button></div>'+
+   '<div class="btns"><button class="big-btn sec" id="nextStudent">Следующий ученик</button></div></div>';
+  app.innerHTML=h;
+  document.getElementById('sendBtn').onclick=()=>sendReliable(payload());
+  document.getElementById('txtBtn').onclick=saveTxt;
+  document.getElementById('nextStudent').onclick=()=>ask('Передать компьютер следующему ученику? Фамилия и результат на экране будут стёрты.','Да, следующий ученик','Отмена',resetAll);
+}
+function resetAll(){
+  phase='intro'; qs=[]; exits=[]; awayFrom=0; pendingSend=null;
+  fioEl.disabled=false; clsEl.disabled=false; fioEl.value=''; clsEl.value=''; markEmpty(); renderIntro(); window.scrollTo(0,0);
+}
+function report(){
+  const r=calc(), d=new Date(finishedAt);
+  let t='СОР №2. Цифровые изображения — дистанционно\r\nУченик: '+fio()+'\r\nКласс: '+clsEl.value+'\r\nДата: '+d.toLocaleDateString('ru-RU')+' '+hhmm(d)+'\r\nВремя работы: '+r.minutes+' мин\r\n\r\n';
+  r.per.forEach(p=>{t+=p.name+': '+p.got+' из '+p.max+'\r\n';});
+  t+='\r\nВсего: '+r.tot+' из '+r.max+'\r\nБез ответа: '+r.unanswered+'\r\nВыходов из окна: '+exits.length+(exits.length?'\r\nВсего вне окна: '+dur(awayTotal())+'\r\nВыходы: '+exitList():'')+'\r\n';
+  return t;
+}
+function saveTxt(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+report()],{type:'text/plain;charset=utf-8'}));
+  a.download='СОР2_дистанционно_'+fio().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_')+'.txt';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
+/* ===================== НАДЁЖНАЯ ОТПРАВКА В GOOGLE-ТАБЛИЦУ ===================== */
+let sendState={status:'',cls:'',sent:false}, pendingSend=null, sending=false;
+function setSend(cls,text){sendState.status=text;sendState.cls=cls;const e=document.getElementById('sendStatus');if(e){e.className='sendst '+cls;e.textContent=text;}}
+function payload(){
+  const r=calc(),g=id=>r.per.find(x=>x.id===id).got;
+  return {sheet:'СОР2 дистанционно',test:TEST_ID,fio:fio(),cls:clsEl.value,score:r.tot,max:r.max,
+    g:g('g'),c:g('c'),p:g('p'),e:g('e'),ai:g('ai'),unanswered:r.unanswered,
+    pr:g('pr'),exits:exits.length,away:exits.length?dur(awayTotal()):'',exitTimes:exitList(),minutes:r.minutes,
+    errors:qs.filter(q=>q.ans!==q.right).map(q=>q.q+' → '+(q.ans===null?'нет ответа':q.ans)).join(' | ').slice(0,3000)};
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function postOnce(data){
+  const r=await fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),redirect:'follow'});
+  const j=JSON.parse(await r.text()); if(j.ok) return true; throw new Error(j.busy?'busy':(j.error||'error'));
+}
+async function sendReliable(data){
+  if(!/^https:\/\//.test(GOOGLE_SHEET_URL)){setSend('no','Отправка учителю не настроена. Нажми «Сохранить результат (.txt)» и покажи результат учителю.');return;}
+  if(sending) return; sending=true; pendingSend=null;
+  const btn=document.getElementById('sendBtn'); if(btn) btn.disabled=true;
+  const pauses=[1500,3500,6000,9000];
+  for(let i=0;i<5;i++){
+    setSend('wait','Отправляю результат учителю… (попытка '+(i+1)+' из 5)');
+    try{await postOnce(data); sending=false; sendState.sent=true;
+      setSend('ok','✓ Результат сохранён у учителя ('+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+').');
+      const b=document.getElementById('sendBtn'); if(b) b.disabled=false; return;}
+    catch(e){ if(i<4) await sleep(pauses[i]+Math.random()*1000); }
+  }
+  sending=false; pendingSend=data;
+  setSend('no','Не получилось отправить (нет связи или таблица занята). Отправка повторится сама, когда появится интернет. Можно нажать «Отправить» ещё раз или сохранить файл.');
+  const b=document.getElementById('sendBtn'); if(b) b.disabled=false;
+}
+window.addEventListener('online',()=>{if(pendingSend) sendReliable(pendingSend);});
+
+/* ===================== ЗАЩИТА ===================== */
+function leave(){
+  if(phase!=='quiz'||awayFrom) return;
+  const n=Date.now(); awayFrom=n;
+  if(n-lastExit<1500&&exits.length){exits[exits.length-1].sec=null;return;}
+  lastExit=n; exits.push({t:hhmm(new Date(n)),sec:null,from:n});
+}
+function back(){
+  if(!awayFrom) return;
+  const e=exits[exits.length-1]; if(e) e.sec=(Date.now()-e.from)/1000;
+  awayFrom=0; if(phase==='quiz') renderQuiz();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden) leave(); else back();});
+window.addEventListener('blur',leave);
+window.addEventListener('focus',back);
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.tagName!=='INPUT') e.preventDefault();}));
+document.addEventListener('keydown',e=>{const k=e.code;
+  if(k==='F12'||(e.ctrlKey&&e.shiftKey&&(k==='KeyI'||k==='KeyJ'||k==='KeyC'))||(e.ctrlKey&&(k==='KeyU'||k==='KeyS'||k==='KeyP'))) e.preventDefault();});
+window.addEventListener('beforeunload',e=>{if(phase==='quiz'||(phase==='done'&&pendingSend)){e.preventDefault();e.returnValue='';}});
+
+/* ===================== ЗАПУСК ===================== */
+[fioEl,clsEl].forEach(e=>{const f=()=>{markEmpty();if(phase==='intro')updIntro();};e.addEventListener('input',f);e.addEventListener('change',f);});
+window.addEventListener('pageshow',()=>{if(phase==='intro'){fioEl.value='';clsEl.value='';markEmpty();updIntro();}});
+fioEl.value=''; clsEl.value=''; markEmpty(); renderIntro();
+</script>
+</body>
+</html>
