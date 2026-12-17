@@ -138,6 +138,20 @@ nav button .badge.full{background:var(--ok-l);color:var(--ok)}
 pre.pcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;background:#fffcfe;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.5;overflow-x:auto}
 .formatt td,.formatt th{border:1px solid var(--line);padding:6px 10px;text-align:left;font-size:18px}
 .formatt th{background:#f4e8f0}
+
+/* Справка */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.toc a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 12px;background:#fff;font-size:18px}
+table.htab{border-collapse:collapse;width:100%;margin-top:8px}
+table.htab td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+td.hn{width:3ch;color:#b9a5b5;font-family:Consolas,monospace;font-size:17px;text-align:right!important;background:#fffcfe}
+td.hc{white-space:pre;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;background:#fffcfe;width:1%}
+td.hx{font-size:19px}
+.outv{font-family:Consolas,monospace;color:#1a4fd6}
+.card[id^="h-"]{scroll-margin-top:70px}
+.cmp2{width:100%;border-collapse:collapse;font-size:18px}
+.cmp2 th,.cmp2 td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:left}
+.cmp2 th{background:#f4e8f0}
 </style>
 </head>
 <body>
@@ -153,6 +167,7 @@ pre.pcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;backgro
 </div>
 <nav id="nav"></nav>
 <main>
+<section class="page" id="p-help"></section>
 <section class="page" id="p-format"></section>
 <section class="page" id="p-m1"></section>
 <section class="page" id="p-m2"></section>
@@ -696,6 +711,78 @@ function updProgress(m){
   renderNav();
 }
 
+const HELP={
+ bubble:{idea:'Сравниваем <b>соседей</b>. Если левый больше правого — меняем их местами. За один проход самое большое число «всплывает» в конец, как пузырёк.',
+  c:['Создаём список чисел, который будем сортировать.',
+     '<code>n</code> — сколько чисел в списке (длина списка). Здесь <code>n = 5</code>.',
+     'Внешний цикл — <b>проходы</b>. Проходов <code>n − 1</code>: при 5 числах <code>i</code> = 0, 1, 2, 3.',
+     'Внутренний цикл — идём по парам соседей слева направо. <code>j</code> — номер левого соседа. После каждого прохода конец списка уже готов, поэтому идём на <code>i</code> пар меньше.',
+     'Сравниваем соседей: левый больше правого? Значит, они стоят не по порядку.',
+     'Да — <b>меняем соседей местами</b>. В Python это можно записать в одну строку.',
+     'Выводим отсортированный список: <span class="outv">[1, 3, 4, 5, 8]</span>']},
+ selection:{idea:'Ищем <b>самое маленькое</b> число в неотсортированной части и ставим его в её начало. Потом ищем следующее самое маленькое — и так далее.',
+  c:['Создаём список чисел.',
+     '<code>n</code> — длина списка.',
+     'Внешний цикл — проходы. <code>i</code> — место, куда поставим очередной минимум. Всё, что левее <code>i</code>, уже стоит на своих местах.',
+     'Пока считаем минимумом первое число неотсортированной части. Важно: <code>min_i</code> — не само число, а его <b>индекс</b> (номер места).',
+     'Перебираем все числа правее <code>i</code>, до конца списка.',
+     'Это число меньше текущего минимума?',
+     'Да — <b>запоминаем его место</b>: теперь минимум здесь.',
+     'Поиск закончен. Минимум стоит не на месте <code>i</code>?',
+     'Да — <b>меняем местами</b>: минимум встаёт на место <code>i</code>. За проход — не больше одного обмена.',
+     'Выводим отсортированный список: <span class="outv">[1, 3, 4, 5, 8]</span>']},
+ insertion:{idea:'Левая часть списка уже упорядочена. Берём следующее число, <b>сдвигаем вправо</b> всех, кто больше его, и <b>вставляем</b> число на освободившееся место — как ученик, который встаёт в строй по росту.',
+  c:['Создаём список чисел.',
+     '<code>n</code> — длина списка.',
+     'Внешний цикл — проходы. <code>i</code> — номер числа, которое вставляем. Начинаем с 1: одно число <code>a[0]</code> уже «упорядочено».',
+     'Запоминаем вставляемое число в <code>key</code> — оно «выходит из строя». Без этого его затрёт сдвиг.',
+     '<code>j</code> — сосед слева. С него начинаем сравнивать.',
+     'Пока не дошли до начала списка (<code>j &gt;= 0</code>) <b>и</b> сосед больше вставляемого числа…',
+     '…<b>сдвигаем соседа</b> на одну клетку вправо, на свободное место.',
+     '…и переходим к соседу левее: <code>j</code> уменьшается на 1.',
+     'Цикл закончился: слева число не больше <code>key</code> или список кончился. <b>Ставим <code>key</code></b> на свободное место <code>j + 1</code>.',
+     'Выводим отсортированный список: <span class="outv">[1, 3, 4, 5, 8]</span>']}
+};
+
+const BHELP=[
+ {t:'Встроенная функция sorted()',x:'<code>sorted(a)</code> создаёт <b>новый</b> отсортированный список, исходный список <code>a</code> не меняется. Результат можно сразу вывести: <code>print(*sorted(a))</code>.',
+  code:'a = [5, 2, 8]\nb = sorted(a)\nprint(a)   # [5, 2, 8]\nprint(b)   # [2, 5, 8]'},
+ {t:'Метод списка .sort()',x:'<code>a.sort()</code> сортирует <b>сам список</b> <code>a</code> и ничего не возвращает. Ошибка новичка: <code>print(a.sort())</code> выведет <span class="outv">None</span>.',
+  code:'a = [5, 2, 8]\na.sort()\nprint(a)          # [2, 5, 8]\nprint(a.sort())   # None'},
+ {t:'По убыванию: reverse=True',x:'Параметр <code>reverse=True</code> работает и в <code>sorted()</code>, и в <code>.sort()</code>.',
+  code:'a = [5, 2, 8]\nprint(sorted(a, reverse=True))   # [8, 5, 2]\na.sort(reverse=True)\nprint(a)                         # [8, 5, 2]'},
+ {t:'Строки — по алфавиту',x:'Слова сравниваются по кодам букв: <b>заглавные буквы стоят раньше строчных</b>, а буква <b>ё — после я</b>. Для слов список вводят без <code>int</code>: <code>a = input().split()</code>.',
+  code:'names = ["Орлова", "Ахметов", "Ким"]\nprint(sorted(names))   # [\'Ахметов\', \'Ким\', \'Орлова\']'},
+ {t:'Срезы: часть отсортированного списка',x:'Срез <code>[a:b]</code> — элементы с индекса a до b − 1; <code>[:k]</code> — первые k элементов; индекс <code>-1</code> — последний элемент.',
+  code:'a = [7, 9, 8, 10, 6]\nb = sorted(a)                       # [6, 7, 8, 9, 10]\nprint(*b[:3])                       # 6 7 8   — три наименьших\nprint(*sorted(a, reverse=True)[:2]) # 10 9    — два наибольших\nprint(b[0], b[-1])                  # 6 10    — первый и последний'},
+ {t:'Сортировка части списка',x:'Отсортировать можно только срез и записать его обратно — остальные элементы останутся на местах.',
+  code:'a = [9, 7, 5, 3, 8, 1]\na[2:] = sorted(a[2:])   # первые два элемента не трогаем\nprint(a)                # [9, 7, 1, 3, 5, 8]'}
+];
+const ALGSHORT={bubble:'Пузырьковая',selection:'Выбором',insertion:'Вставками'};
+function renderHelp(){
+  let h='<div class="card"><h2>Справка: сортировки</h2>'+
+   '<p>Код трёх сортировок по возрастанию — такой же, как в учебнике. Справа от каждой строки — что она делает. Ниже — встроенная сортировка Python.</p>'+
+   '<div class="key"><b>Как читать:</b> <code>a[j]</code> — число, которое стоит в списке <code>a</code> на месте с номером <code>j</code>. Номера мест (индексы) начинаются с 0.<br>'+
+   '<b>Важно:</b> в заданиях список и переменные могут называться по-другому (<code>nums</code>, <code>m</code>, <code>x</code>…). Узнавайте алгоритм по действиям, а не по буквам.</div>'+
+   '<div class="note"><b>По убыванию</b> меняется только знак сравнения: в пузырьке <code>a[j] &lt; a[j + 1]</code>, в выборе <code>a[j] &gt; a[min_i]</code> (ищем максимум), во вставках <code>a[j] &lt; key</code>.</div>'+
+   '<div class="toc">'+ALG.map(a=>'<a href="#h-'+a+'">'+ALG_NAME[a]+'</a>').join('')+'<a href="#h-cmp">Сравнение алгоритмов</a><a href="#h-built">sorted() и .sort()</a></div></div>';
+  ALG.forEach(alg=>{
+    h+='<div class="card" id="h-'+alg+'"><h3>'+ALG_NAME[alg]+'</h3><div class="note">'+HELP[alg].idea+'</div><table class="htab">';
+    SRC[alg].forEach((l,k)=>{h+='<tr><td class="hn">'+(k+1)+'</td><td class="hc">'+hl(l)+'</td><td class="hx">'+HELP[alg].c[k]+'</td></tr>';});
+    h+='</table></div>';
+  });
+  h+='<div class="card" id="h-cmp"><h3>Сравнение алгоритмов</h3><table class="cmp2"><tr><th></th><th>Пузырьковая</th><th>Выбором</th><th>Вставками</th></tr>'+
+   '<tr><td>Главная идея</td><td>обмен соседних элементов</td><td>минимум — в начало неотсортированной части</td><td>вставка в упорядоченную левую часть</td></tr>'+
+   '<tr><td>Что видно после прохода</td><td>наибольшее число «всплыло» в конец</td><td>в начале встал очередной минимум</td><td>левая часть упорядочена, но числа в ней ещё могут сдвинуться</td></tr>'+
+   '<tr><td>Перестановок</td><td>много: каждая неправильная пара</td><td><b>не больше одного обмена за проход</b></td><td>много: каждый сдвиг</td></tr>'+
+   '<tr><td>Когда хорош</td><td>прост для понимания</td><td>когда перестановка — «дорогое» действие</td><td><b>почти отсортированный список</b> — сравнений мало</td></tr></table>'+
+   '<p><b>Лучший случай</b> — список уже отсортирован: перестановок нет ни в одном алгоритме. <b>Худший случай</b> — список в обратном порядке: перестановок больше всего. Эффективность сравнивают по <b>числу сравнений и перестановок</b>, а не по секундам: время зависит от компьютера.</p></div>';
+  h+='<div class="card" id="h-built"><h3>Встроенная сортировка: sorted() и .sort()</h3><p>В Python уже есть готовая сортировка — писать циклы не нужно, хватает одной строки.</p>';
+  BHELP.forEach(b=>{h+='<h3 style="font-size:20px;margin-top:14px">'+b.t+'</h3><p>'+b.x+'</p><pre class="pcode">'+hl(b.code)+'</pre>';});
+  h+='</div>';
+  $('p-help').innerHTML=h;
+}
+
 /* ================= Формат СОЧ ================= */
 function renderFormat(){
   $('p-format').innerHTML='<div class="card"><h2>Как будет проходить СОЧ №2 (22.12)</h2>'+
@@ -742,7 +829,7 @@ function renderIdle(){
 }
 
 /* ================= Навигация ================= */
-const PAGES=[{id:'format',t:'Формат СОЧ'},...MODS.map(m=>({id:m.id,t:m.short,mod:m})),{id:'idle',t:'Задачи IDLE'},{id:'res',t:'Итог'}];
+const PAGES=[{id:'help',t:'📘 Справка'},{id:'format',t:'Формат СОЧ'},...MODS.map(m=>({id:m.id,t:m.short,mod:m})),{id:'idle',t:'Задачи IDLE'},{id:'res',t:'Итог'}];
 let cur='format';
 function renderNav(){
   $('nav').innerHTML=PAGES.map(p=>{let b='';
@@ -817,7 +904,7 @@ function saveTxt(){
 /* ================= Запуск ================= */
 $('fio').value='';
 window.addEventListener('pageshow',()=>{$('fio').value='';});
-renderFormat(); renderIdle(); showPage('format');
+renderHelp(); renderFormat(); renderIdle(); showPage('format');
 </script>
 </body>
 </html>
