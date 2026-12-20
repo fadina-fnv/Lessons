@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка практики СОР №2</title>
+<script>
+// ===== GOOGLE_SHEET_URL: адрес веб-приложения Google Apps Script (вставьте между кавычками) =====
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbw8bN-WPyEwyXUy3Y3w3PVlZdrd2CLH4iAH0VqmIXY9CB-AMRMJNgpqIaV5JUkRQfR7/exec";
+// ===============================================================================================
+</script>
+<style>
+:root{--green:#217346;--green2:#e6f4ea;--head:#e2efe6;--line:#cfd8d2;--ink:#1f2d27;--muted:#55635c;--ok:#1e7d3c;--okbg:#dff3e5;--bad:#a8590a;--badbg:#fff0d9;--warnbg:#fff6da}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:var(--ink);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4}
+header{background:var(--head);border-bottom:2px solid #b9d7c3;padding:10px 18px;display:flex;align-items:center;gap:12px}
+.xlico{width:34px;height:34px;border-radius:6px;background:var(--green);color:#fff;font:bold 20px Calibri,Arial,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+h1{margin:0;font-size:24px;color:#185c37}
+h2{margin:0 0 10px;font-size:23px;color:#185c37}
+main{max-width:820px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+label{font-weight:bold}
+input[type=text],select{font:inherit;padding:6px 10px;border:2px solid #9fc7ac;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text]{width:100%;max-width:380px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{font:inherit;font-weight:bold;border:2px solid var(--green);background:var(--green);color:#fff;border-radius:10px;padding:10px 20px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--green)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.warn{background:var(--warnbg);border:1px solid #f0d48a;border-radius:10px;padding:10px 14px;margin:10px 0;color:#7a4f0f}
+.hidden{display:none!important}
+.rr{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:8px;margin:5px 0;font-size:19px}
+.rr.ok{background:var(--okbg)} .rr.no{background:var(--badbg)}
+.rr b{white-space:nowrap}
+.score{text-align:center;font-size:54px;font-weight:bold;color:#185c37;line-height:1.1;margin:10px 0}
+.score small{font-size:24px;color:#3f5f50}
+.status{margin-top:10px;padding:10px 14px;border-radius:10px;background:#eef2ef}
+.status.ok{background:var(--okbg);color:var(--ok);font-weight:bold}
+.status.bad{background:var(--badbg);color:#8a4a08}
+ol li{margin:4px 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header><div class="xlico">X</div><h1>Проверка практической работы СОР №2</h1></header>
+<main>
+<div class="card" id="startCard">
+  <div class="row"><label for="fio">Фамилия, имя</label><input id="fio" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60"></div>
+  <div class="row"><label for="cls">Класс</label><select id="cls" autocomplete="off"><option value="">— выбрать —</option><option>8А</option><option>8Б</option><option>8В</option></select></div>
+  <p style="color:var(--muted);font-size:17px">Фамилию и имя пишите так же, как в тесте, — тогда баллы за практику попадут в ту же строку у учителя.</p>
+  <ol>
+    <li>Сохраните файл практики в Excel (<b>Ctrl + S</b>). Проверяется только сохранённый файл.</li>
+    <li>Нажмите «Выбрать файл и проверить» и выберите на Рабочем столе свой файл <b>«СОР №2 Фамилия Имя класс»</b>.</li>
+  </ol>
+  <div class="warn"><b>Засчитывается первая проверка.</b> Проверяйте, когда практика полностью готова.</div>
+  <input type="file" id="fileIn" accept=".xlsx" hidden>
+  <div class="center"><button class="btn" id="goBtn">Выбрать файл и проверить</button></div>
+  <div id="msg"></div>
+</div>
+<div class="card hidden" id="resCard"></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+/* ---------- чтение .xlsx (zip) без библиотек ---------- */
+async function unzip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("это не файл .xlsx");
+  const cnt = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder("utf-8");
+  for (let i = 0; i < cnt; i++){
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (!/\.(xml|rels)$/.test(name)) continue;
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    const data = u8.subarray(start, start + csize);
+    if (method === 0) out[name] = dec.decode(data);
+    else {
+      const ds = new DecompressionStream("deflate-raw");
+      const res = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+      out[name] = dec.decode(res);
+    }
+  }
+  return out;
+}
+const X = s => new DOMParser().parseFromString(s, "application/xml");
+const tags = (node, t) => Array.from(node.getElementsByTagNameNS("*", t));
+function attrEnd(el, suffix){ for (const a of el.attributes) if (a.name === suffix || a.name.endsWith(":" + suffix)) return a.value; return null; }
+
+async function readBook(buf){
+  const z = await unzip(buf);
+  const wb = X(z["xl/workbook.xml"]), rels = X(z["xl/_rels/workbook.xml.rels"]);
+  const relMap = {}; tags(rels, "Relationship").forEach(r => relMap[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const ss = z["xl/sharedStrings.xml"] ? tags(X(z["xl/sharedStrings.xml"]), "si").map(si => tags(si, "t").map(t => t.textContent).join("")) : [];
+  // форматы: процентный ли
+  const st = z["xl/styles.xml"] ? X(z["xl/styles.xml"]) : null, fmts = {}, xfs = [];
+  if (st){
+    tags(st, "numFmt").forEach(f => fmts[f.getAttribute("numFmtId")] = f.getAttribute("formatCode"));
+    const cx = tags(st, "cellXfs")[0]; if (cx) tags(cx, "xf").forEach(x => xfs.push(x.getAttribute("numFmtId") || "0"));
+  }
+  const BUILTIN = {"0":"General","1":"0","2":"0.00","3":"#,##0","4":"#,##0.00","9":"0%","10":"0.00%"};
+  const fmtOf = s => { const id = xfs[+s || 0]; return fmts[id] || BUILTIN[id] || "General"; };
+  const isPct = s => fmtOf(s).includes("%");
+  const sheets = {};
+  tags(wb, "sheet").forEach(sh => {
+    let t = relMap[attrEnd(sh, "id")]; if (!t) return;
+    t = t.replace(/^\/?xl\//, ""); const path = "xl/" + t.replace(/^\//, "");
+    if (!z[path]) return;
+    const doc = X(z[path]), cells = {}, master = {};
+    tags(doc, "c").forEach(c => {
+      const r = c.getAttribute("r"), t = c.getAttribute("t"), fe = tags(c, "f")[0], ve = tags(c, "v")[0];
+      let v = null;
+      if (t === "s" && ve) v = ss[+ve.textContent];
+      else if (t === "b" && ve) v = ve.textContent === "1";
+      else if ((t === "str" || t === "e") && ve) v = ve.textContent;
+      else if (t === "inlineStr") v = tags(c, "t").map(x => x.textContent).join("");
+      else if (ve) v = +ve.textContent;
+      let f = null;
+      if (fe){
+        f = fe.textContent || "";
+        const si = fe.getAttribute("si");
+        if (fe.getAttribute("t") === "shared" && si !== null){ if (f) master[si] = f; else f = "@" + si; }
+      }
+      cells[r] = {v, f, pct: isPct(c.getAttribute("s")), fmt: fmtOf(c.getAttribute("s"))};
+    });
+    Object.values(cells).forEach(c => { if (c.f && c.f.startsWith("@")) c.f = master[c.f.slice(1)] || "?"; });
+    sheets[sh.getAttribute("name")] = cells;
+  });
+  return sheets;
+}
+
+/* ---------- проверка ---------- */
+const near = (a, b) => typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-6;
+const norm = f => String(f || "").replace(/\$/g, "").replace(/\s/g, "").toUpperCase();
+const has = (f, fn) => !!f && new RegExp("(^|[^A-Z_.])" + fn + "\\(", "i").test(f);
+function check(sheets){
+  const need = ["Кинотеатр","Погода","Нормативы","Сортировщик"];
+  const miss = need.filter(n => !sheets[n]);
+  if (miss.length) return {err: "нет листа: " + miss.join(", ")};
+  const c = (sh, a) => sheets[sh][a] || {v:null, f:null, pct:false, fmt:"General"};
+  const num = (sh, a) => { const v = c(sh, a).v; return typeof v === "number" ? v : null; };
+  const rng = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+  const list = (col, rows) => rows.slice(0,4).map(r => col + r).join(", ") + (rows.length > 4 ? "…" : "");
+  const isErr = v => typeof v === "string" && v.startsWith("#");
+  const pts = [], notes = [];
+  const done = p => { pts.push(p.length ? 0 : 1); notes.push(p); };
+
+  // 1. Кинотеатр: выручка с абсолютным адресом
+  { const S = "Кинотеатр", R = rng(4, 10), p = [], price = num(S, "B1");
+    const noF = R.filter(r => !c(S, "C"+r).f);
+    if (noF.length) p.push(noF.length === 7 ? "в C4:C10 нет формул" : "нет формулы: " + list("C", noF));
+    const noAbs = R.filter(r => c(S, "C"+r).f && !/\$B\$1/.test(c(S, "C"+r).f));
+    if (noAbs.length) p.push("нет абсолютного адреса $B$1: " + list("C", noAbs));
+    const bad = R.filter(r => c(S, "C"+r).f && !near(num(S, "C"+r), num(S, "B"+r) * price));
+    if (bad.length) p.push("неверное значение: " + list("C", bad));
+    done(p); }
+  // 2. Кинотеатр: СУММ
+  { const S = "Кинотеатр", p = [];
+    const sum = rng(4, 10).reduce((a, r) => a + (num(S, "C"+r) || 0), 0);
+    if (!has(c(S, "C11").f, "SUM")) p.push("C11: нет формулы СУММ");
+    else if (!near(num(S, "C11"), sum) && !norm(c(S, "C11").f).includes("SUM(C4:C10)")) p.push("C11: неверный диапазон");
+    done(p); }
+  // 3. Погода: МАКС и МИН
+  { const S = "Погода", p = [], t = rng(4, 13).map(r => num(S, "B"+r)).filter(v => v !== null);
+    if (!has(c(S, "E4").f, "MAX")) p.push("E4: нет формулы МАКС"); else if (!near(num(S, "E4"), Math.max(...t))) p.push("E4: неверный диапазон");
+    if (!has(c(S, "E5").f, "MIN")) p.push("E5: нет формулы МИН"); else if (!near(num(S, "E5"), Math.min(...t))) p.push("E5: неверный диапазон");
+    done(p); }
+  // 4. Погода: СРЗНАЧ и 1 знак после запятой
+  { const S = "Погода", p = [], t = rng(4, 13).map(r => num(S, "B"+r)).filter(v => v !== null);
+    const avg = t.reduce((a, b) => a + b, 0) / t.length;
+    if (!has(c(S, "E6").f, "AVERAGE")) p.push("E6: нет формулы СРЗНАЧ"); else if (!near(num(S, "E6"), avg)) p.push("E6: неверный диапазон");
+    if (!/0\.0(?![0#])/.test(c(S, "E6").fmt)) p.push("E6: не установлен формат с 1 знаком после запятой");
+    done(p); }
+  // 5. Нормативы: ЕСЛИ с абсолютным адресом нормы
+  { const S = "Нормативы", R = rng(5, 12), p = [], n1 = num(S, "C1");
+    const noF = R.filter(r => !has(c(S, "D"+r).f, "IF"));
+    if (noF.length) p.push(noF.length === 8 ? "в D5:D12 нет формул с ЕСЛИ" : "нет формулы с ЕСЛИ: " + list("D", noF));
+    const noAbs = R.filter(r => has(c(S, "D"+r).f, "IF") && !/\$C\$1/.test(c(S, "D"+r).f));
+    if (noAbs.length) p.push("нет абсолютного адреса $C$1: " + list("D", noAbs));
+    const bad = R.filter(r => has(c(S, "D"+r).f, "IF") && String(c(S, "D"+r).v).trim().toLowerCase() !== (num(S, "B"+r) >= n1 ? "зачёт" : "незачёт")
+                          && String(c(S, "D"+r).v).trim().toLowerCase() !== (num(S, "B"+r) >= n1 ? "зачет" : "незачет"));
+    if (bad.length) p.push("неверный результат: " + list("D", bad));
+    done(p); }
+  // 6. Нормативы: функция И
+  { const S = "Нормативы", R = rng(5, 12), p = [], n1 = num(S, "C1"), n2 = num(S, "C2");
+    const noF = R.filter(r => !has(c(S, "E"+r).f, "AND"));
+    if (noF.length) p.push(noF.length === 8 ? "в E5:E12 нет формул с И" : "нет формулы с И: " + list("E", noF));
+    const bad = R.filter(r => has(c(S, "E"+r).f, "AND") && c(S, "E"+r).v !== (num(S, "B"+r) >= n1 && num(S, "C"+r) >= n2));
+    if (bad.length) p.push("неверный результат (проверьте условия и абсолютные адреса): " + list("E", bad));
+    done(p); }
+  // 7. Сортировщик: вытянутость и прогноз
+  { const S = "Сортировщик", R = rng(4, 15), p = [];
+    const noE = R.filter(r => !c(S, "E"+r).f);
+    if (noE.length) p.push(noE.length === 12 ? "в столбце E нет формул" : "нет формулы: " + list("E", noE));
+    const badE = R.filter(r => c(S, "E"+r).f && !near(num(S, "E"+r), num(S, "C"+r) / num(S, "D"+r)));
+    if (badE.length) p.push("вытянутость посчитана неверно: " + list("E", badE));
+    const noF = R.filter(r => !has(c(S, "F"+r).f, "IF"));
+    if (noF.length) p.push(noF.length === 12 ? "в столбце F нет формул с ЕСЛИ" : "нет формулы с ЕСЛИ: " + list("F", noF));
+    const badF = R.filter(r => { const e = c(S, "E"+r).v; if (isErr(e) || typeof e !== "number") return false;
+      return has(c(S, "F"+r).f, "IF") && String(c(S, "F"+r).v).trim().toLowerCase() !== (e > 1.2 ? "груша" : "яблоко"); });
+    if (badF.length) p.push("прогноз не соответствует правилу: " + list("F", badF));
+    done(p); }
+  // 8. Сортировщик: «Угадала?» и точность
+  { const S = "Сортировщик", R = rng(4, 15), p = [];
+    const noF = R.filter(r => !has(c(S, "H"+r).f, "IF"));
+    if (noF.length) p.push(noF.length === 12 ? "в столбце H нет формул с ЕСЛИ" : "нет формулы с ЕСЛИ: " + list("H", noF));
+    const bad = R.filter(r => { if (isErr(c(S, "F"+r).v) || !has(c(S, "H"+r).f, "IF")) return false;
+      const exp = String(c(S, "F"+r).v).trim().toLowerCase() === String(c(S, "G"+r).v).trim().toLowerCase() ? 1 : 0; return num(S, "H"+r) !== exp; });
+    if (bad.length) p.push("неверно 1/0: " + list("H", bad));
+    const hv = R.map(r => num(S, "H"+r)), avg = hv.reduce((a, b) => a + (b || 0), 0) / 12;
+    if (!has(c(S, "H17").f, "AVERAGE")) p.push("H17: нет формулы СРЗНАЧ");
+    else if (!near(num(S, "H17"), avg) && !norm(c(S, "H17").f).includes("AVERAGE(H4:H15)")) p.push("H17: неверный диапазон");
+    if (has(c(S, "H17").f, "AVERAGE") && !c(S, "H17").pct) p.push("H17: не процентный формат");
+    done(p); }
+  return {pts, notes};
+}
+
+
+/* ---------- страница ученика ---------- */
+const ITEMS = ["Кинотеатр: выручка (абсолютный адрес)", "Кинотеатр: общая выручка (СУММ)", "Погода: МАКС и МИН",
+  "Погода: СРЗНАЧ, 1 знак после запятой", "Нормативы: ЕСЛИ «зачёт / незачёт»", "Нормативы: функция И",
+  "Сортировщик: вытянутость и прогноз", "Сортировщик: «Угадала?» и точность"];
+const MAX = 8, LS = "sor2_retake_done";
+let R = null, sent = false, tries = 0, timer = null;
+const key = (fio, cls) => (fio + "|" + cls).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
+const doneList = () => { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch(e){ return []; } };
+function clearWho(){ $("fio").value = ""; $("cls").value = ""; }
+$("fio").name = "f" + Math.random().toString(36).slice(2);
+clearWho(); window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); else clearWho(); });
+
+const say = (t, warn) => { $("msg").innerHTML = t ? `<div class="warn">${t}</div>` : ""; };
+$("goBtn").onclick = () => {
+  const fio = $("fio").value.trim().replace(/\s+/g, " "), cls = $("cls").value;
+  if (fio.split(" ").length < 2){ say("Введите фамилию и имя."); $("fio").focus(); return; }
+  if (!cls){ say("Выберите класс."); return; }
+  say(""); $("fileIn").click();
+};
+$("fileIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const fio = $("fio").value.trim().replace(/\s+/g, " "), cls = $("cls").value;
+  if (!/\.xlsx$/i.test(f.name)){ say("Нужен файл Excel (.xlsx)."); return; }
+  let sheets, r;
+  try { sheets = await readBook(await f.arrayBuffer()); r = check(sheets); }
+  catch(err){ say("Не удалось прочитать файл. Если он открыт в Excel — сохраните его (Ctrl + S) и попробуйте снова."); return; }
+  if (r.err){ say(`Это не файл практики СОР (${esc(r.err)}). Выберите свой файл «СОР №2 …».`); return; }
+  const again = doneList().includes(key(fio, cls));
+  if (!confirm(`Проверить файл «${f.name}»?\n${again ? "Вы уже проверяли работу: учителю уйдёт отметка о повторной попытке, засчитывается первая." : "Засчитывается первая проверка."}`)) return;
+  const b2 = sheets["Сохранение"] && sheets["Сохранение"]["C5"] && sheets["Сохранение"]["C5"].v;
+  R = {fio, cls, file: f.name, fileFio: typeof b2 === "string" ? b2.trim() : "", pts: r.pts, score: r.pts.reduce((a, b) => a + b, 0),
+       notes: r.notes, date: new Date().toLocaleString("ru-RU"), again};
+  try { const l = doneList(); if (!l.includes(key(fio, cls))){ l.push(key(fio, cls)); localStorage.setItem(LS, JSON.stringify(l)); } } catch(e){}
+  showResult(); sent = false; tries = 0; send();
+};
+function showResult(){
+  $("startCard").classList.add("hidden");
+  const c = $("resCard"); c.classList.remove("hidden");
+  c.innerHTML = `<h2 class="center">${esc(R.fio)}, ${esc(R.cls)}</h2>
+    ${R.pts.map((p, i) => `<div class="rr ${p ? "ok" : "no"}"><span>${i+1}. ${ITEMS[i]}</span><b>${p ? "✓ 1" : "✗ 0"}</b></div>`).join("")}
+    <div class="score">${R.score}<small> / ${MAX} баллов за практику</small></div>
+    <p style="color:var(--muted)">Это предварительный результат автоматической проверки. Учитель посмотрит формулы в вашем файле и может уточнить баллы.</p>
+    ${R.again ? `<div class="warn">Это повторная проверка — учитель засчитает первую.</div>` : ""}
+    <div class="status" id="st"></div>
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <button class="btn sec hidden" id="resend">Отправить ещё раз</button>
+      <button class="btn sec" id="txt">Скачать результат (.txt)</button>
+      <button class="btn sec" id="next">Следующий ученик</button></div>`;
+  $("resend").onclick = () => { tries = 0; send(); };
+  $("txt").onclick = saveTxt;
+  $("next").onclick = () => { if (!sent && !confirm("Результат ещё не отправлен учителю. Всё равно продолжить?")) return;
+    clearTimeout(timer); R = null; clearWho(); c.classList.add("hidden"); $("startCard").classList.remove("hidden"); say(""); window.scrollTo(0, 0); };
+  window.scrollTo(0, 0);
+}
+function setSt(t, cls){ const s = $("st"); if (s){ s.textContent = t; s.className = "status " + (cls || ""); } }
+async function send(){
+  if (!R || sent) return;
+  if (!/^https:\/\//.test(GOOGLE_SHEET_URL)){ setSt("Отправка учителю не настроена — скачайте файл с результатом (.txt).", ""); return; }
+  clearTimeout(timer); tries++;
+  setSt(`Отправка результата учителю… (попытка ${tries})`);
+  const payload = {kind:"СОР практика", fio:R.fio, cls:R.cls, date:R.date, pscore:R.score, pmax:MAX, items:R.pts.join(""),
+    notes: R.notes.map((n, i) => n.length ? `${i+1}: ${n.join("; ")}` : "").filter(Boolean).join("\n") || "замечаний нет",
+    file:R.file, fileFio:R.fileFio};
+  let busy = false;
+  try {
+    const resp = await fetch(GOOGLE_SHEET_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+    const data = await resp.json();
+    if (data && data.ok === true){ sent = true; setSt("✓ Результат сохранён у учителя.", "ok"); $("resend").classList.add("hidden"); return; }
+    busy = !!(data && data.busy);
+  } catch(e){}
+  if (tries < 5){
+    const d = [2000, 5000, 10000, 20000][tries - 1] + Math.floor(Math.random() * 1500);
+    setSt(`${busy ? "Таблица учителя занята" : "Нет связи"} — повтор через ${Math.round(d / 1000)} с (попытка ${tries + 1} из 5)…`);
+    timer = setTimeout(send, d);
+  } else { setSt("Не удалось отправить. Нажмите «Отправить ещё раз» или скачайте файл (.txt).", "bad"); $("resend").classList.remove("hidden"); }
+}
+window.addEventListener("online", () => { if (R && !sent){ tries = 0; send(); } });
+function saveTxt(){
+  if (!R) return;
+  const L = ["Практика СОР №2 (пересдача) — автоматическая проверка", `Ученик: ${R.fio}`, `Класс: ${R.cls}`, `Дата: ${R.date}`, `Файл: ${R.file}`,
+    `Баллы: ${R.score} из ${MAX}`, "", ...R.pts.map((p, i) => `${i+1}. ${ITEMS[i]}: ${p}`)];
+  const blob = new Blob(["\uFEFF" + L.join("\r\n")], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `Практика_СОР2_${R.fio.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "_")}_${R.cls}.txt`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+</script>
+</body>
+</html>
