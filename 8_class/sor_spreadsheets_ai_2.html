@@ -80,6 +80,8 @@ table.sh td.sel{background:#e7f0ff}
 .dot.cur{outline:3px solid var(--pri);outline-offset:2px}
 .progress{height:10px;background:#e3e9e5;border-radius:5px;overflow:hidden;margin-top:10px}
 .progress>div{height:100%;background:var(--green);width:0;transition:width .3s}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toprow .btn.fin{padding:6px 14px;font-size:18px}
 .finbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #e1e6e2}
 .confirm{margin-top:10px;background:var(--warnbg);border:1px solid #f0d48a;border-radius:10px;padding:12px 14px;text-align:center}
 .score{font-size:60px;font-weight:bold;color:#185c37;text-align:center;line-height:1.1}
@@ -136,9 +138,8 @@ table.sh td.sel{background:#e7f0ff}
   <div id="work" class="hidden protect">
     <div class="card">
       <div class="qhead"><span id="who"></span><span id="answeredInfo"></span></div>
-      <div class="dots" id="dots"></div>
+      <div class="toprow"><div class="dots" id="dots"></div><button class="btn fin" id="finishBtn" title="Ответы можно менять до завершения">Завершить работу</button></div>
       <div class="progress"><div id="prog"></div></div>
-      <div class="finbar"><span class="muted" style="color:var(--muted)">Ответы можно менять до завершения.</span><button class="btn fin" id="finishBtn">Завершить работу</button></div>
       <div id="conf"></div>
     </div>
     <div class="card" id="qcard"></div>
