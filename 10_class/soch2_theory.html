@@ -680,7 +680,7 @@ function renderResult(){
   h+='<p class="lbl">Задание 1 по частям: '+cn.map((x,k)=>x+' — '+(c[k]?'1':'0')).join('; ')+'.</p>';
   h+='<div class="row"><button class="btn sec" id="saveBtn">Сохранить файл (.txt)</button><button class="btn sec" id="resendBtn">Отправить ещё раз</button></div>';
   h+='<div class="sendmsg" id="sendmsg"></div><div id="savemsg"></div>';
-  h+='<div class="key"><b>Часть 2. Задачи в IDLE.</b> Решайте задачи вашего варианта с листа. Создайте на рабочем столе папку <code>СОЧ №2 Фамилия Имя класс</code> (например, <code>СОЧ №2 Иванов Иван 10А</code>) и сохраняйте программы только в неё: <code>Фамилия_задача1.py</code>, <code>Фамилия_задача2.py</code>, <code>Фамилия_задача3.py</code>. Если успеете — проверьте их в файле проверки задач на Padlet.</div>';
+  h+='<div class="key"><b>Часть 2. Задачи в IDLE.</b> Решайте задачи вашего варианта с листа. Создайте на рабочем столе папку <code>СОЧ №2 Фамилия Имя класс</code> и сохраняйте программы только в неё: <code>Фамилия_задача1.py</code>, <code>Фамилия_задача2.py</code>, <code>Фамилия_задача3.py</code>. Если успеете — проверьте их в файле проверки задач на Padlet.</div>';
   h+='<div class="row" style="justify-content:flex-end"><button class="btn" id="nextStudent">Следующий ученик</button></div>';
   $('resbox').innerHTML=h;
   $('saveBtn').onclick=saveTxt;
