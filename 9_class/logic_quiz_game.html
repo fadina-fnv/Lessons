@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Логическая игра</title>
+<style>
+  :root{
+    --bg:#0b1f4a; --bg2:#12306b; --card:#1a3f85; --line:#7dd3fc;
+    --yellow:#facc15; --green:#34d399; --pink:#f472b6; --blue:#60a5fa; --orange:#fb923c;
+    --text:#f1f5ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Times New Roman",Times,serif; color:var(--text);
+    background:radial-gradient(ellipse at top,#173a80 0%,var(--bg) 60%);
+    min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer}
+  .screen{display:none;min-height:100vh;padding:20px 24px}
+  .screen.active{display:flex;flex-direction:column}
+
+  /* ---------- Старт ---------- */
+  #setup{align-items:center;justify-content:center;gap:22px;text-align:center}
+  #setup h1{font-size:58px;margin:0;color:var(--yellow);letter-spacing:1px}
+  #setup .sub{font-size:28px;margin:0;opacity:.9}
+  .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+  .pill{font-size:26px;padding:10px 26px;border-radius:40px;border:3px solid var(--line);background:transparent;color:var(--text)}
+  .pill.on{background:var(--line);color:var(--bg);font-weight:bold}
+  #teamNames{display:flex;flex-direction:column;gap:12px;align-items:center}
+  #teamNames input{font-family:inherit;font-size:28px;padding:8px 16px;border-radius:12px;border:3px solid;background:var(--bg2);color:var(--text);width:360px;text-align:center}
+  .big{font-size:32px;padding:14px 46px;border-radius:16px;border:none;background:var(--yellow);color:#1b2a4a;font-weight:bold;box-shadow:0 6px 0 #b58f00}
+  .big:active{transform:translateY(3px);box-shadow:0 3px 0 #b58f00}
+  .ghost{font-size:22px;padding:8px 20px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--text)}
+
+  /* ---------- Поле ---------- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .topbar h2{margin:0;font-size:36px;color:var(--yellow)}
+  #board{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto repeat(4,1fr);gap:10px}
+  .cat{background:var(--bg2);border:3px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:23px;font-weight:bold;padding:10px 6px;min-height:78px;line-height:1.15}
+  .cell{background:var(--card);border:3px solid #3b6fd1;border-radius:14px;font-size:46px;font-weight:bold;color:var(--yellow);min-height:90px;transition:transform .12s}
+  .cell:hover{transform:scale(1.04);border-color:var(--yellow)}
+  .cell.used{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:transparent;pointer-events:none;position:relative}
+  .cell.used::after{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;background:var(--c,#556)}
+  #scores{display:flex;gap:14px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .score{display:flex;align-items:center;gap:12px;background:var(--bg2);border:4px solid;border-radius:16px;padding:8px 16px}
+  .score .nm{font-size:28px;font-weight:bold}
+  .score .pt{font-size:42px;font-weight:bold;min-width:80px;text-align:center}
+  .score .adj{display:flex;flex-direction:column;gap:4px}
+  .score .adj button{font-size:16px;padding:2px 8px;border-radius:8px;border:1px solid #8aa;background:transparent;color:var(--text)}
+
+  /* ---------- Вопрос ---------- */
+  #modal{position:fixed;inset:0;background:rgba(5,15,40,.94);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+  #modal.open{display:flex}
+  .qbox{background:var(--bg2);border:4px solid var(--line);border-radius:22px;width:min(1200px,100%);max-height:96vh;overflow:auto;padding:22px 32px 26px;position:relative}
+  .qhead{padding-right:46px;display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--line);margin-bottom:8px}
+  .qhead .val{color:var(--yellow);font-size:36px;font-weight:bold}
+  .close{position:absolute;top:10px;right:14px;font-size:34px;background:none;border:none;color:#9fb7e8}
+  .qtext{font-size:36px;line-height:1.3;margin:8px 0 10px}
+  .qtext b, .ans b{color:var(--yellow)}
+  .f{font-size:1.1em;letter-spacing:1px;white-space:nowrap}
+  .pic{display:block;margin:10px auto;max-width:100%;height:auto;max-height:44vh}
+  .pic .gt{fill:#1e4a9a;stroke:#fff;stroke-width:3}
+  .pic .gl{fill:#fff;font-size:24px;font-weight:bold;text-anchor:middle;font-family:"Times New Roman",serif}
+  .pic .w{fill:none;stroke:var(--line);stroke-width:3}
+  .pic .dot{fill:var(--line)}
+  .pic .lbE,.pic .lbS{fill:var(--yellow);font-size:24px;font-weight:bold;dominant-baseline:middle;font-family:"Times New Roman",serif}
+  .pic .lbE{text-anchor:end}
+  .pic .lbS{text-anchor:start}
+  .pic .sw{stroke:#fff;stroke-width:4;stroke-linecap:round}
+  .pic .ct{fill:#fff}
+  .pic .lamp{fill:#334a7a;stroke:#fff;stroke-width:3}
+  .pic .bat{stroke:#fff;stroke-linecap:round}
+  table.tt{border-collapse:collapse;margin:10px auto;font-size:32px}
+  table.tt th,table.tt td{border:3px solid var(--line);padding:4px 26px;text-align:center}
+  table.tt th{background:#0f2a60;color:var(--yellow)}
+  table.tt td.F{color:var(--green);font-weight:bold}
+  .choices{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0;font-size:34px}
+  .choices span{border:3px solid var(--line);border-radius:12px;padding:6px 20px}
+  .controls{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .btn{font-size:26px;padding:10px 26px;border-radius:14px;border:none;font-weight:bold}
+  .btn.timer{background:#2b5cb8;color:#fff}
+  .btn.show{background:var(--green);color:#063b2a}
+  #timerBar{height:12px;background:#0f2a60;border-radius:6px;overflow:hidden;margin-top:12px;display:none}
+  #timerBar div{height:100%;background:var(--yellow);width:100%}
+  #timerTxt{font-size:30px;font-weight:bold;color:var(--yellow);min-width:110px;text-align:center}
+  .ans{display:none;margin-top:16px;border-top:3px dashed var(--line);padding-top:12px}
+  .ans .a{font-size:38px;font-weight:bold;color:var(--green)}
+  .ans .ex{font-size:28px;line-height:1.3;margin-top:6px;opacity:.95}
+  .award{display:none;margin-top:16px;text-align:center}
+  .award p{font-size:24px;margin:0 0 8px;opacity:.85}
+  .award .row button{font-size:26px;padding:10px 22px;border-radius:14px;border:4px solid;background:transparent;color:var(--text);font-weight:bold}
+  .award .row button.none{border-color:#8aa;color:#cdd}
+
+  /* ---------- Финал ---------- */
+  #final{align-items:center;justify-content:center;text-align:center;gap:18px}
+  #final .cup{font-size:120px}
+  #final h1{font-size:56px;margin:0;color:var(--yellow)}
+  #finalList{display:flex;flex-direction:column;gap:10px;font-size:34px}
+  #finalList div{padding:8px 30px;border-radius:14px;border:4px solid;background:var(--bg2)}
+</style>
+</head>
+<body>
+
+<!-- ======= СТАРТ ======= -->
+<section id="setup" class="screen active">
+  <h1>Логика — это просто!</h1>
+  <p class="sub">Командная игра · 6 тем · 24 вопроса</p>
+  <div class="row"><span style="font-size:26px">Сколько команд:</span>
+    <button class="pill" data-n="2">2</button><button class="pill on" data-n="3">3</button><button class="pill" data-n="4">4</button>
+  </div>
+  <div id="teamNames"></div>
+  <button class="big" id="startBtn">Начать игру</button>
+  <button class="ghost" id="resumeBtn" style="display:none">Продолжить прошлую игру</button>
+</section>
+
+<!-- ======= ИГРОВОЕ ПОЛЕ ======= -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <h2>Логика — это просто!</h2>
+    <div class="row">
+      <button class="ghost" id="finishBtn">Завершить игру</button>
+      <button class="ghost" id="newBtn">Новая игра</button>
+    </div>
+  </div>
+  <div id="board"></div>
+  <div id="scores"></div>
+</section>
+
+<!-- ======= ФИНАЛ ======= -->
+<section id="final" class="screen">
+  <div class="cup">🏆</div>
+  <h1 id="winnerTxt"></h1>
+  <div id="finalList"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="ghost" id="backBtn">Вернуться к полю</button>
+    <button class="big" id="againBtn">Новая игра</button>
+  </div>
+</section>
+
+<!-- ======= ОКНО ВОПРОСА ======= -->
+<div id="modal">
+  <div class="qbox">
+    <button class="close" id="closeQ" title="Закрыть, не засчитывая">✕</button>
+    <div class="qhead"><span id="qCat"></span><span class="val" id="qVal"></span></div>
+    <div class="qtext" id="qText"></div>
+    <div id="qImg"></div>
+    <div class="controls">
+      <button class="btn timer" id="timerBtn">⏱ Таймер 30 с</button>
+      <span id="timerTxt"></span>
+      <button class="btn show" id="showBtn">Показать ответ</button>
+    </div>
+    <div id="timerBar"><div></div></div>
+    <div class="ans" id="ans"><div class="a" id="aText"></div><div class="ex" id="aEx"></div></div>
+    <div class="award" id="award"><p>Кто ответил верно?</p><div class="row" id="awardBtns"></div></div>
+  </div>
+</div>
+
+<script>
+/* ================== Рисунки ================== */
+const S=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" class="pic" style="width:${w*1.6}px" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+function gate(x,y,lab,inv,n=2,h=70){
+  const w=56;
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="gt"/><text x="${x+w/2}" y="${y+Math.min(28,h/2+8)}" class="gl">${lab}</text>`;
+  const ins=[]; for(let i=0;i<n;i++) ins.push([x, y+h*(i+1)/(n+1)]);
+  let ox=x+w, oy=y+h/2;
+  if(inv){ s+=`<circle cx="${ox+6}" cy="${oy}" r="6" class="gt"/>`; ox+=12; }
+  return {s,ins,out:[ox,oy]};
+}
+const wire=(a,b,mx)=>{ if(mx===undefined) mx=(a[0]+b[0])/2; return `<path d="M${a[0]} ${a[1]} H${mx} V${b[1]} H${b[0]}" class="w"/>`; };
+const line=pts=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="w"/>`;
+const lbl=(x,y,t,c='lbE')=>`<text x="${x}" y="${y}" class="${c}">${t}</text>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" class="dot"/>`;
+
+function oneGate(lab,inv,inputs,out){
+  const n=inputs.length, h=n===1?60:90;
+  const g=gate(140,20,lab,inv,n,h); let s=g.s;
+  g.ins.forEach((p,i)=>{ s+=line([[70,p[1]],p])+lbl(60,p[1],inputs[i]); });
+  s+=line([g.out,[g.out[0]+70,g.out[1]]])+lbl(g.out[0]+80,g.out[1],out,'lbS');
+  return S(360,h+40,s);
+}
+function tt(vars,F,head='F'){
+  const n=vars.length; let h='<table class="tt"><tr>'+vars.map(v=>`<th>${v}</th>`).join('')+`<th>${head}</th></tr>`;
+  for(let r=0;r<(1<<n);r++){
+    h+='<tr>'; for(let i=n-1;i>=0;i--) h+=`<td>${(r>>i)&1}</td>`; h+=`<td class="F">${F[r]}</td></tr>`;
+  }
+  return h+'</table>';
+}
+/* схема: ¬A ∧ B */
+function circ1(){ const n=gate(100,25,'1',true,1,50), a=gate(230,35,'&',false,2,80); let s=n.s+a.s;
+  s+=line([[50,n.ins[0][1]],n.ins[0]])+lbl(40,n.ins[0][1],'A');
+  s+=wire(n.out,a.ins[0]);
+  s+=line([[50,a.ins[1][1]],a.ins[1]])+lbl(40,a.ins[1][1],'B');
+  s+=line([a.out,[a.out[0]+50,a.out[1]]])+lbl(a.out[0]+60,a.out[1],'F','lbS');
+  return S(400,140,s); }
+/* схема: (A ∨ B) ∧ C */
+function circ2(){ const o=gate(100,15,'1',false,2,70), a=gate(230,45,'&',false,2,80); let s=o.s+a.s;
+  s+=line([[50,o.ins[0][1]],o.ins[0]])+lbl(40,o.ins[0][1],'A');
+  s+=line([[50,o.ins[1][1]],o.ins[1]])+lbl(40,o.ins[1][1],'B');
+  s+=wire(o.out,a.ins[0]);
+  s+=line([[50,a.ins[1][1]],a.ins[1]])+lbl(40,a.ins[1][1],'C');
+  s+=line([a.out,[a.out[0]+50,a.out[1]]])+lbl(a.out[0]+60,a.out[1],'F','lbS');
+  return S(400,140,s); }
+/* схема: ¬(A ∧ B) ∨ C со значениями */
+function circ3(){ const a=gate(100,15,'&',false,2,70), n=gate(200,25,'1',true,1,50), o=gate(310,30,'1',false,2,90); let s=a.s+n.s+o.s;
+  s+=line([[60,a.ins[0][1]],a.ins[0]])+lbl(52,a.ins[0][1],'A = 1');
+  s+=line([[60,a.ins[1][1]],a.ins[1]])+lbl(52,a.ins[1][1],'B = 1');
+  s+=wire(a.out,n.ins[0]); s+=wire(n.out,o.ins[0]);
+  s+=line([[60,o.ins[1][1]],o.ins[1]])+lbl(52,o.ins[1][1],'C = 0');
+  s+=line([o.out,[o.out[0]+40,o.out[1]]])+lbl(o.out[0]+48,o.out[1],'F = ?','lbS');
+  return S(500,140,s); }
+/* схема: (A ∧ ¬B) ∨ (¬A ∧ B) */
+function circ4(){ const a1=gate(210,20,'&',false,2,80), a2=gate(210,130,'&',false,2,80),
+  nb=gate(120,53.33,'1',true,1,40), na=gate(120,136.67,'1',true,1,40), o=gate(310,75,'1',false,2,80);
+  let s=a1.s+a2.s+nb.s+na.s+o.s;
+  s+=line([[40,a1.ins[0][1]],a1.ins[0]])+lbl(30,a1.ins[0][1],'A');
+  s+=line([[70,a1.ins[0][1]],[70,na.ins[0][1]],na.ins[0]])+dot(70,a1.ins[0][1]);
+  s+=line([[40,a2.ins[1][1]],a2.ins[1]])+lbl(30,a2.ins[1][1],'B');
+  s+=line([[90,a2.ins[1][1]],[90,nb.ins[0][1]],nb.ins[0]])+dot(90,a2.ins[1][1]);
+  s+=line([nb.out,a1.ins[1]]); s+=line([na.out,a2.ins[0]]);
+  s+=wire(a1.out,o.ins[0],288); s+=wire(a2.out,o.ins[1],288);
+  s+=line([o.out,[o.out[0]+40,o.out[1]]])+lbl(o.out[0]+50,o.out[1],'F','lbS');
+  return S(450,215,s); }
+/* лампа и выключатели */
+function sw(x,y,name){ return `<circle cx="${x}" cy="${y}" r="4" class="ct"/><circle cx="${x+40}" cy="${y}" r="4" class="ct"/><line x1="${x}" y1="${y}" x2="${x+36}" y2="${y-18}" class="sw"/>`+lbl(x+20,y-30,name,'lbS').replace('class="lbS"','class="lbS" text-anchor="middle" style="text-anchor:middle"'); }
+function lamp(cx,cy){ /* обычная лампочка: колба, нить, цоколь; верх колбы cy-26, низ цоколя cy+20 */
+  return `<path d="M${cx-8} ${cy+6} C${cx-8} ${cy} ${cx-16} ${cy-2} ${cx-16} ${cy-10} A16 16 0 1 1 ${cx+16} ${cy-10} C${cx+16} ${cy-2} ${cx+8} ${cy} ${cx+8} ${cy+6} Z" fill="#fef3c7" stroke="#fff" stroke-width="2.5"/>`+
+  `<polyline points="${cx-5},${cy+6} ${cx-5},${cy-8} ${cx-3},${cy-13} ${cx-1},${cy-8} ${cx+1},${cy-13} ${cx+3},${cy-8} ${cx+5},${cy-13} ${cx+5},${cy+6}" fill="none" stroke="#b45309" stroke-width="2"/>`+
+  `<rect x="${cx-9}" y="${cy+6}" width="18" height="14" rx="2" fill="#cbd5e1" stroke="#fff" stroke-width="2"/>`+
+  `<line x1="${cx-9}" y1="${cy+11}" x2="${cx+9}" y2="${cy+11}" stroke="#64748b" stroke-width="2"/><line x1="${cx-9}" y1="${cy+16}" x2="${cx+9}" y2="${cy+16}" stroke="#64748b" stroke-width="2"/>`; }
+function bat(x,y){ return `<line x1="${x}" y1="${y-16}" x2="${x}" y2="${y+16}" class="bat" stroke-width="4"/><line x1="${x-10}" y1="${y-8}" x2="${x-10}" y2="${y+8}" class="bat" stroke-width="8"/>`; }
+function seriesPic(){ let s='';
+  s+=line([[40,60],[100,60]])+sw(100,60,'A')+line([[140,60],[200,60]])+sw(200,60,'B')+line([[240,60],[320,60],[320,76]]);
+  s+=lamp(320,102)+line([[320,122],[320,150],[200,150]])+bat(200,150)+line([[190,150],[40,150],[40,60]]);
+  return S(370,175,s); }
+function parallelPic(){ let s='';
+  s+=line([[40,150],[40,75],[80,75]])+line([[80,40],[80,110]]);
+  s+=line([[80,40],[140,40]])+sw(140,40,'A')+line([[180,40],[260,40]]);
+  s+=line([[80,110],[140,110]])+sw(140,110,'B')+line([[180,110],[260,110]]);
+  s+=line([[260,40],[260,110]])+line([[260,75],[320,75],[320,86]])+lamp(320,112)+line([[320,132],[320,150],[200,150]]);
+  s+=bat(200,150)+line([[190,150],[40,150]]);
+  return S(370,175,s); }
+
+/* ================== Вопросы ================== */
+const CATS=[
+ {name:'Знаки и названия', qs:[
+  {q:'Как называется логическая операция, которая обозначается знаком <b class="f">∧</b>?', a:'Конъюнкция (логическое И)', ex:'Истинна только тогда, когда истинны оба высказывания.'},
+  {q:'Как называется операция <b class="f">⊕</b>? В каком случае её результат равен 1?', a:'Исключающее ИЛИ (строгая дизъюнкция)', ex:'Результат равен 1, когда значения высказываний <b>разные</b>: 0 ⊕ 1 = 1, 1 ⊕ 0 = 1.'},
+  {q:'«<i>Если пойдёт дождь, то я возьму зонт</i>». Какая это логическая операция? Когда это высказывание <b>ложно</b>?', a:'Импликация (→)', ex:'Импликация ложна только в одном случае: дождь пошёл (1), а зонт не взят (0). 1 → 0 = 0.'},
+  {q:'В каком порядке выполняются операции в выражении<br><span class="f">A ∨ ¬B ∧ C → D</span> ?', a:'1) ¬B &nbsp; 2) ∧ &nbsp; 3) ∨ &nbsp; 4) →', ex:'Порядок: скобки, ¬, ∧, ∨ и ⊕, →, ↔.'}
+ ]},
+ {name:'Вычисли!', qs:[
+  {q:'Вычислите: <span class="f">1 ∧ 0 ∨ 1</span>', a:'1', ex:'Сначала ∧: 1 ∧ 0 = 0. Затем ∨: 0 ∨ 1 = 1.'},
+  {q:'Вычислите: <span class="f">¬(1 ∨ 0) ↔ 0</span>', a:'1', ex:'1 ∨ 0 = 1; ¬1 = 0; 0 ↔ 0 = 1 (значения одинаковые).'},
+  {q:'Вычислите: <span class="f">1 ⊕ 1 ⊕ 1</span>', a:'1', ex:'Слева направо: 1 ⊕ 1 = 0; 0 ⊕ 1 = 1.'},
+  {q:'A = 1, B = 0, C = 1. Вычислите:<br><span class="f">(A → B) ∨ ¬C ∧ A</span>', a:'0', ex:'A → B = 1 → 0 = 0; ¬C = 0; 0 ∧ 1 = 0; 0 ∨ 0 = 0.'}
+ ]},
+ {name:'Таблицы истинности', qs:[
+  {q:'Сколько строк (без заголовка) в таблице истинности для выражения с <b>тремя</b> переменными? А с четырьмя?', a:'8 и 16', ex:'Количество строк = 2<sup>n</sup>, где n — число переменных: 2³ = 8, 2⁴ = 16.'},
+  {q:'Какую операцию задаёт эта таблица?', img:tt(['A','B'],[0,0,0,1]), a:'Конъюнкция: A ∧ B', ex:'Результат 1 только тогда, когда A = 1 и B = 1.'},
+  {q:'Какую операцию задаёт эта таблица?', img:tt(['A','B'],[1,1,0,1]), a:'Импликация: A → B', ex:'Единственный 0 — при A = 1, B = 0 («из истины следует ложь»).'},
+  {q:'Какое выражение соответствует таблице?', img:tt(['A','B'],[1,0,1,1])+'<div class="choices"><span>¬A ∨ B</span><span>A ∨ ¬B</span><span>A ∧ ¬B</span></div>', a:'A ∨ ¬B', ex:'Проверим строку A = 0, B = 1: ¬B = 0, 0 ∨ 0 = 0 — это единственный 0 в таблице. В остальных строках получается 1.'}
+ ]},
+ {name:'Логические элементы', qs:[
+  {q:'Как называется элемент и что будет на выходе?', img:oneGate('&',false,['1','0'],'?'), a:'Элемент И (конъюнктор); на выходе 0', ex:'Элемент И выдаёт 1 только когда на всех входах 1.'},
+  {q:'Как называется элемент и что будет на выходе?', img:oneGate('=1',false,['1','1'],'?'), a:'Исключающее ИЛИ; на выходе 0', ex:'На входах одинаковые сигналы — значит, на выходе 0.'},
+  {q:'Какой сигнал нужно подать на вход X, чтобы на выходе была 1?', img:oneGate('1',false,['X','0'],'1'), a:'X = 1', ex:'Это элемент ИЛИ (дизъюнктор). Второй вход 0, значит единица может прийти только с входа X.'},
+  {q:'Неизвестный элемент работает так:<br><span class="f">0 и 0 → 0; &nbsp; 1 и 0 → 1; &nbsp; 1 и 1 → 0.</span><br>Что это за элемент? Какой знак пишут внутри него?', img:oneGate('?',false,['A','B'],'F'), a:'Исключающее ИЛИ, внутри «=1»', ex:'1 и 1 дают 0 — значит, это не ИЛИ. Выход 1 только при разных входах — это исключающее ИЛИ (⊕).'}
+ ]},
+ {name:'Логические схемы', qs:[
+  {q:'Запишите логическое выражение для этой схемы.', img:circ1(), a:'F = ¬A ∧ B', ex:'Сигнал A сначала проходит через НЕ, затем вместе с B — через И.'},
+  {q:'Запишите логическое выражение для этой схемы.', img:circ2(), a:'F = (A ∨ B) ∧ C', ex:'Скобки нужны: ИЛИ выполняется раньше, чем И.'},
+  {q:'Что будет на выходе схемы?', img:circ3(), a:'F = 0', ex:'1 ∧ 1 = 1; после НЕ: 0; 0 ∨ 0 = 0. Выражение: ¬(A ∧ B) ∨ C.'},
+  {q:'Запишите выражение для схемы. При каких A и B на выходе будет 1? Какую <b>знакомую операцию</b> заменяет эта схема?', img:circ4(), a:'F = (A ∧ ¬B) ∨ (¬A ∧ B) — это A ⊕ B', ex:'F = 1, когда A и B разные (1 и 0 или 0 и 1). Так работает исключающее ИЛИ!'}
+ ]},
+ {name:'Логика вокруг нас', qs:[
+  {q:'Когда загорится лампочка? Какой логической операции соответствует такое соединение?', img:seriesPic(), a:'Когда включены оба выключателя — это И (конъюнкция)', ex:'Выключатели соединены последовательно: если разомкнут хотя бы один, цепь разорвана.'},
+  {q:'Когда загорится лампочка? Какой логической операции соответствует такое соединение?', img:parallelPic(), a:'Когда включён хотя бы один выключатель — это ИЛИ (дизъюнкция)', ex:'Выключатели соединены параллельно: ток может пройти по любой ветке.'},
+  {q:'Лифт поедет, если <b>двери закрыты</b> (Д), <b>нажата кнопка</b> этажа (К) и <b>нет перегрузки</b>.<br>П — высказывание «перегрузка есть». Запишите условие движения лифта логическим выражением.', a:'Д ∧ К ∧ ¬П', ex:'Все три условия должны выполняться одновременно (И), а «нет перегрузки» — это отрицание П.'},
+  {q:'На острове живут рыцари (всегда говорят правду) и лжецы (всегда лгут). Житель A сказал: «<i>Мы с B оба лжецы</i>». Кто такие A и B?', a:'A — лжец, B — рыцарь', ex:'Рыцарь не может назвать себя лжецом, значит A — лжец и его слова ложны. Раз «оба лжецы» — ложь, то B — рыцарь.'}
+ ]}
+];
+const VALUES=[100,200,300,400];
+const COLORS=['#facc15','#34d399','#f472b6','#60a5fa'];
+
+/* ================== Состояние ================== */
+const KEY='logicQuizGame_v1';
+let st={teams:[],used:{}};
+let nTeams=3;
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){} }
+function load(){ try{const t=JSON.parse(localStorage.getItem(KEY)); if(t&&t.teams&&t.teams.length) return t;}catch(e){} return null; }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); }
+
+/* ---------- Старт ---------- */
+function drawNames(){
+  const box=$('teamNames'); const old=[...box.querySelectorAll('input')].map(i=>i.value);
+  box.innerHTML='';
+  for(let i=0;i<nTeams;i++){ const inp=document.createElement('input'); inp.value=old[i]||('Команда '+(i+1)); inp.style.borderColor=COLORS[i]; inp.maxLength=20; box.appendChild(inp); }
+}
+document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{ nTeams=+b.dataset.n; document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===b)); drawNames(); });
+$('startBtn').onclick=()=>{
+  st={teams:[...$('teamNames').querySelectorAll('input')].map((inp,i)=>({name:inp.value.trim()||('Команда '+(i+1)),score:0,color:COLORS[i]})),used:{}};
+  save(); drawBoard(); show('game');
+};
+$('resumeBtn').onclick=()=>{ st=load(); drawBoard(); show('game'); };
+
+/* ---------- Поле ---------- */
+function drawBoard(){
+  const b=$('board'); b.innerHTML='';
+  CATS.forEach(c=>{ const d=document.createElement('div'); d.className='cat'; d.textContent=c.name; b.appendChild(d); });
+  VALUES.forEach((v,qi)=>CATS.forEach((c,ci)=>{
+    const k=ci+'-'+qi, btn=document.createElement('button'); btn.className='cell'; btn.textContent=v;
+    if(k in st.used){ btn.classList.add('used'); const t=st.used[k]; btn.style.setProperty('--c', t>=0?st.teams[t].color:'#4a5878'); }
+    btn.onclick=()=>openQ(ci,qi); b.appendChild(btn);
+  }));
+  drawScores();
+}
+function drawScores(){
+  const box=$('scores'); box.innerHTML='';
+  st.teams.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='score'; d.style.borderColor=t.color;
+    d.innerHTML=`<span class="nm" style="color:${t.color}">${esc(t.name)}</span><span class="pt">${t.score}</span><span class="adj"><button data-d="100">+100</button><button data-d="-100">−100</button></span>`;
+    d.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{ t.score+=+bt.dataset.d; save(); drawScores(); });
+    box.appendChild(d);
+  });
+}
+
+/* ---------- Вопрос ---------- */
+let cur=null, tmr=null;
+function openQ(ci,qi){
+  cur={ci,qi}; const q=CATS[ci].qs[qi];
+  $('qCat').textContent=CATS[ci].name; $('qVal').textContent=VALUES[qi];
+  $('qText').innerHTML=q.q; $('qImg').innerHTML=q.img||'';
+  $('aText').innerHTML=q.a; $('aEx').innerHTML=q.ex||'';
+  $('ans').style.display='none'; $('award').style.display='none'; $('showBtn').style.display='';
+  stopTimer(); $('timerTxt').textContent=''; $('timerBar').style.display='none';
+  const ab=$('awardBtns'); ab.innerHTML='';
+  st.teams.forEach((t,i)=>{ const b=document.createElement('button'); b.style.borderColor=t.color; b.style.color=t.color; b.textContent=`${t.name} +${VALUES[qi]}`; b.onclick=()=>finishQ(i); ab.appendChild(b); });
+  const n=document.createElement('button'); n.className='none'; n.textContent='Никто'; n.onclick=()=>finishQ(-1); ab.appendChild(n);
+  $('modal').classList.add('open');
+}
+function finishQ(team){
+  const k=cur.ci+'-'+cur.qi; st.used[k]=team;
+  if(team>=0) st.teams[team].score+=VALUES[cur.qi];
+  save(); closeQ(); drawBoard();
+  if(Object.keys(st.used).length===CATS.length*VALUES.length) setTimeout(showFinal,400);
+}
+function closeQ(){ stopTimer(); $('modal').classList.remove('open'); }
+$('closeQ').onclick=closeQ;
+$('showBtn').onclick=()=>{ stopTimer(); $('ans').style.display='block'; $('award').style.display='block'; $('showBtn').style.display='none'; };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('modal').classList.contains('open')) closeQ(); });
+
+/* ---------- Таймер ---------- */
+function stopTimer(){ if(tmr){clearInterval(tmr); tmr=null;} }
+$('timerBtn').onclick=()=>{
+  stopTimer(); let left=30; const bar=$('timerBar'), fill=bar.firstElementChild;
+  bar.style.display='block'; fill.style.width='100%'; $('timerTxt').textContent=left+' с';
+  tmr=setInterval(()=>{ left--; fill.style.width=(left/30*100)+'%'; $('timerTxt').textContent=left>0?left+' с':'Время!';
+    if(left<=0){ stopTimer(); beep(); } },1000);
+};
+function beep(){ try{ const ac=new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.value=660; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.25,ac.currentTime); o.start(); o.stop(ac.currentTime+.6);}catch(e){} }
+
+/* ---------- Финал ---------- */
+function showFinal(){
+  closeQ();
+  const sorted=st.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const top=sorted[0].score, winners=sorted.filter(t=>t.score===top);
+  $('winnerTxt').textContent= winners.length>1 ? 'Ничья! Победили: '+winners.map(w=>w.name).join(', ') : 'Победила команда «'+winners[0].name+'»!';
+  $('finalList').innerHTML=sorted.map((t,k)=>`<div style="border-color:${t.color}"><b style="color:${t.color}">${k+1}. ${esc(t.name)}</b> — ${t.score}</div>`).join('');
+  show('final');
+}
+$('finishBtn').onclick=showFinal;
+$('backBtn').onclick=()=>show('game');
+function newGame(){ if(!confirm('Начать новую игру? Счёт будет сброшен.')) return; try{localStorage.removeItem(KEY);}catch(e){} $('resumeBtn').style.display='none'; show('setup'); }
+$('newBtn').onclick=newGame; $('againBtn').onclick=newGame;
+
+/* ---------- Запуск ---------- */
+drawNames();
+if(load()) $('resumeBtn').style.display='';
+</script>
+</body>
+</html>
