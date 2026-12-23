@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Марафон «Собери снежинку»</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c3557;--line:#b9cfe6;--cat:#1D5FD1}
+body{margin:0;background:#e9f3fc;color:var(--ink);font:20px/1.4 "Times New Roman",Times,serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+header{background:#fff;border-bottom:3px solid var(--line);padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header h1{font-size:26px;margin:0;flex:1}
+#clock{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 24px;display:grid;grid-template-columns:270px 1fr;gap:22px;align-items:start}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:20px 24px;min-width:0}
+aside.card{padding:14px}
+aside svg{display:block;width:100%;height:auto}
+.cats{list-style:none;margin:8px 0 0;padding:0}
+.cats li{padding:5px 10px;margin:4px 0;border-radius:8px;border-left:8px solid var(--c);font-size:18px;display:flex;justify-content:space-between;gap:6px}
+.cats li.now{background:var(--c);color:#fff;font-weight:bold}
+.cats li.lock{border-color:#c5d3e0;color:#566b82}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tag{background:var(--cat);color:#fff;border-radius:8px;padding:4px 14px;font-weight:bold}
+.dots{display:flex;gap:7px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #8aa4bf;background:#fff}
+.dots i.ok{background:#1B7F3B;border-color:#1B7F3B}.dots i.no{background:#f2a900;border-color:#f2a900}.dots i.cur{border-color:var(--cat);border-width:5px}
+h2{font-size:28px;margin:0 0 12px}
+.q{font-size:23px;margin:6px 0 12px}
+pre{font:18px/1.45 "JetBrains Mono",Consolas,"Courier New",monospace;background:#fbfdff;border:2px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 14px;overflow-x:auto;tab-size:4;color:#1c1c1c}
+pre .k{color:#c75000}pre .s{color:#007a00}pre .b{color:#900090}pre .c{color:#c40000}pre .d{color:#0000e0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{text-align:left;background:#fff;border:2px solid #8aa4bf;border-radius:10px;padding:10px 14px;min-height:52px;font-size:20px;overflow-wrap:anywhere}
+.opts.m button{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:18px;white-space:pre-wrap}
+.opts button:hover:enabled{border-color:var(--cat);background:#f0f7ff}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .ok{background:#ddf4e3!important;border-color:#1B7F3B}
+.opts .no{background:#fff1cc!important;border-color:#d99000}
+.fb{margin-top:12px;padding:12px 16px;border-radius:10px;background:#ddf4e3;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.fb.no{background:#fff1cc}
+.big{background:var(--cat);color:#fff;border:0;border-radius:10px;padding:11px 24px;font-size:21px;font-weight:bold;white-space:nowrap}
+.big:hover{filter:brightness(1.1)}
+.sec{background:#fff;border:2px solid #1D5FD1;color:#174fae;border-radius:10px;padding:9px 18px;font-size:19px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+#bar{background:#fff1cc;border-bottom:2px solid #f2a900;padding:10px 24px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+#bar[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.two pre{font-size:16px;line-height:1.35}
+ol,ul{padding-left:26px;margin:6px 0 14px}li{margin:4px 0}
+code{font:.88em "JetBrains Mono",Consolas,"Courier New",monospace;background:#eaf2fb;border-radius:4px;padding:1px 5px;white-space:nowrap}
+h3{font-size:22px;margin:12px 0 4px}
+.lit{transition:stroke .8s}
+@media(max-width:900px){.wrap,.two{grid-template-columns:minmax(0,1fr)}aside svg{max-width:200px;margin:auto}.opts{grid-template-columns:1fr}.wrap,header{padding-left:12px;padding-right:12px}.fb{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.lit{transition:none}}
+
+/* ===== праздничное оформление ===== */
+body{background:linear-gradient(#9fd0f8,#d3eaff 45%,#ffe3ee 85%) fixed;min-height:100vh}
+header{position:relative;z-index:2;border:0;background:linear-gradient(90deg,#fff,#fff4d6 50%,#ffe6ef);padding:8px 24px}
+header h1{font-size:29px;color:#b0125f}
+#clock{color:#1c3557}
+#garland{position:relative;z-index:2;display:block;width:100%;height:max(36px,2.6vw);margin-bottom:-10px}
+#garland .l{animation:tw 2.4s ease-in-out infinite alternate}
+#garland .l:nth-of-type(3n){animation-delay:.8s}#garland .l:nth-of-type(3n+1){animation-delay:1.6s}
+@keyframes tw{from{opacity:.5}to{opacity:1}}
+.wrap{position:relative;z-index:2}
+#bar{position:relative;z-index:3}
+.card{border-color:#fff;border-radius:20px;box-shadow:0 6px 22px rgba(40,95,150,.22)}
+main.card{border-top:8px solid var(--cat)}
+#scene{position:fixed;left:0;right:0;bottom:0;width:100%;height:max(190px,13.6vw);z-index:0;pointer-events:none}
+#snow{position:fixed;inset:0;overflow:hidden;z-index:1;pointer-events:none}
+#snow i{position:absolute;top:-30px;color:#fff;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(200deg)}}
+.conf{position:fixed;top:-20px;width:12px;height:16px;border-radius:3px;z-index:9;pointer-events:none;animation:conf 2.8s ease-in forwards}
+@keyframes conf{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+.cats li{border-left:0;padding:5px 6px;font-size:17px;white-space:nowrap}
+.cats li span:first-child{display:flex;align-items:center;gap:8px}
+.cats li span:first-child::before{content:"";width:20px;height:20px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 34%),var(--c);box-shadow:0 0 0 2px #fff}
+.cats li.lock span:first-child::before{background:#d3e0ec}
+.dots i{width:20px;height:20px}
+.big{border-radius:24px;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.big:active{transform:translateY(2px);box-shadow:none}
+.sec{border-radius:24px}
+.opts button{border-radius:14px}
+.hero{display:grid;grid-template-columns:1fr 210px;gap:20px;align-items:center}
+.hero svg{width:100%}
+h2{color:#b0125f}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero svg{max-width:150px;margin:auto}}
+@media(prefers-reduced-motion:reduce){#garland .l,#snow i{animation:none}#snow{display:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="snow" aria-hidden="true"></div>
+<header><h1>Марафон «Собери снежинку»</h1><span id="clock"></span><button class="sec" id="reset" hidden>Начать сначала</button></header>
+<svg id="garland" viewBox="0 0 1400 36" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<div id="bar" hidden><b>Программа снежинки открыта!</b><button class="big" id="toProg">Перейти к снежинке</button></div>
+<div class="wrap">
+<aside class="card"><svg id="flake" viewBox="-235 -215 470 430" role="img" aria-label="Снежинка: каждый пройденный раздел зажигает луч"></svg><ul class="cats" id="cats"></ul></aside>
+<main class="card" id="main"></main>
+</div>
+<script>
+/* ===== НАСТРОЙКИ ===== */
+const MINUTES = 22;   // через сколько минут программа откроется всем
+const NEED = 4;       // сколько верных ответов из 5 нужно
+const TRIES = 3;      // сколько попыток на раздел
+
+/* q вопрос, code программа, a ответы (первый верный), e пояснение,
+   out:1 ответ - это вывод программы, inp ввод, f:1 всегда в первой попытке, j:1 праздничный */
+/*BANK*/
+const CATS=[
+{n:"Ввод и вывод",c:"#1D5FD1",r:"ввод, вывод и типы данных",q:[
+{q:"Ввели 5, затем 3. Что выведет программа?",inp:"5\n3",out:1,code:`a = input()
+b = input()
+print(a + b)`,a:["53","8","5 3","Ошибка"],e:"input() возвращает строку, а строки при сложении склеиваются."},
+{q:"Ввели 5, затем 3. Что выведет программа?",inp:"5\n3",out:1,code:`a = int(input())
+b = int(input())
+print(a + b)`,a:["8","53","5 3","a + b"],e:"int() превращает строки в целые числа, поэтому они складываются."},
+{q:"Что выведет программа?",out:1,code:`print(2, 0, 2, 7, sep="")`,a:["2027","2 0 2 7","2,0,2,7","11"],e:"sep задаёт разделитель. Здесь он пустой, значит цифры идут подряд."},
+{q:"Что выведет программа?",out:1,code:`print("Ёлка", end="!")
+print("Гори")`,a:["Ёлка!Гори","Ёлка!\nГори","Ёлка\nГори","Ёлка Гори!"],e:"end=\"!\" ставит восклицательный знак вместо перехода на новую строку."},
+{q:"Какая строка считывает целое число?",m:1,a:["n = int(input())","n = input(int)","n = input()","int = input(n)"],e:"Сначала input() читает строку, затем int() превращает её в целое число."},
+{q:"Ввели 7. Что выведет программа?",inp:"7",out:1,code:`n = input()
+print(n * 2)`,a:["77","14","7 7","Ошибка"],e:"n – строка. Умножение строки на 2 повторяет её два раза."},
+{q:"Что выведет программа?",out:1,code:`print(17 // 5, 17 % 5)`,a:["3 2","3.4 2","2 3","3 5"],e:"// – целая часть от деления (3), % – остаток (2)."},
+{q:"Что выведет программа?",out:1,code:`print("До 31 декабря дней:", 31 - 24)`,a:["До 31 декабря дней: 7","До 31 декабря дней: 31 - 24","До 31 декабря дней:7","7"],e:"Текст в кавычках выводится как есть, выражение вычисляется, а запятая добавляет пробел."},
+{q:"Пользователь вводит рост в метрах: 1.65. Какая строка подойдёт?",m:1,a:["h = float(input())","h = int(input())","h = str(input())","h = input() + 0"],e:"float() – для дробных чисел. int(\"1.65\") вызовет ошибку."},
+{q:"Что выведет программа?",out:1,code:`print("2" * 3)`,a:["222","6","2 2 2","Ошибка"],e:"\"2\" в кавычках – строка, она повторяется три раза."},
+{q:"Что выведет программа?",out:1,code:`print(10 / 2)`,a:["5.0","5","2","10/2"],e:"Деление / всегда даёт дробное число, поэтому 5.0."},
+{q:"Что делает эта строка?",code:`a, b = input().split()`,a:["Читает два значения, введённые через пробел","Читает два значения с разных строк","Складывает два введённых числа","Делит одно введённое число на другое"],e:"split() разбивает введённую строку по пробелам, получаются две строки: a и b."},
+{q:"Дед Мороз ввёл число подарков, но программа остановилась с ошибкой. Почему?",j:1,code:`gifts = input()
+gifts = gifts + 1
+print(gifts)`,a:["gifts – строка, к ней нельзя прибавить число","Подарков слишком много для программы","Переменную нельзя изменять","После input() нужен пробел"],e:"Нужно было написать gifts = int(input())."},
+{q:"Дед Мороз и Снегурочка поменялись местами. Что выведет программа?",j:1,out:1,code:`ded = 3
+snegurochka = 7
+ded, snegurochka = snegurochka, ded
+print(ded, snegurochka)`,a:["7 3","3 7","7 7","3 3"],e:"Запись a, b = b, a меняет значения двух переменных местами."},
+{q:"Что скажет Санта?",j:1,out:1,code:`print("Хо", "Хо", "Хо", sep="-")`,a:["Хо-Хо-Хо","Хо Хо Хо","ХоХоХо","-Хо-Хо-Хо-"],e:"sep=\"-\" ставит дефис только между значениями."}
+]},
+{n:"Условия",c:"#1B7F3B",r:"условия if – elif – else",q:[
+{q:"Что выведет программа?",out:1,code:`t = -15
+if t < -10:
+    print("Дома")
+else:
+    print("Гулять")`,a:["Дома","Гулять","Дома\nГулять","Ничего"],e:"-15 меньше -10, условие истинно."},
+{q:"Будьте внимательны! Что выведет программа?",out:1,code:`b = 90
+if b >= 40:
+    print("3")
+elif b >= 65:
+    print("4")
+elif b >= 85:
+    print("5")`,a:["3","5","4","3\n4\n5"],e:"Срабатывает первое истинное условие, остальные elif не проверяются. Начинать надо было с 85."},
+{q:"Что выведет программа?",out:1,code:`n = 24
+if n % 2 == 0:
+    print("чётное")
+else:
+    print("нечётное")`,a:["чётное","нечётное","0","12"],e:"Остаток от деления 24 на 2 равен 0, число чётное."},
+{q:"Какое условие проверяет, что n делится и на 3, и на 5?",m:1,a:["n % 3 == 0 and n % 5 == 0","n % 3 == 0 or n % 5 == 0","n // 3 == 0 and n // 5 == 0","n / 3 and n / 5"],e:"Делится – значит остаток % равен 0. «И то, и другое» – это and."},
+{q:"Найдите ошибку в программе.",code:`x = 5
+if x = 5:
+    print("Пять")`,a:["В условии нужно ==, а не =","В условии не нужно двоеточие","Перед print лишний отступ","Переменной нужен int()"],e:"= присваивает значение, == сравнивает."},
+{q:"Какое условие проверяет, что натуральное число n двузначное?",m:1,a:["10 <= n <= 99","n > 10 and n < 99","n == 2","n >= 10 or n <= 99"],e:"Двузначные числа – от 10 до 99, включая сами 10 и 99."},
+{q:"Что выведет программа?",out:1,code:`x = 7
+print(x > 5 and x < 7)`,a:["False","True","7","6"],e:"7 < 7 – ложь, а для and должны быть истинны обе части."},
+{q:"Что выведет программа?",out:1,code:`x = 7
+print(x < 0 or x > 3)`,a:["True","False","7","3"],e:"Для or достаточно одной истинной части: 7 > 3."},
+{q:"Программа не запускается. Чего не хватает?",code:`a = 8
+b = 3
+if a > b
+    print(a)`,a:["Двоеточия после условия","Скобок вокруг условия","Ветки else","Кавычек у a"],e:"После условия в if всегда ставится двоеточие. Ветка else необязательна."},
+{q:"Что выведет программа?",out:1,code:`x = 3
+if x > 5:
+    print("A")
+print("B")`,a:["B","A","A\nB","Ничего"],e:"print(\"B\") стоит без отступа, поэтому выполняется всегда."},
+{q:"Что окажется в переменной m?",code:`if a > b:
+    m = a
+else:
+    m = b`,a:["Большее из двух чисел","Меньшее из двух чисел","Сумма двух чисел","Всегда число a"],e:"Если a больше, берём a, иначе берём b."},
+{q:"Что выведет программа?",out:1,code:`x = 10
+if x > 5:
+    print("A", end="")
+if x > 8:
+    print("B", end="")`,a:["AB","A","B","Ничего"],e:"Это два отдельных if, проверяются оба. С elif вывелось бы только A."},
+{q:"Что подскажет программа?",j:1,out:1,code:`garland = False
+if not garland:
+    print("Включи гирлянду!")
+else:
+    print("Красота!")`,a:["Включи гирлянду!","Красота!","False","not garland"],e:"not False – это True, поэтому срабатывает первая ветка."},
+{q:"Мандарины на столе. Что выведет программа?",j:1,out:1,code:`m = 0
+if m > 5:
+    print("Угощайтесь!")
+elif m > 0:
+    print("Скоро закончатся")
+else:
+    print("Пора в магазин")`,a:["Пора в магазин","Скоро закончатся","Угощайтесь!","0"],e:"0 не больше 5 и не больше 0, остаётся else."},
+{q:"Сегодня 24 декабря. Что выведет программа?",j:1,out:1,code:`day = 24
+month = 12
+if month == 12 and day == 31:
+    print("С Новым годом!")
+elif month == 12:
+    print("Ждём праздника")
+else:
+    print("Учимся")`,a:["Ждём праздника","С Новым годом!","Учимся","Ждём праздника\nУчимся"],e:"Месяц подходит, день – нет, поэтому первое условие ложно, а второе истинно."}
+]},
+{n:"Циклы",c:"#B84A08",r:"циклы for и while",q:[
+{q:"Что выведет программа?",out:1,code:`for i in range(5):
+    print(i, end=" ")`,a:["0 1 2 3 4","1 2 3 4 5","0 1 2 3 4 5","5 5 5 5 5"],e:"range(5) начинается с 0 и заканчивается перед 5."},
+{q:"Что выведет программа?",out:1,code:`for i in range(2, 10, 3):
+    print(i, end=" ")`,a:["2 5 8","2 5 8 10","2 3 4 5 6 7 8 9","3 6 9"],e:"Начинаем с 2, шаг 3, число 10 не входит."},
+{q:"Что выведет программа?",out:1,code:`s = 0
+for i in range(1, 5):
+    s = s + i
+print(s)`,a:["10","15","4","5"],e:"1 + 2 + 3 + 4 = 10. Число 5 в range не входит."},
+{q:"Сколько раз выполнится тело цикла?",code:`for i in range(3, 8):
+    print(i)`,a:["5","8","3","6"],e:"i принимает значения 3, 4, 5, 6, 7 – это 5 раз."},
+{q:"Что выведет программа?",out:1,code:`n = 20
+while n > 3:
+    n = n // 2
+print(n)`,a:["2","5","3","10"],e:"20 → 10 → 5 → 2. Число 2 не больше 3, цикл закончен."},
+{q:"Что произойдёт при запуске?",code:`n = 5
+while n > 0:
+    print(n)`,a:["Программа будет бесконечно выводить 5","Выведется 5 4 3 2 1","Программа один раз выведет 5","Программа ничего не выведет"],e:"n внутри цикла не меняется, условие всегда истинно. Нужна строка n = n - 1."},
+{q:"Какой range даёт числа 10, 9, 8, …, 1?",m:1,a:["range(10, 0, -1)","range(10, 1, -1)","range(10, 1)","range(1, 10, -1)"],e:"Конец не входит, поэтому, чтобы дойти до 1, указываем 0 и шаг -1."},
+{q:"Что выведет программа?",out:1,code:`for i in range(1, 10):
+    if i == 4:
+        break
+    print(i, end=" ")`,a:["1 2 3","1 2 3 4","1 2 3 5 6 7 8 9","4"],e:"break полностью останавливает цикл, когда i становится равно 4."},
+{q:"Что выведет программа?",out:1,code:`for i in range(1, 6):
+    if i == 3:
+        continue
+    print(i, end=" ")`,a:["1 2 4 5","1 2","1 2 3 4 5","3"],e:"continue пропускает только один шаг, цикл продолжается."},
+{q:"Что выведет программа?",out:1,code:`k = 0
+for i in range(3):
+    for j in range(4):
+        k = k + 1
+print(k)`,a:["12","7","4","3"],e:"Внутренний цикл выполняется 4 раза на каждом из 3 шагов внешнего: 3 · 4 = 12."},
+{q:"Что выведет программа?",out:1,code:`p = 1
+for i in range(1, 5):
+    p = p * i
+print(p)`,a:["24","10","120","0"],e:"1 · 2 · 3 · 4 = 24. Это факториал числа 4."},
+{q:"Что выведет программа?",out:1,code:`n = 2027
+k = 0
+while n > 0:
+    n = n // 10
+    k = k + 1
+print(k)`,a:["4","2027","11","0"],e:"На каждом шаге убирается последняя цифра, k считает цифры: их 4."},
+{q:"Какая программа выведет поздравление ровно 3 раза?",m:1,j:1,a:["for i in range(3):\n    print(\"С Новым годом!\")","for i in range(1, 3):\n    print(\"С Новым годом!\")","for i in range(0, 4):\n    print(\"С Новым годом!\")","while 3:\n    print(\"С Новым годом!\")"],e:"range(3) – это 0, 1, 2, то есть три повторения."},
+{q:"Новогодний отсчёт! Что выведет программа?",j:1,out:1,code:`for i in range(3, 0, -1):
+    print(i, end=" ")
+print("С Новым годом!")`,a:["3 2 1 С Новым годом!","3 2 1 0 С Новым годом!","1 2 3 С Новым годом!","3 С Новым годом! 2 С Новым годом!"],e:"Поздравление стоит без отступа, поэтому выводится один раз после цикла. 0 в range не входит."},
+{q:"С 1 по 7 января съедаем по 2 конфеты в день. Что выведет программа?",j:1,out:1,code:`candies = 0
+for day in range(1, 8):
+    candies = candies + 2
+print(candies)`,a:["14","16","7","2"],e:"range(1, 8) – это 7 дней, 7 · 2 = 14."}
+]},
+{n:"Строки и списки",c:"#7A3FC7",r:"индексы, срезы и методы строк и списков",q:[
+{q:"Расшифруйте послание! Что выведет программа?",f:1,j:1,out:1,code:`print("ДОГ ЙЫВОН"[::-1])`,a:["НОВЫЙ ГОД","ГОД НОВЫЙ","ДОГ ЙЫВОН","ЙЫВОН ДОГ"],e:"Срез [::-1] переворачивает строку."},
+{q:"Что выведет программа?",out:1,code:`s = "Python"
+print(s[0] + s[-1])`,a:["Pn","Po","yn","P-1"],e:"s[0] – первый символ, s[-1] – последний."},
+{q:"Что выведет программа?",out:1,code:`s = "Python"
+print(s[1:4])`,a:["yth","Pyt","ytho","Pyth"],e:"Берём символы с индексами 1, 2, 3. Индекс 4 не входит."},
+{q:"Что выведет программа?",out:1,code:`a = [4, 8, 15]
+a.append(16)
+print(len(a))`,a:["4","3","16","43"],e:"append() добавляет один элемент в конец списка, стало 4 элемента."},
+{q:"Что выведет программа?",out:1,code:`a = [4, 8, 15]
+print(a[1])`,a:["8","4","15","1"],e:"Индексы начинаются с 0, поэтому a[1] – второй элемент."},
+{q:"Что выведет программа?",out:1,code:`d = ["24", "12", "2026"]
+print("-".join(d))`,a:["24-12-2026","24 12 2026","-24-12-2026-","24122026"],e:"join() соединяет строки списка, ставя дефис между ними."},
+{q:"Что выведет программа?",out:1,code:`print("Снег идёт".upper())`,a:["СНЕГ ИДЁТ","снег идёт","Снег Идёт","Снег идёт"],e:"upper() делает все буквы заглавными."},
+{q:"Что выведет программа?",out:1,code:`print("мандарин".count("н"))`,a:["2","1","3","8"],e:"count() считает, сколько раз встречается «н»: маНдариН."},
+{q:"Почему программа остановится с ошибкой?",code:`a = [1, 2, 3]
+print(a[3])`,a:["Элемента с индексом 3 нет","Список слишком короткий для print","Индекс надо писать в круглых скобках","Списки нельзя выводить"],e:"У трёх элементов индексы 0, 1, 2. Это ошибка IndexError."},
+{q:"Что выведет программа?",out:1,code:`a = [3, 8, 5, 12]
+s = 0
+for x in a:
+    if x % 2 == 0:
+        s = s + x
+print(s)`,a:["20","28","8","2"],e:"Складываются только чётные элементы: 8 + 12 = 20."},
+{q:"Что выведет программа?",out:1,code:`a = [5, 2, 9]
+print(max(a) - min(a))`,a:["7","4","3","9"],e:"Наибольший 9, наименьший 2, разность 7."},
+{q:"Что выведет программа?",out:1,code:`print("кот".replace("т", "д"))`,a:["код","кот","дот","ктд"],e:"replace() заменяет «т» на «д». Был кот, стал код!"},
+{q:"Что останется от снеговика?",j:1,out:1,code:`print("снеговик"[:4])`,a:["снег","снего","овик","сне"],e:"Срез [:4] берёт символы с индексами 0, 1, 2, 3."},
+{q:"Сколько подарков в мешке?",j:1,out:1,code:`bag = "книга шарф конфеты"
+gifts = bag.split()
+print(len(gifts))`,a:["3","18","1","2"],e:"split() разбивает строку по пробелам на список из трёх слов."},
+{q:"Кто придёт на праздник?",j:1,out:1,code:`s = "Дед Мороз"
+print(s.split()[1])`,a:["Мороз","Дед","Дед Мороз","е"],e:"split() даёт список [\"Дед\", \"Мороз\"], а индекс 1 – второе слово."}
+]},
+{n:"Рекурсия",c:"#B8166F",r:"рекурсию: условие остановки и шаг",q:[
+{q:"В матрёшке матрёшка, в ней ещё одна… Что здесь условие остановки?",f:1,a:["Самая маленькая матрёшка, она не открывается","Самая большая матрёшка, с неё начинаем","Каждая вторая матрёшка","Матрёшку нельзя сравнить с рекурсией"],e:"Условие остановки – простой случай, когда функция больше не вызывает себя."},
+{q:"Что случится, если в рекурсивной функции нет условия остановки?",f:1,a:["Python остановит её с ошибкой RecursionError","Функция вернёт 0","Функция выполнится ровно один раз","Python сам добавит условие"],e:"Вызовы накапливаются, как стопка ящиков, пока не достигнут предела."},
+{q:"Что выведет программа?",out:1,code:`def f(n):
+    if n == 0:
+        return 0
+    return 2 + f(n - 1)
+
+print(f(5))`,a:["10","5","7","2"],e:"Двойка прибавляется 5 раз: 2 + 2 + 2 + 2 + 2 + 0 = 10."},
+{q:"Что выведет программа?",out:1,code:`def f(n):
+    if n == 1:
+        return 1
+    return n * f(n - 1)
+
+print(f(4))`,a:["24","10","4","12"],e:"4 · 3 · 2 · 1 = 24. Это факториал."},
+{q:"Что выведет программа?",out:1,code:`def f(n):
+    if n < 10:
+        return n
+    return n % 10 + f(n // 10)
+
+print(f(2026))`,a:["10","2026","6","4"],e:"Функция складывает цифры: 6 + 2 + 0 + 2 = 10."},
+{q:"Что выведет программа?",out:1,code:`def g(s):
+    if s == "":
+        return ""
+    return g(s[1:]) + s[0]
+
+print(g("кот"))`,a:["ток","кот","от","к"],e:"Первая буква каждый раз уходит в конец, строка переворачивается."},
+{q:"Что такое рекурсивная функция?",a:["Функция, которая вызывает саму себя","Функция, внутри которой есть цикл","Функция, которая ничего не возвращает","Функция с двумя параметрами"],e:"Главный признак рекурсии – вызов самой себя."},
+{q:"Какая строка – условие остановки?",m:1,code:`def f(n):
+    if n == 1:
+        return 1
+    return n + f(n - 1)`,a:["if n == 1:","def f(n):","return n + f(n - 1)","f(n - 1)"],e:"При n == 1 функция возвращает ответ и больше себя не вызывает."},
+{q:"Почему эта функция никогда не остановится сама при n = 5?",code:`def f(n):
+    if n == 0:
+        return 0
+    return n + f(n)`,a:["Аргумент не уменьшается: нужно f(n - 1)","Нет условия остановки","Вместо return нужен print","Нельзя возвращать 0"],e:"Условие есть, но n всегда равно 5 и до 0 не доходит."},
+{q:"Что выведет программа?",out:1,code:`def p(n):
+    if n == 0:
+        return
+    print(n, end=" ")
+    p(n - 1)
+
+p(3)`,a:["3 2 1","1 2 3","3 2 1 0","3"],e:"Сначала вывод, потом вызов, поэтому числа идут по убыванию."},
+{q:"Что выведет программа?",out:1,code:`def p(n):
+    if n == 0:
+        return
+    p(n - 1)
+    print(n, end=" ")
+
+p(3)`,a:["1 2 3","3 2 1","0 1 2 3","3"],e:"Вывод стоит после вызова: он выполняется на обратном пути, начиная с 1."},
+{q:"Функция считает сумму чисел от 1 до n. Что вписать вместо пропуска?",m:1,code:`def s(n):
+    if n == 1:
+        return 1
+    return n + ____`,a:["s(n - 1)","s(n)","s(1)","n - 1"],e:"Сумма до n – это n плюс сумма до n - 1."},
+{q:"Как смеётся рекурсивный Дед Мороз?",j:1,out:1,code:`def f(n):
+    if n == 0:
+        return "!"
+    return "Хо" + f(n - 1)
+
+print(f(3))`,a:["ХоХоХо!","!ХоХоХо","Хо!Хо!Хо!","Хо!"],e:"«Хо» добавляется три раза, а при n == 0 возвращается «!»."},
+{q:"f(3) вызвала f(2), а та вызвала f(1). Стопка ящиков готова! Какой вызов завершится первым?",m:1,j:1,a:["f(1)","f(3)","f(2)","Все сразу"],e:"Последний вызов лежит сверху стопки, он завершается первым."},
+{q:"Шутка программистов: «Чтобы понять рекурсию, нужно сначала понять рекурсию». Чего не хватает этому объяснению?",j:1,a:["Условия остановки","Вызова самого себя","Цикла for","Команды print"],e:"Объяснение ссылается само на себя бесконечно, остановиться негде."}
+]},
+{n:"Сортировки",c:"#0B7480",r:"алгоритмы сортировки, sorted() и sort()",q:[
+{q:"Дед Мороз ставит самый маленький подарок в начало, затем ищет самый маленький среди оставшихся. Какая это сортировка?",f:1,a:["Выбором","Пузырьком","Вставками","Это не сортировка"],e:"Каждый раз выбираем наименьший из оставшихся – сортировка выбором."},
+{q:"Соседи в хороводе меняются местами, если стоят не по росту. И так, пока все не встанут правильно. Какая это сортировка?",f:1,a:["Пузырьком","Выбором","Вставками","Это не сортировка"],e:"Сравниваем и меняем соседей – сортировка пузырьком."},
+{q:"Каждую новую игрушку сразу ставят на нужное место среди уже расставленных. Какая это сортировка?",f:1,a:["Вставками","Пузырьком","Выбором","Это не сортировка"],e:"Вставляем элемент в уже упорядоченную часть – сортировка вставками."},
+{q:"Что выведет программа?",j:1,out:1,code:`words = ["шар", "ель", "снег"]
+print(sorted(words))`,a:["['ель', 'снег', 'шар']","['шар', 'снег', 'ель']","['шар', 'ель', 'снег']","['ель', 'шар', 'снег']"],e:"Строки сортируются по алфавиту."},
+{q:"Что выведет программа?",out:1,code:`a = [20, 26, 12, 31]
+print(sorted(a, reverse=True))`,a:["[31, 26, 20, 12]","[12, 20, 26, 31]","[31, 12, 26, 20]","[20, 26, 12, 31]"],e:"reverse=True – сортировка по убыванию."},
+{q:"Будьте внимательны! Что выведет программа?",out:1,code:`a = [3, 1, 2]
+b = sorted(a)
+print(a)`,a:["[3, 1, 2]","[1, 2, 3]","[3, 2, 1]","None"],e:"sorted() создаёт новый список b, а список a не меняется."},
+{q:"Что выведет программа?",out:1,code:`a = [3, 1, 2]
+a.sort()
+print(a)`,a:["[1, 2, 3]","[3, 1, 2]","[3, 2, 1]","None"],e:"Метод sort() изменяет сам список."},
+{q:"Один проход пузырьком. Что выведет программа?",out:1,code:`a = [5, 3, 8, 1]
+for j in range(3):
+    if a[j] > a[j + 1]:
+        a[j], a[j + 1] = a[j + 1], a[j]
+print(a)`,a:["[3, 5, 1, 8]","[1, 3, 5, 8]","[3, 5, 8, 1]","[1, 3, 8, 5]"],e:"5 и 3 меняются, 5 и 8 – нет, 8 и 1 меняются. Самый большой оказался в конце."},
+{q:"Первый шаг сортировки выбором: наименьший элемент меняется местами с первым. Что получится из [7, 4, 9, 2]?",m:1,a:["[2, 4, 9, 7]","[2, 7, 4, 9]","[2, 4, 7, 9]","[4, 7, 9, 2]"],e:"Меняются местами только 7 и 2, остальные стоят на месте."},
+{q:"Узнайте сортировку по фрагменту.",code:`if a[j] > a[j + 1]:
+    a[j], a[j + 1] = a[j + 1], a[j]`,a:["Пузырьком","Выбором","Вставками","Встроенная sorted()"],e:"Сравниваются соседи a[j] и a[j + 1] – это пузырёк."},
+{q:"Узнайте сортировку по фрагменту.",code:`m = i
+for j in range(i + 1, len(a)):
+    if a[j] < a[m]:
+        m = j`,a:["Выбором","Пузырьком","Вставками","Встроенная sorted()"],e:"Ищем индекс m наименьшего элемента среди оставшихся – сортировка выбором."},
+{q:"Узнайте сортировку по фрагменту.",code:`while j >= 0 and a[j] > key:
+    a[j + 1] = a[j]
+    j = j - 1
+a[j + 1] = key`,a:["Вставками","Пузырьком","Выбором","Встроенная sorted()"],e:"Большие элементы сдвигаются, и key вставляется на своё место."},
+{q:"Коварная строка! Что выведет программа?",out:1,code:`a = [3, 1, 2]
+a = a.sort()
+print(a)`,a:["None","[1, 2, 3]","[3, 1, 2]","[]"],e:"sort() меняет список, но ничего не возвращает (None). Нужно писать просто a.sort()."},
+{q:"Этот фрагмент пузырька сортирует по возрастанию. Как получить сортировку по убыванию?",code:`if a[j] > a[j + 1]:
+    a[j], a[j + 1] = a[j + 1], a[j]`,a:["Заменить > на <","Заменить > на ==","Убрать цикл","Поменять a на b"],e:"Тогда соседи меняются, если левый меньше правого, и большие идут вперёд."},
+{q:"Сортируем пузырьком по возрастанию. Где после первого прохода точно окажется наибольший элемент?",a:["В конце списка","В начале списка","В середине списка","На прежнем месте"],e:"Наибольший элемент «всплывает», как пузырёк, до самого конца."}
+]}
+];
+/*END*/
+const PROG=`from turtle import *
+
+def vetka(d):
+    if d < 10:  # условие остановки
+        return
+    forward(d)
+    left(45)
+    vetka(d / 2)  # левая веточка
+    right(90)
+    vetka(d / 2)  # правая веточка
+    left(45)
+    vetka(d / 2)  # средняя веточка
+    backward(d)  # возвращаемся назад
+
+bgcolor("midnightblue")
+color("white")
+pensize(2)
+speed(0)
+
+for i in range(6):  # 6 лучей снежинки
+    vetka(120)
+    left(60)
+
+hideturtle()
+done()
+`;
+const $=s=>document.querySelector(s), main=$("#main"), KEY="snowflake_marathon";
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function hl(s){
+  const re=/(#.*)|("[^"\n]*"|'[^'\n]*')|\b(def)(\s+)(\w+)|\b(if|elif|else|for|while|in|return|and|or|not|from|import|break|continue|True|False|None)\b|\b(print|input|int|float|str|range|len|max|min|sorted)\b(?=\()/g;
+  let o="",p=0,m;
+  while(m=re.exec(s)){o+=esc(s.slice(p,m.index));p=re.lastIndex;
+    o+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:m[3]?`<span class="k">def</span>${m[4]}<span class="d">${m[5]}</span>`:m[6]?`<span class="k">${m[6]}</span>`:`<span class="b">${m[7]}</span>`}
+  return o+esc(s.slice(p));
+}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* три набора по 5 вопросов без повторов */
+function makeSets(c){
+  const Q=CATS[c].q, id=Q.map((_,i)=>i), sets=[id.filter(i=>Q[i].f),[],[]];
+  const rest=shuf(id.filter(i=>!Q[i].f&&!Q[i].j));
+  shuf(id.filter(i=>!Q[i].f&&Q[i].j)).forEach(i=>{const s=sets.slice().sort((x,y)=>x.filter(k=>Q[k].j).length-y.filter(k=>Q[k].j).length).find(x=>x.length<5);s.push(i)});
+  sets.forEach(s=>{while(s.length<5)s.push(rest.pop())});
+  return sets.map(shuf);
+}
+let S=null;
+function fresh(){return{start:0,cat:0,tr:0,i:0,ok:[],pick:null,order:null,view:"start",open:false,sets:CATS.map((_,c)=>makeSets(c)),stat:CATS.map(()=>[0,0])}}
+function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{S=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+if(!S||!S.sets)S=fresh();
+
+/* ===== украшения ===== */
+const FC=["#e5397f","#f2a900","#2fa85a","#2f7de0","#9a56e0","#f0672a"];
+function tree(x,y,k,lights){
+  let o=`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-8" y="-22" width="16" height="24" fill="#a9744a"/>`;
+  [[62,-20,-78],[49,-60,-112],[35,-96,-146]].forEach(([w,b,t],n)=>{o+=`<path d="M0 ${t}L${w} ${b}Q0 ${b+12} ${-w} ${b}Z" fill="${["#2f9e62","#38ad6d","#45bd7b"][n]}"/><path d="M0 ${t}L${w*.36} ${t+(b-t)*.36}Q${w*.18} ${t+(b-t)*.28} 0 ${t+(b-t)*.4}Q${-w*.18} ${t+(b-t)*.28} ${-w*.36} ${t+(b-t)*.36}Z" fill="#fff"/>`});
+  if(lights){[[-34,-28],[4,-24],[36,-29],[-20,-66],[20,-64],[0,-102]].forEach(([a,b],i)=>o+=`<circle cx="${a}" cy="${b}" r="7" fill="${FC[i]}"/><circle cx="${a-2}" cy="${b-2.5}" r="2" fill="#fff"/>`);
+    let p="";for(let i=0;i<10;i++){const R=i%2?6:14,g=i*Math.PI/5-Math.PI/2;p+=`${(R*Math.cos(g)).toFixed(1)},${(R*Math.sin(g)-148).toFixed(1)} `}o+=`<polygon points="${p}" fill="#f2b705"/>`}
+  return o+"</g>";
+}
+const gift=(x,y,w,h,a,b)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="3" fill="${a}"/><rect x="${w/2-4}" width="8" height="${h}" fill="${b}"/><path d="M${w/2} 0C${w/2-22} -18 ${w/2-20} 4 ${w/2} 0C${w/2+22} -18 ${w/2+20} 4 ${w/2} 0" fill="none" stroke="${b}" stroke-width="4"/></g>`;
+$("#scene").innerHTML=`<path d="M0 120Q250 60 560 115T1100 100T1400 110V190H0Z" fill="#e4f2ff"/>`+tree(60,160,1)+tree(150,172,.75,1)+tree(560,150,.6)+tree(640,162,.8,1)+tree(1240,165,.8,1)+tree(1345,162,1.05)+tree(950,152,.65)+`<path d="M0 155Q350 125 700 158T1400 150V190H0Z" fill="#fff"/>`;
+$("#garland").innerHTML=(()=>{let w="M0 2",b="";for(let x=0;x<1400;x+=140){w+=`Q${x+70} 30 ${x+140} 2`;[.18,.5,.82].forEach((t,i)=>{const X=x+140*t,Y=2*(1-t)*(1-t)+60*t*(1-t)+2*t*t,c=FC[(x/140*3+i)%6];b+=`<g class="l"><rect x="${X-3}" y="${Y-1}" width="6" height="5" fill="#5f7f70"/><ellipse cx="${X}" cy="${Y+11}" rx="6" ry="8" fill="${c}"/><ellipse cx="${X-2}" cy="${Y+8}" rx="1.6" ry="2.6" fill="#fff"/></g>`})}return`<path d="${w}" fill="none" stroke="#5f7f70" stroke-width="2"/>`+b})();
+$("#snow").innerHTML=Array.from({length:28},()=>`<i style="left:${Math.random()*100}%;font-size:${12+Math.random()*18}px;animation-duration:${11+Math.random()*12}s;animation-delay:-${Math.random()*22}s">❄\uFE0E</i>`).join("");
+const HERO=`<svg viewBox="-105 -170 210 190" aria-hidden="true">${tree(0,0,1,1)}${gift(-92,-28,40,30,"#e5397f","#ffe08a")}${gift(50,-36,44,38,"#2f7de0","#f2b705")}</svg>`;
+function confetti(n){for(let i=0;i<n;i++){const d=document.createElement("div");d.className="conf";d.style.cssText=`left:${Math.random()*100}%;background:${FC[i%6]};--x:${Math.random()*160-80}px;animation-delay:${Math.random()*.8}s`;document.body.append(d);setTimeout(()=>d.remove(),4000)}}
+
+/* снежинка: каждый луч - раздел */
+function ray(d,x,y,a){if(d<14)return"";const X=x+d*Math.cos(a),Y=y+d*Math.sin(a),q=Math.PI/4;
+  return`M${x.toFixed(1)} ${y.toFixed(1)}L${X.toFixed(1)} ${Y.toFixed(1)}`+ray(d/2,X,Y,a-q)+ray(d/2,X,Y,a+q)+ray(d/2,X,Y,a)}
+$("#flake").innerHTML=CATS.map((c,i)=>`<path class="lit" d="${ray(120,0,0,(i*60-90)*Math.PI/180)}" fill="none" stroke-width="4" stroke-linecap="round"/>`).join("");
+function side(){
+  document.querySelectorAll("#flake path").forEach((p,i)=>p.setAttribute("stroke",i<S.cat?CATS[i].c:"#cfdeec"));
+  $("#cats").innerHTML=CATS.map((c,i)=>{const now=i===S.cat&&S.view!=="start";
+    return`<li style="--c:${c.c}" class="${i<S.cat?"":now?"now":"lock"}"><span>${c.n}</span><span>${i<S.cat?"готово":now?"сейчас":"закрыто"}</span></li>`}).join("");
+  $("#reset").hidden=S.view==="start";
+  document.documentElement.style.setProperty("--cat",(CATS[S.cat]||CATS[0]).c);
+}
+function tick(){
+  const c=$("#clock");
+  if(!S.start){c.textContent="";$("#bar").hidden=true;return}
+  const left=MINUTES*60000-(Date.now()-S.start);
+  if(left<=0&&!S.open){S.open=true;save()}
+  c.textContent=S.open?"":`Снежинка откроется всем через ${Math.ceil(left/60000)} мин`;
+  $("#bar").hidden=!S.open||S.view==="prog";
+}
+function go(v){S.view=v;save();render()}
+function render(){side();tick();({start,quiz,result,prog}[S.view])();window.scrollTo(0,0)}
+
+function start(){
+  main.innerHTML=`<div class="hero"><div><h2>Шесть разделов – шесть лучей</h2>
+  <p>Вспомните Python и соберите снежинку. За каждый пройденный раздел загорается один луч. Когда снежинка собрана, откроется программа, которая рисует такую же в Python.</p>
+  <ul><li>В каждом разделе 5 коротких вопросов.</li><li>Чтобы зажечь луч, нужно <b>${NEED} верных ответа из 5</b>.</li><li>Не получилось – будут новые вопросы. Всего до ${TRIES} попыток, потом луч загорится в любом случае.</li><li>Оценок сегодня нет.</li></ul>
+  <p>Можно проходить самостоятельно или вдвоём – как вам удобнее.</p>
+  <button class="big" id="b">Начать марафон</button></div>${HERO}</div>`;
+  $("#b").onclick=()=>{S.start=Date.now();go("quiz")};
+}
+function cur(){return CATS[S.cat].q[S.sets[S.cat][S.tr][S.i]]}
+function quiz(){
+  const C=CATS[S.cat],Q=cur();
+  if(!S.order){S.order=shuf(Q.a.map((_,i)=>i));save()}
+  const done=S.pick!==null;
+  main.innerHTML=`<div class="top"><span class="tag">${C.n}</span><span>${S.tr?`Попытка ${S.tr+1} из ${TRIES}. `:""}Вопрос ${S.i+1} из 5</span><span class="dots" aria-hidden="true">${[0,1,2,3,4].map(k=>`<i class="${k<S.ok.length?(S.ok[k]?"ok":"no"):k===S.i?"cur":""}"></i>`).join("")}</span></div>
+  <p class="q">${esc(Q.q)}</p>${Q.code?`<pre>${hl(Q.code)}</pre>`:""}
+  <div class="opts ${Q.m||Q.out?"m":""}">${S.order.map(k=>`<button data-k="${k}" ${done?"disabled":""} class="${done?(k===0?"ok":k===S.pick?"no":""):""}">${esc(Q.a[k])}</button>`).join("")}</div>
+  ${done?`<div class="fb ${S.pick?"no":""}" role="status"><span><b>${S.pick?"Не совсем.":"Верно!"}</b> ${esc(Q.e)}</span><button class="big" id="b">Дальше</button></div>`:""}`;
+  if(done){const b=$("#b");b.onclick=next;b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}
+  else main.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+    S.pick=+b.dataset.k;const r=S.pick===0;S.ok.push(r);S.stat[S.cat][0]+=r;S.stat[S.cat][1]++;save();quiz()});
+}
+function next(){
+  S.pick=null;S.order=null;
+  if(S.i<4){S.i++;save();quiz();window.scrollTo(0,0);return}
+  go("result");
+}
+function result(){
+  const C=CATS[S.cat],n=S.ok.filter(Boolean).length,pass=n>=NEED,last=S.tr===TRIES-1,fin=S.cat===CATS.length-1;
+  if(pass||last){
+    document.querySelectorAll("#flake path")[S.cat].setAttribute("stroke",C.c);
+    confetti(35);
+    main.innerHTML=`<h2>Луч «${C.n}» загорелся!</h2><p>Верных ответов: ${n} из 5.</p>${pass?"":`<p>Эту тему полезно ещё раз посмотреть: ${C.r}.</p>`}<button class="big" id="b">${fin?"Открыть программу снежинки":"Следующий раздел: "+CATS[S.cat+1].n}</button>`;
+    $("#b").onclick=()=>{S.cat++;S.tr=0;S.i=0;S.ok=[];if(fin){S.open=true;confetti(110)}go(fin?"prog":"quiz")};
+  }else{
+    main.innerHTML=`<h2>Почти!</h2><p>Верных ответов: ${n} из 5, нужно ${NEED}. Сейчас будут новые вопросы по этой же теме.</p><button class="big" id="b">Новые вопросы</button>`;
+    $("#b").onclick=()=>{S.tr++;S.i=0;S.ok=[];go("quiz")};
+  }
+  $("#b").focus({preventScroll:true});
+}
+function summary(){
+  const r=S.stat.map((s,i)=>({i,p:s[1]?s[0]/s[1]:-1})).filter((x)=>x.p>=0&&x.i<S.cat);
+  if(!r.length)return"";
+  const mx=Math.max(...r.map(x=>x.p)),weak=r.filter(x=>x.p<.8).sort((a,b)=>a.p-b.p).slice(0,2);
+  const best=r.filter(x=>x.p===mx).map(x=>CATS[x.i].n.toLowerCase());
+  return`<p>${mx>=.6?`<b>Лучше всего получилось:</b> ${best.join(", ")}. `:""}${weak.length?`<b>Повторить до графов:</b> ${weak.map(x=>CATS[x.i].r).join("; ")}.`:""}</p>`;
+}
+function prog(){
+  const more=S.cat<CATS.length;
+  main.innerHTML=`<h2>${more?"Программа снежинки":"Снежинка собрана! С наступающим Новым годом!"}</h2>${summary()}
+  <div class="two"><div><div class="row" style="margin-top:0"><button class="big" id="copy">Скопировать программу</button><button class="sec" id="dl">Скачать snow.py</button></div><pre id="code">${hl(PROG)}</pre></div>
+  <div><h3 style="margin-top:0">Как запустить</h3><ol><li>Откройте IDLE, затем File → New File.</li><li>Вставьте программу: Ctrl + V.</li><li>Сохраните как <code>snow.py</code>. Имя <code>turtle.py</code> не подойдёт: будет ошибка.</li><li>Нажмите F5.</li></ol>
+  <h3>Создайте свою снежинку</h3><ul>
+  <li><b>Цвет:</b> поменяйте <code>"white"</code> на <code>"cyan"</code>, <code>"gold"</code>, <code>"pink"</code>.</li>
+  <li><b>Условие остановки:</b> вместо <code>d &lt; 10</code> попробуйте <code>d &lt; 30</code> и <code>d &lt; 60</code>. Что изменилось и почему?</li>
+  <li><b>Лучи:</b> <code>range(8)</code> и <code>left(45)</code> в последнем цикле. Сколько градусов нужно для 5 лучей?</li>
+  <li><b>Форма:</b> углы в функции 45, 90, 45 замените на 30, 60, 30.</li>
+  <li><b>Разноцветные лучи:</b> перед <code>vetka(120)</code> добавьте строку с таким же отступом:<br><code style="white-space:normal">color(["cyan", "gold", "pink"][i % 3])</code></li></ul>
+  <p>Чем меньше число в условии остановки, тем дольше рисование. Меньше 5 лучше не ставить.</p></div></div>
+  ${more?`<button class="sec" id="back">Вернуться к вопросам</button>`:""}`;
+  $("#copy").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(PROG);ok=true}catch(e){
+      const t=document.createElement("textarea");t.value=PROG;document.body.append(t);t.select();try{ok=document.execCommand("copy")}catch(e){}t.remove()}
+    $("#copy").textContent=ok?"Скопировано!":"Выделите текст и нажмите Ctrl + C"};
+  $("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([PROG],{type:"text/x-python;charset=utf-8"}));a.download="snow.py";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  if(more)$("#back").onclick=()=>go(S.ok.length===5&&S.pick===null?"result":"quiz");
+}
+$("#toProg").onclick=()=>go("prog");
+$("#reset").onclick=()=>{if(confirm("Начать марафон с самого начала?")){S=fresh();save();render()}};
+/* для учителя: Ctrl + Alt + S сразу открывает программу */
+addEventListener("keydown",e=>{if(e.ctrlKey&&e.altKey&&e.code==="KeyS"){e.preventDefault();if(!S.start)S.start=Date.now();S.open=true;go("prog")}});
+setInterval(tick,5000);
+render();
+</script>
+</body>
+</html>
