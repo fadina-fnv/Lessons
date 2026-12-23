@@ -2,6 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+/* GOOGLE_SHEET_URL: вставьте ссылку веб-приложения (…/exec) между кавычками */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwykZJ20AdgpA4h3o_l3xF5QgmXVnrBNLIHCBhe1sFMTVutVpmlYJqmKlviRCKtH615/exec";
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Марафон «Собери снежинку»</title>
 <style>
@@ -87,22 +91,43 @@ main.card{border-top:8px solid var(--cat)}
 h2{color:#b0125f}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.hero svg{max-width:150px;margin:auto}}
 @media(prefers-reduced-motion:reduce){#garland .l,#snow i{animation:none}#snow{display:none}.conf{display:none}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.who{text-align:center;font-weight:bold;overflow-wrap:anywhere;font-size:18px}
+.wrap{grid-template-columns:290px 1fr}
+.form{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.form label{display:flex;flex-direction:column;font-weight:bold;font-size:18px}
+.form input,.form select{font:inherit;font-weight:normal;font-size:20px;height:46px;border:2px solid #8aa4bf;border-radius:12px;padding:4px 12px;background:#fff;color:var(--ink)}
+.form input{width:290px}
+.form input:focus,.form select:focus{outline:3px solid #f2a900}
+.price{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.price span{border-radius:12px;padding:5px 12px;background:#eaf2fb}.price span:first-child{background:#ddf4e3}.price span:last-child{background:#fff1cc}
+#warn{color:#8a4b00;font-weight:bold;margin:0}
+.plus{font-size:40px;font-weight:bold;color:#1B7F3B;margin:6px 0}
+.total{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#fff4d6;border-radius:14px;padding:10px 18px;margin-bottom:14px}
+.total b.n{font-size:34px;color:#b0125f}
+#send{font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:24px}td,th{padding:8px 14px;text-align:left;border-bottom:2px solid #e3edf7}td:last-child,th:last-child{text-align:right;font-weight:bold}td{overflow-wrap:anywhere}
+tr.g1{background:#ffeaa8}tr.g2{background:#e9eef3}tr.g3{background:#fbdcc4}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <svg id="scene" viewBox="0 0 1400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="snow" aria-hidden="true"></div>
-<header><h1>Марафон «Собери снежинку»</h1><span id="clock"></span><button class="sec" id="reset" hidden>Начать сначала</button></header>
+<header><h1>Марафон «Собери снежинку»</h1><span id="clock"></span><button class="sec" id="lead" hidden>Лидеры</button><button class="sec" id="reset" hidden>Начать сначала</button></header>
 <svg id="garland" viewBox="0 0 1400 36" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
 <div id="bar" hidden><b>Программа снежинки открыта!</b><button class="big" id="toProg">Перейти к снежинке</button></div>
 <div class="wrap">
-<aside class="card"><svg id="flake" viewBox="-235 -215 470 430" role="img" aria-label="Снежинка: каждый пройденный раздел зажигает луч"></svg><ul class="cats" id="cats"></ul></aside>
+<aside class="card"><div class="pair"><svg id="flake" viewBox="-235 -215 470 430" role="img" aria-label="Снежинка: каждый пройденный раздел зажигает луч"></svg><svg id="score" viewBox="-80 -168 160 176" role="img"></svg></div><div class="who" id="who"></div><ul class="cats" id="cats"></ul></aside>
 <main class="card" id="main"></main>
 </div>
 <script>
 /* ===== НАСТРОЙКИ ===== */
-const MINUTES = 22;   // через сколько минут программа откроется всем
+const MINUTES = 25;   // через сколько минут программа откроется всем
 const NEED = 4;       // сколько верных ответов из 5 нужно
 const TRIES = 3;      // сколько попыток на раздел
+const PRICE = [10, 6, 3];  // баллы за верный ответ в 1, 2 и 3 попытке (засчитывается только последняя)
+const BONUS = 10;          // добавка, если с первой попытки верны все 5
+const CLASSES = ["10А", "10Б"];
 
 /* q вопрос, code программа, a ответы (первый верный), e пояснение,
    out:1 ответ - это вывод программы, inp ввод, f:1 всегда в первой попытке, j:1 праздничный */
@@ -413,7 +438,7 @@ for i in range(6):  # 6 лучей снежинки
 hideturtle()
 done()
 `;
-const $=s=>document.querySelector(s), main=$("#main"), KEY="snowflake_marathon";
+const $=s=>document.querySelector(s), main=$("#main"), KEY="snowflake_marathon_2", LINK=/^https:/.test(GOOGLE_SHEET_URL), MAX=6*(5*PRICE[0]+BONUS);
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function hl(s){
   const re=/(#.*)|("[^"\n]*"|'[^'\n]*')|\b(def)(\s+)(\w+)|\b(if|elif|else|for|while|in|return|and|or|not|from|import|break|continue|True|False|None)\b|\b(print|input|int|float|str|range|len|max|min|sorted)\b(?=\()/g;
@@ -432,7 +457,10 @@ function makeSets(c){
   return sets.map(shuf);
 }
 let S=null;
-function fresh(){return{start:0,cat:0,tr:0,i:0,ok:[],pick:null,order:null,view:"start",open:false,sets:CATS.map((_,c)=>makeSets(c)),stat:CATS.map(()=>[0,0])}}
+function fresh(){return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),nick:"",klass:"",pts:CATS.map(()=>null),end:0,sent:"",start:0,cat:0,tr:0,i:0,ok:[],pick:null,order:null,view:"start",open:false,sets:CATS.map((_,c)=>makeSets(c)),stat:CATS.map(()=>[0,0])}}
+const total=()=>S.pts.reduce((a,b)=>a+(b||0),0);
+function worth(n,t){return n*PRICE[t]+(t===0&&n===5?BONUS:0)}
+function ball(n){const a=n%10,b=n%100;return a===1&&b!==11?"балл":a>1&&a<5&&(b<12||b>14)?"балла":"баллов"}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{S=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
 if(!S||!S.sets)S=fresh();
@@ -459,9 +487,12 @@ function ray(d,x,y,a){if(d<14)return"";const X=x+d*Math.cos(a),Y=y+d*Math.sin(a)
 $("#flake").innerHTML=CATS.map((c,i)=>`<path class="lit" d="${ray(120,0,0,(i*60-90)*Math.PI/180)}" fill="none" stroke-width="4" stroke-linecap="round"/>`).join("");
 function side(){
   document.querySelectorAll("#flake path").forEach((p,i)=>p.setAttribute("stroke",i<S.cat?CATS[i].c:"#cfdeec"));
-  $("#cats").innerHTML=CATS.map((c,i)=>{const now=i===S.cat&&S.view!=="start";
+  $("#cats").innerHTML=CATS.map((c,i)=>{const now=i===S.cat&&S.view!=="start"&&S.view!=="board";
     return`<li style="--c:${c.c}" class="${i<S.cat?"":now?"now":"lock"}"><span>${c.n}</span><span>${i<S.cat?"готово":now?"сейчас":"закрыто"}</span></li>`}).join("");
-  $("#reset").hidden=S.view==="start";
+  $("#reset").hidden=S.view==="start"||S.view==="board"; $("#lead").hidden=!LINK||!["start","prog"].includes(S.view);
+  const T=total();$("#score").setAttribute("aria-label","Набрано баллов: "+T);
+  $("#score").innerHTML=tree(0,0,1,1)+`<rect x="-46" y="-78" width="92" height="46" rx="14" fill="#fff4c2" stroke="#f2b705" stroke-width="4"/><text x="0" y="-44" text-anchor="middle" font-size="36" font-weight="bold" fill="#b0125f">${T}</text>`;
+  $("#who").textContent=S.nick;
   document.documentElement.style.setProperty("--cat",(CATS[S.cat]||CATS[0]).c);
 }
 function tick(){
@@ -470,18 +501,22 @@ function tick(){
   const left=MINUTES*60000-(Date.now()-S.start);
   if(left<=0&&!S.open){S.open=true;save()}
   c.textContent=S.open?"":`Снежинка откроется всем через ${Math.ceil(left/60000)} мин`;
-  $("#bar").hidden=!S.open||S.view==="prog";
+  $("#bar").hidden=!S.open||S.view==="prog"||S.view==="board";
 }
 function go(v){S.view=v;save();render()}
-function render(){side();tick();({start,quiz,result,prog}[S.view])();window.scrollTo(0,0)}
+function render(){side();tick();({start,quiz,result,prog,board}[S.view])();window.scrollTo(0,0)}
 
 function start(){
   main.innerHTML=`<div class="hero"><div><h2>Шесть разделов – шесть лучей</h2>
-  <p>Вспомните Python и соберите снежинку. За каждый пройденный раздел загорается один луч. Когда снежинка собрана, откроется программа, которая рисует такую же в Python.</p>
-  <ul><li>В каждом разделе 5 коротких вопросов.</li><li>Чтобы зажечь луч, нужно <b>${NEED} верных ответа из 5</b>.</li><li>Не получилось – будут новые вопросы. Всего до ${TRIES} попыток, потом луч загорится в любом случае.</li><li>Оценок сегодня нет.</li></ul>
-  <p>Можно проходить самостоятельно или вдвоём – как вам удобнее.</p>
-  <button class="big" id="b">Начать марафон</button></div>${HERO}</div>`;
-  $("#b").onclick=()=>{S.start=Date.now();go("quiz")};
+  <p style="margin:8px 0">Вспомните Python и соберите снежинку. В каждом разделе 5 коротких вопросов. <b>${NEED} верных из 5</b> – и луч загорелся! Если не получилось, будут новые вопросы, всего до ${TRIES} попыток. Потом луч загорится в любом случае.</p>
+  <h3>Баллы за верный ответ</h3>
+  <div class="price"><span>1-я попытка: <b>${PRICE[0]}</b></span><span>2-я: <b>${PRICE[1]}</b></span><span>3-я: <b>${PRICE[2]}</b></span><span>Все 5 с первой попытки: <b>ещё +${BONUS}</b></span></div>
+  <p style="margin:8px 0">Засчитывается последняя попытка в разделе. Баллы – это игра, на оценки они не влияют. Играйте самостоятельно или вдвоём – как вам удобнее.</p></div>${HERO}</div>
+  <div class="form"><label>Ник или название команды<input id="nick" maxlength="20" autocomplete="off"></label><label>Класс<select id="klass"><option value="">Выберите</option>${CLASSES.map(c=>`<option>${c}</option>`).join("")}</select></label><button class="big" id="b">Начать марафон</button></div><p id="warn" role="status"></p>`;
+  $("#nick").onkeydown=e=>{if(e.key==="Enter")$("#b").click()};
+  $("#b").onclick=()=>{const n=$("#nick").value.trim(),k=$("#klass").value;
+    if(!n||!k){$("#warn").textContent=!n?"Придумайте ник или название команды.":"Выберите класс.";(!n?$("#nick"):$("#klass")).focus();return}
+    S.nick=n;S.klass=k;S.start=Date.now();go("quiz")};
 }
 function cur(){return CATS[S.cat].q[S.sets[S.cat][S.tr][S.i]]}
 function quiz(){
@@ -499,6 +534,8 @@ function quiz(){
 function next(){
   S.pick=null;S.order=null;
   if(S.i<4){S.i++;save();quiz();window.scrollTo(0,0);return}
+  const n=S.ok.filter(Boolean).length;
+  if(n>=NEED||S.tr===TRIES-1){S.pts[S.cat]=worth(n,S.tr);if(S.cat===CATS.length-1)S.end=Date.now()}
   go("result");
 }
 function result(){
@@ -506,10 +543,10 @@ function result(){
   if(pass||last){
     document.querySelectorAll("#flake path")[S.cat].setAttribute("stroke",C.c);
     confetti(35);
-    main.innerHTML=`<h2>Луч «${C.n}» загорелся!</h2><p>Верных ответов: ${n} из 5.</p>${pass?"":`<p>Эту тему полезно ещё раз посмотреть: ${C.r}.</p>`}<button class="big" id="b">${fin?"Открыть программу снежинки":"Следующий раздел: "+CATS[S.cat+1].n}</button>`;
+    main.innerHTML=`<h2>Луч «${C.n}» загорелся!</h2><p class="plus">+${worth(n,S.tr)} ${ball(worth(n,S.tr))}</p><p>Верных ответов: ${n} из 5${S.tr?`, по ${PRICE[S.tr]} за каждый`:n===5?`. Все с первой попытки – добавлено ещё ${BONUS}!`:""}${n===5&&!S.tr?"":"."}</p>${pass?"":`<p>Эту тему полезно ещё раз посмотреть: ${C.r}.</p>`}<button class="big" id="b">${fin?"Открыть программу снежинки":"Следующий раздел: "+CATS[S.cat+1].n}</button>`;
     $("#b").onclick=()=>{S.cat++;S.tr=0;S.i=0;S.ok=[];if(fin){S.open=true;confetti(110)}go(fin?"prog":"quiz")};
   }else{
-    main.innerHTML=`<h2>Почти!</h2><p>Верных ответов: ${n} из 5, нужно ${NEED}. Сейчас будут новые вопросы по этой же теме.</p><button class="big" id="b">Новые вопросы</button>`;
+    main.innerHTML=`<h2>Почти!</h2><p>Верных ответов: ${n} из 5, нужно ${NEED}. Сейчас будут новые вопросы по этой же теме, за верный ответ – ${PRICE[S.tr+1]} ${ball(PRICE[S.tr+1])}.</p><button class="big" id="b">Новые вопросы</button>`;
     $("#b").onclick=()=>{S.tr++;S.i=0;S.ok=[];go("quiz")};
   }
   $("#b").focus({preventScroll:true});
@@ -523,9 +560,9 @@ function summary(){
 }
 function prog(){
   const more=S.cat<CATS.length;
-  main.innerHTML=`<h2>${more?"Программа снежинки":"Снежинка собрана! С наступающим Новым годом!"}</h2>${summary()}
-  <div class="two"><div><div class="row" style="margin-top:0"><button class="big" id="copy">Скопировать программу</button><button class="sec" id="dl">Скачать snow.py</button></div><pre id="code">${hl(PROG)}</pre></div>
-  <div><h3 style="margin-top:0">Как запустить</h3><ol><li>Откройте IDLE, затем File → New File.</li><li>Вставьте программу: Ctrl + V.</li><li>Сохраните как <code>snow.py</code>. Имя <code>turtle.py</code> не подойдёт: будет ошибка.</li><li>Нажмите F5.</li></ol>
+  main.innerHTML=`<h2>${more?"Программа снежинки":"Снежинка собрана! С наступающим Новым годом!"}</h2>${S.nick?`<div class="total"><span>${esc(S.nick)}: <b class="n">${total()}</b> ${ball(total())} из ${MAX}</span><span id="send" role="status"></span></div>`:""}${summary()}
+  <div class="two"><div><div class="row" style="margin-top:0"><button class="big" id="copy">Скопировать программу</button></div><pre id="code">${hl(PROG)}</pre></div>
+  <div><h3 style="margin-top:0">Как запустить</h3><ol><li>Откройте IDLE, затем File → New File.</li><li>Вставьте программу: Ctrl + V.</li><li>Сохраните как <code>snow.py</code>.</li><li>Нажмите F5.</li></ol>
   <h3>Создайте свою снежинку</h3><ul>
   <li><b>Цвет:</b> поменяйте <code>"white"</code> на <code>"cyan"</code>, <code>"gold"</code>, <code>"pink"</code>.</li>
   <li><b>Условие остановки:</b> вместо <code>d &lt; 10</code> попробуйте <code>d &lt; 30</code> и <code>d &lt; 60</code>. Что изменилось и почему?</li>
@@ -534,16 +571,64 @@ function prog(){
   <li><b>Разноцветные лучи:</b> перед <code>vetka(120)</code> добавьте строку с таким же отступом:<br><code style="white-space:normal">color(["cyan", "gold", "pink"][i % 3])</code></li></ul>
   <p>Чем меньше число в условии остановки, тем дольше рисование. Меньше 5 лучше не ставить.</p></div></div>
   ${more?`<button class="sec" id="back">Вернуться к вопросам</button>`:""}`;
+  if(S.nick){showSend();submit()}
   $("#copy").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(PROG);ok=true}catch(e){
       const t=document.createElement("textarea");t.value=PROG;document.body.append(t);t.select();try{ok=document.execCommand("copy")}catch(e){}t.remove()}
     $("#copy").textContent=ok?"Скопировано!":"Выделите текст и нажмите Ctrl + C"};
-  $("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([PROG],{type:"text/x-python;charset=utf-8"}));a.download="snow.py";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   if(more)$("#back").onclick=()=>go(S.ok.length===5&&S.pick===null?"result":"quiz");
 }
 $("#toProg").onclick=()=>go("prog");
-$("#reset").onclick=()=>{if(confirm("Начать марафон с самого начала?")){S=fresh();save();render()}};
+$("#reset").onclick=()=>{if(confirm(LINK&&S.nick&&total()&&S.sent.split("/")[0]!==String(total())?"Результат ещё не сохранён в таблице. Всё равно начать сначала?":"Начать марафон с самого начала?")){S=fresh();state="";save();render()}};
+/* ===== отправка в Google-таблицу ===== */
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function post(o){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+  try{const r=await fetch(GOOGLE_SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:c.signal});return await r.json()}finally{clearTimeout(t)}
+}
+let busy=false,state="";
+function showSend(){
+  const e=$("#send");if(!e)return;
+  const done=S.sent===String(total())+"/"+S.pts.filter(x=>x!==null).length;
+  if(!LINK){e.textContent="Результат не отправлен: в файле не указана ссылка на таблицу.";return}
+  if(done){e.textContent="Результат сохранён в таблице.";return}
+  if(state==="fail"){e.innerHTML='Не удалось отправить, проверьте Wi-Fi. <button class="sec" id="again">Отправить ещё раз</button>';$("#again").onclick=submit;return}
+  e.textContent=state==="retry"?"Таблица занята, пробуем ещё раз…":"Отправляем результат…";
+}
+async function submit(){
+  const n=S.pts.filter(x=>x!==null).length,mark=total()+"/"+n;
+  if(busy||!LINK||!S.nick||!n||S.sent===mark)return;
+  busy=true;state="";showSend();
+  const me=S,o={id:S.id,nick:S.nick,klass:S.klass,total:total(),done:n,pts:S.pts,minutes:Math.round(((S.end||Date.now())-S.start)/6000)/10};
+  let ok=false;await pause(Math.random()*1500);
+  for(let i=0;i<5&&!ok;i++){
+    if(i){state="retry";showSend();await pause(i*2000+Math.random()*3000)}
+    try{ok=(await post(o)).ok===true}catch(e){}
+  }
+  busy=false;
+  if(me!==S)return;
+  if(ok){S.sent=mark;save()}else state="fail";
+  showSend();
+  if(ok&&S.pts.filter(x=>x!==null).length!==n)submit();
+}
+addEventListener("online",()=>{if(S.view==="prog")submit()});
+
+/* ===== таблица лидеров ===== */
+let timer=0;
+function board(){
+  main.innerHTML=`<div class="top"><h2 style="margin:0">Лидеры сегодняшнего марафона</h2><button class="sec" id="close">Назад</button></div><div id="list"><p>Загружаем…</p></div>`;
+  $("#close").onclick=()=>{clearInterval(timer);go(S.prev||"start")};
+  clearInterval(timer);timer=setInterval(load,15000);load();
+}
+async function load(){
+  let r=null;try{r=await post({action:"top"})}catch(e){}
+  const L=$("#list");if(!L)return;
+  if(!r||!r.ok){if(!L.querySelector("table"))L.innerHTML="<p>Не удалось загрузить. Попробуем ещё раз через несколько секунд.</p>";return}
+  L.innerHTML=r.top.length?`<table><tr><th>Место</th><th>Ник или команда</th><th>Класс</th><th>Баллы</th></tr>${r.top.map((x,i)=>`<tr class="g${i+1}"><td>${i+1}</td><td>${esc(x.nick)}</td><td>${esc(x.klass)}</td><td>${+x.total}</td></tr>`).join("")}</table>`:"<p>Пока никто не финишировал. Станьте первыми!</p>";
+}
+$("#lead").onclick=()=>{S.prev=S.view;go("board")};
+
 /* для учителя: Ctrl + Alt + S сразу открывает программу */
-addEventListener("keydown",e=>{if(e.ctrlKey&&e.altKey&&e.code==="KeyS"){e.preventDefault();if(!S.start)S.start=Date.now();S.open=true;go("prog")}});
+addEventListener("keydown",e=>{if(e.ctrlKey&&e.altKey&&e.code==="KeyS"){e.preventDefault();if(!S.start)S.start=Date.now();S.open=true;clearInterval(timer);go("prog")}});
 setInterval(tick,5000);
 render();
 </script>
