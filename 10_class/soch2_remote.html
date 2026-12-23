@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОЧ №2. Рекурсия и сортировки</title>
+<script>
+// ===== GOOGLE_SHEET_URL =====
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycby4lqGjJUczvKnbro9nTj2Tn3-ewpBsC6S3rzKtkxQvoEkWnRYTk2oel81wrkj6uJgT/exec';
+// ============================
+</script>
+<style>
+:root{--bg:#faf5f8;--card:#fff;--line:#e4d2de;--text:#231a33;--muted:#6b5470;--accent:#5c3a5c;--accent-l:#f4e8f0;--ok-l:#e5edf9;--bad-l:#fff1df;--pink:#c98fa8;--orange:#ffad4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;color:inherit}
+header{background:var(--accent-l);border-bottom:2px solid var(--line);padding:10px 20px}
+header h1{margin:0;font-size:27px;color:var(--accent)} header p{margin:2px 0 0;color:var(--muted);font-size:18px}
+.student{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.student label{font-weight:bold}
+.student input,.student select{font:inherit;padding:5px 9px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--text);opacity:1}
+.student input{width:300px;max-width:100%}
+.leavebadge{font-size:17px;color:var(--muted)}
+main{max-width:860px;margin:0 auto;padding:12px 16px 50px}
+section.page{display:none} section.page.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 14px}
+h2{color:var(--accent);margin:4px 0 10px;font-size:25px} h3{color:var(--accent);margin:4px 0 8px;font-size:22px}
+.key{background:#fff1df;border-left:5px solid var(--orange);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note{background:var(--accent-l);border-left:5px solid var(--pink);padding:8px 12px;border-radius:8px;margin:10px 0}
+code,.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+code{font-size:.88em;background:#f4e8f0;padding:0 4px;border-radius:4px}
+.k{color:#e07000}.b{color:#8a2be2}.s{color:#1c8a1c}.c{color:#b33}.fn{color:#0000ff}
+.btn{font:inherit;font-size:19px;padding:9px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent)} .btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.vcode{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;border:1px solid var(--line);border-radius:10px;background:#fffcfe;padding:6px 0;overflow-x:auto;margin:8px 0}
+.cl{white-space:pre;padding:2px 10px 2px 8px;line-height:1.5}
+.cl .ln{display:inline-block;width:2ch;color:#b9a5b5;margin-right:10px;text-align:right}
+button.cl{display:block;width:100%;text-align:left;font:inherit;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer;line-height:1.6}
+button.cl.sel{border-color:var(--accent);background:var(--accent-l)}
+.tmap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tm{font:inherit;font-size:19px;font-weight:bold;width:44px;height:44px;padding:0;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.tm.done{background:var(--accent-l);border-color:var(--pink)} .tm.cur{outline:3px solid var(--accent);outline-offset:1px}
+.tmap .btn{margin-left:auto}
+.tn{font-weight:bold;color:var(--accent);font-size:22px;margin-bottom:6px}
+.pts{display:inline-block;font-size:17px;padding:0 9px;border-radius:8px;background:var(--accent-l);margin-left:8px;font-weight:normal}
+.stepq{font-weight:bold;margin:12px 0 4px}
+.stepn{color:var(--muted);font-size:17px;margin-top:10px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.opts.line{flex-direction:row;flex-wrap:wrap}
+.opts.line .opt{min-width:62px;text-align:center}
+.opt{font:inherit;font-size:19px;text-align:left;padding:9px 13px;border:2px solid var(--line);background:#fff;border-radius:9px;cursor:pointer}
+.opt.sel{border-color:var(--accent);background:var(--accent-l);font-weight:bold}
+.opt.monoopt{font-family:"JetBrains Mono",Consolas,monospace;font-size:17px;white-space:pre-wrap}
+.stack{margin:10px 0;display:flex;flex-direction:column;gap:5px}
+.fr{border:2px solid var(--line);border-radius:9px;padding:6px 12px;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;background:#f7f0f4;color:var(--muted)}
+.fr.now{background:#fff3c4;border-color:#f0b400;color:var(--text);font-size:18px;font-weight:bold}
+.deck{display:flex;gap:6px;margin:12px 0;justify-content:center}
+.kc{flex:1 1 0;max-width:72px;min-width:0;height:74px;border-radius:10px;border:3px solid var(--pink);background:#ecd6e2;font:bold 25px "JetBrains Mono",Consolas,monospace;color:var(--accent);cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kc small{font-size:14px;font-weight:normal;color:var(--muted)}
+.kc.sel{border-color:var(--accent);background:#fff3c4} .kc.open{background:#fff;border-color:#f0b400}
+.stage{position:relative;height:150px;max-width:480px;margin:12px auto;border:1px solid var(--line);border-radius:12px;background:#fffcfe;overflow:hidden}
+.ac{position:absolute;top:66px;width:14%;height:62px;border-radius:10px;border:3px solid var(--pink);background:#fff;display:flex;align-items:center;justify-content:center;font:bold 23px "JetBrains Mono",Consolas,monospace;transition:left .4s,top .4s,background .15s}
+.ac.hl{background:#fff3c4;border-color:#f0b400} .ac.cov{background:#ecd6e2;color:var(--accent)}
+.warnline{color:#a35f00;font-weight:bold}
+.navbtns{display:flex;justify-content:space-between;gap:10px}
+.res{width:100%;border-collapse:collapse;font-size:19px} .res th,.res td{border:1px solid var(--line);padding:6px 10px;text-align:left} .res th{background:#f4e8f0} .res .cc{text-align:center;white-space:nowrap}
+.big{font-size:32px;font-weight:bold;color:var(--accent)}
+.sendmsg.okbox,.sendmsg.waitbox,.sendmsg.warnbox{padding:8px 12px;border-radius:8px;margin:8px 0}
+.okbox{background:var(--ok-l);color:#24497f}.waitbox{background:var(--accent-l);color:var(--accent)}.warnbox{background:var(--bad-l);color:#6e430c}
+.lbl{font-size:18px;color:var(--muted)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fff1df;color:#6e430c;border:2px solid var(--orange);border-radius:10px;padding:8px 16px;z-index:50;display:none;width:max-content;max-width:92vw}
+.modal{position:fixed;inset:0;background:rgba(92,58,92,.25);display:none;align-items:center;justify-content:center;z-index:40;padding:12px}
+.modal .box{background:#fff;border-radius:14px;padding:18px 20px;max-width:560px;border:2px solid var(--line)}
+@media(max-width:600px){
+ body{font-size:19px} header{padding:8px 12px} header h1{font-size:23px} header p{font-size:17px} .student{padding:8px 12px} .student input{width:100%}
+ main{padding:8px 8px 40px} .card{padding:12px} .vcode{font-size:12.3px} .cl{padding:2px 6px 2px 4px} .cl .ln{margin-right:6px} button.cl{line-height:2}
+ .opt.monoopt{font-size:15.5px} .fr{font-size:14.5px}.fr.now{font-size:16px} .tm{width:40px;height:40px} .tmap .btn{margin-left:0;width:100%} .navbtns .btn{padding:9px 10px}
+}
+</style>
+</head>
+<body>
+<header><h1>СОЧ №2. Рекурсия и сортировки</h1><p>10 заданий, 20 баллов</p></header>
+<div class="student">
+  <label for="fio">Фамилия, имя:</label><input id="fio" type="text" autocomplete="off" spellcheck="false">
+  <label for="klass">Класс:</label><select id="klass"><option value="">—</option><option>10А</option><option>10Б</option></select>
+  <span class="leavebadge" id="leavebadge"></span>
+</div>
+<main>
+<section class="page show" id="p-start"><div class="card">
+  <h2>Перед началом</h2>
+  <p>Введите вверху фамилию и имя полностью, выберите класс.</p>
+  <ul>
+    <li><b>10 заданий, 20 баллов:</b> рекурсия — 10 баллов (задания 1–4), сортировки — 10 баллов (задания 5–10). Время — до 40 минут.</li>
+    <li>Задания можно выполнять в любом порядке: номера — вверху. Баллы указаны у каждого задания.</li>
+    <li><b>Задания 1, 4–8 выполняются по шагам.</b> Выберите ответ и нажмите «Подтвердить»: после этого откроется следующий шаг, а вернуться к предыдущему нельзя. Баллы ставятся за части задания, поэтому одна ошибка не обнуляет всё.</li>
+    <li>В заданиях 2, 3, 9, 10 ответ можно менять до конца работы.</li>
+    <li>Для записей приготовьте листок и ручку. Python и подсказки использовать нельзя.</li>
+  </ul>
+  <div class="key"><b>Не уходите со страницы.</b> Каждый выход из окна, его длительность и время на каждое задание передаются учителю. На телефоне включите режим «Не беспокоить». Выполнить работу можно один раз.</div>
+  <div class="row"><button class="btn" id="startBtn">Начать работу</button></div><div class="sendmsg" id="startmsg"></div>
+</div></section>
+<section class="page" id="p-test"><div class="tmap" id="tmap"></div><div class="card" id="taskbox"></div>
+  <div class="navbtns"><button class="btn sec" id="prevBtn">◀ Предыдущее</button><button class="btn sec" id="nextBtn">Следующее ▶</button></div></section>
+<section class="page" id="p-res"><div class="card" id="resbox"></div></section>
+</main>
+<div class="toast" id="toast"></div><div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+
+<script>
+/* ================= Общие функции ================= */
+const KEY='soch2_remote_state_v1';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[rnd(0,arr.length-1)];
+const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const uniq=a=>[...new Set(a)];
+const fmt=a=>'['+a.join(', ')+']';
+const pyList=a=>'['+a.map(x=>typeof x==='string'?"'"+x+"'":x).join(', ')+']';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const q=s=>'"'+s+'"';
+const norm=s=>String(s).replace(/\s+/g,'').replace(/"/g,"'");
+function randDistinct(n,max=30){const s=new Set();while(s.size<n)s.add(rnd(1,max));return [...s];}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const tstr=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());};
+
+/* Подсветка Python в стиле IDLE */
+const KW=['for','in','if','else','elif','while','and','or','not','def','return','True','False','None'];
+const BI=['range','len','print','sorted','min','max','input','int','str','list','map'];
+function hl(code){
+  const re=/(#[^\n]*)|('[^'\n]*'|"[^"\n]*")|([A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g;
+  let out='',afterDef=false;
+  code.replace(re,(m,c,s,w,o)=>{
+    if(c){out+='<span class="c">'+esc(c)+'</span>';afterDef=false;}
+    else if(s){out+='<span class="s">'+esc(s)+'</span>';afterDef=false;}
+    else if(w){
+      if(KW.includes(w)){out+='<span class="k">'+w+'</span>';afterDef=(w==='def');}
+      else if(afterDef){out+='<span class="fn">'+w+'</span>';afterDef=false;}
+      else if(BI.includes(w)) out+='<span class="b">'+w+'</span>';
+      else out+=w;
+    } else { out+=esc(o); if(o.trim()) afterDef=false; }
+    return m;
+  });
+  return out;
+}
+function codeBox(lines){
+  return '<div class="vcode">'+lines.map((l,k)=>'<div class="cl"><span class="ln">'+(k+1)+'</span>'+hl(l)+'</div>').join('')+'</div>';
+}
+/* ================= Задание 2. Понятия рекурсии ================= */
+const RECQ=[
+ {q:'Что такое базовый случай (условие остановки) в рекурсивной функции?',o:['Условие, при котором функция сразу возвращает ответ, не вызывая саму себя','Первый вызов функции из основной программы','Строка, в которой функция вызывает саму себя','Самое большое значение аргумента'],e:'Базовый случай — условие остановки: функция возвращает готовый ответ и больше не вызывает себя.'},
+ {q:'Что произойдёт, если в рекурсивной функции нет базового случая?',o:['Функция будет вызывать себя снова и снова, пока Python не остановит программу с ошибкой RecursionError','Функция вернёт 0','Функция выполнится только один раз','Python сам добавит условие остановки'],e:'Без базового случая вызовы не заканчиваются. Python ограничивает глубину (около 1000 вызовов) и останавливает программу ошибкой RecursionError.'},
+ {q:'Чем рекурсивное решение отличается от итеративного?',o:['В рекурсивном решении функция вызывает саму себя, а в итеративном повторение выполняет цикл for или while','Рекурсивное решение всегда работает быстрее','Итеративное решение не может обрабатывать строки','В рекурсивном решении нельзя использовать if'],e:'Рекурсия: функция вызывает саму себя. Итерация: повторение выполняет цикл for или while.'},
+ {q:'Сумму чисел от 1 до n написали рекурсией и циклом. При n = 100000 рекурсивная функция завершилась ошибкой RecursionError, а программа с циклом сработала. Почему?',o:['Число вложенных вызовов функции ограничено (около 1000), а цикл не создаёт новых вызовов','В программе с циклом нет базового случая','Рекурсия не умеет складывать большие числа','Цикл работает только при больших n'],e:'Каждый рекурсивный вызов ждёт ответа следующего, и их число ограничено (около 1000). Цикл новых вызовов не создаёт.'},
+ {q:'Что такое рекурсивный шаг?',o:['Вызов функцией самой себя с изменённым аргументом, который приближает к базовому случаю','Условие остановки рекурсии','Вывод результата на экран','Объявление функции с помощью def'],e:'Рекурсивный шаг — вызов функции с изменённым аргументом (например, s[1:] или n − 1), который приближает к базовому случаю.'}
+];
+function mkMC(qHtml,opts,mono,max,e){
+  const o=shuffle(uniq(opts.map(String)).map((t,i)=>({t,ok:i===0})));
+  return {type:'mc',max,q:qHtml,opts:o.map(x=>esc(x.t)),ans:o.findIndex(x=>x.ok),mono:!!mono,e:e||''};
+}
+/* ================= Сортировки: код и общие данные ================= */
+const ALG=['bubble','selection','insertion'];
+const ALG_NAME={bubble:'Пузырьковая сортировка',selection:'Сортировка выбором',insertion:'Сортировка вставками'};
+const SRC={
+bubble:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(n - 1):','    for j in range(n - 1 - i):','        if a[j] > a[j + 1]:','            a[j], a[j + 1] = a[j + 1], a[j]','print(a)'],
+selection:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(n - 1):','    min_i = i','    for j in range(i + 1, n):','        if a[j] < a[min_i]:','            min_i = j','    if min_i != i:','        a[i], a[min_i] = a[min_i], a[i]','print(a)'],
+insertion:['a = [5, 3, 8, 1, 4]','n = len(a)','for i in range(1, n):','    key = a[i]','    j = i - 1','    while j >= 0 and a[j] > key:','        a[j + 1] = a[j]','        j -= 1','    a[j + 1] = key','print(a)']
+};
+const LISTN=['nums','b','arr','marks','data','lst'], MINN=['imin','m','idx','pos'], KEYN=['x','cur','tmp','val'];
+function mkNames(minPool){return {a:pick(LISTN),min_i:pick(minPool||MINN),key:pick(KEYN)};}
+function ren(s,nm){return String(s).replace(/\b(a|min_i|key)\b/g,w=>nm[w]);}
+function runAlg(alg,arr){
+  const a=arr.slice(),n=a.length,st=[];
+  if(alg==='bubble'){for(let i=0;i<n-1;i++){for(let j=0;j<n-1-i;j++) if(a[j]>a[j+1]) [a[j],a[j+1]]=[a[j+1],a[j]]; st.push(a.slice());}}
+  else if(alg==='selection'){for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++) if(a[j]<a[m]) m=j; if(m!==i)[a[i],a[m]]=[a[m],a[i]]; st.push(a.slice());}}
+  else {for(let i=1;i<n;i++){const key=a[i];let j=i-1;while(j>=0&&a[j]>key){a[j+1]=a[j];j--;}a[j+1]=key;st.push(a.slice());}}
+  return st;
+}
+/* Задание 6. Эффективность */
+const EFFQ=[
+ {q:'Список стоит в обратном порядке (это худший случай: перестановок нужно больше всего). Какой алгоритм сделает меньше всего перестановок?',o:['Сортировка выбором','Пузырьковая сортировка','Сортировка вставками','Все делают одинаково'],e:'Выбор делает не больше одного обмена за проход, а пузырёк и вставки — по обмену на каждую неправильную пару.'},
+ {q:'Какой алгоритм быстрее всего (за меньшее число сравнений) отсортирует почти отсортированный список?',o:['Сортировка вставками','Сортировка выбором','Пузырьковая сортировка (без досрочной остановки)','Все одинаково'],e:'Во вставках каждый элемент почти сразу оказывается на месте — нужно одно-два сравнения. Пузырёк и выбор сравнивают все пары всегда.'},
+ {q:'Список уже отсортирован. Сколько перестановок сделают пузырьковая сортировка, сортировка выбором и вставками?',o:['Ни одной — все три алгоритма','По одной на каждый проход','Только сортировка выбором сделает перестановки','Столько же, сколько сравнений'],e:'Перестановка нужна, только если числа стоят не по порядку. В отсортированном списке таких нет.'},
+ {q:'На каком списке пузырьковая сортировка и сортировка вставками сделают больше всего перестановок?',o:['Список в обратном порядке','Уже отсортированный список','Почти отсортированный список','Список из двух элементов'],e:'В обратном порядке каждое число стоит не на своём месте — это худший случай.'},
+ {q:'Почему эффективность алгоритмов сравнивают по числу сравнений и перестановок, а не по секундам?',o:['Время в секундах зависит от компьютера, а число действий — нет','Секунды нельзя измерить','Сравнения важнее перестановок','Так быстрее писать программу'],e:'На разных компьютерах время разное, а число сравнений и перестановок одинаковое.'},
+ {q:'Сколько обменов делает сортировка выбором за один проход?',o:['Не больше одного','Столько же, сколько сравнений','Ровно два','Каждый раз, когда находит число меньше'],e:'За проход находится один минимум и делается не больше одного обмена.'},
+ {q:'По каким двум показателям в нашем модуле сравнивали эффективность сортировок?',o:['Число сравнений и число перестановок','Длина программы и число строк','Число переменных и число циклов','Размер чисел в списке и их сумма'],e:'Эффективность сравнивали по числу сравнений и числу перестановок (счётчики в визуализаторе).'}
+];
+function genEff(){ const e=pick(EFFQ); return mkMC(esc(e.q),e.o,false,1,e.e); }
+/* Задание 8. sorted() и .sort() */
+function distinct3(){let a;do{a=randDistinct(3,9);}while(a.join()===a.slice().sort((x,y)=>x-y).join()||a.join()===a.slice().sort((x,y)=>y-x).join());return a;}
+function genBuiltin(){
+  const t=rnd(0,4);
+  if(t===0){const a=distinct3(),s=a.slice().sort((x,y)=>x-y);
+    return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'b = sorted(a)','print(a, b)']),[pyList(a)+' '+pyList(s),pyList(s)+' '+pyList(s),pyList(a)+' '+pyList(a),pyList(s)+' None'],true,1,'sorted() создаёт новый отсортированный список b, а список a не меняется.');}
+  if(t===1){const a=distinct3(),s=a.slice().sort((x,y)=>x-y);
+    return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'a.sort()','print(a)']),[pyList(s),pyList(a),pyList(s.slice().reverse()),'None'],true,1,'Метод .sort() сортирует сам список a.');}
+  if(t===2){const a=distinct3();
+    return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'print(a.sort())']),['None',pyList(a.slice().sort((x,y)=>x-y)),pyList(a),'Ошибка'],true,1,'.sort() сортирует список, но ничего не возвращает — выводится None.');}
+  if(t===3){const a=distinct3(),d=a.slice().sort((x,y)=>y-x);
+    return mkMC('Что выведет программа?'+codeBox(['print(sorted('+pyList(a)+', reverse=True))']),uniq([pyList(d),pyList(d.slice().reverse()),pyList(a),'Ошибка']),true,1,'reverse=True — сортировка по убыванию.');}
+  const a=randDistinct(5,9), b=a.slice(0,2).concat(a.slice(2).sort((x,y)=>x-y));
+  if(b.join()===a.join()) return genBuiltin();
+  return mkMC('Что выведет программа?'+codeBox(['a = '+pyList(a),'a[2:] = sorted(a[2:])','print(a)']),uniq([pyList(b),pyList(a.slice().sort((x,y)=>x-y)),pyList(a.slice(2).sort((x,y)=>x-y)),pyList(a)]),true,1,'Сортируется только срез с индекса 2, первые два элемента остаются на месте.');
+}
+
+/* ================= Задание 1. Трассировка по шагам: 4 вызова ================= */
+function genTrace(){
+  const kind=pick(['count','pow','digits','sum','sd']), f=pick(['f','g','h','t']);
+  let code,fr=[],title;
+  const F=x=>f+'('+x+')';
+  if(kind==='count'){
+    const w=pick(['око','дед','кот','мим','код','бит','лес','шаш','сон','тест'.slice(0,3),'файл'.slice(0,3),'чат','байт'.slice(0,3)]), l=pick([...w]);
+    code=['def '+f+'(s):','    if s == "":','        return 0','    if s[0] == "'+l+'":','        return 1 + '+f+'(s[1:])','    return '+f+'(s[1:])','','print('+F(q(w))+')'];
+    for(let i=0;i<=3;i++){const s=w.slice(i),n=w.slice(i+1);
+      if(!s) fr.push({call:F('""'),ret:'0',opts:['0','1',F('""'),'1 + '+F('""')],base:0});
+      else {const y=s[0]===l; fr.push({call:F(q(s)),ret:(y?'1 + ':'')+F(q(n)),opts:['1 + '+F(q(n)),F(q(n)),'1 + '+F(q(s)),'0'],op:'+',k:y?1:0});}}
+  } else if(kind==='pow'){
+    const a=pick([2,3,4,5]);
+    code=['def '+f+'(a, n):','    if n == 0:','        return 1','    return a * '+f+'(a, n - 1)','','print('+F(a+', 3')+')'];
+    for(let n=3;n>=0;n--) fr.push(n?{call:F(a+', '+n),ret:a+' * '+F(a+', '+(n-1)),opts:[a+' * '+F(a+', '+(n-1)),a+' * '+F(a+', '+n),F(a+', '+(n-1)),'1'],op:'*',k:a}
+      :{call:F(a+', 0'),ret:'1',opts:['1','0',a+' * '+F(a+', 0'),a+' * '+F(a+', -1')],base:1});
+  } else if(kind==='sum'){
+    const s=pick([3,4,5]), st=s; // f(n) = n + f(n-1), остановка при n == m
+    const m=st-3;
+    code=['def '+f+'(n):','    if n == '+m+':','        return '+(m+1),'    return n + '+f+'(n - 1)','','print('+F(st)+')'];
+    for(let n=st;n>=m;n--) fr.push(n>m?{call:F(n),ret:n+' + '+F(n-1),opts:[n+' + '+F(n-1),n+' + '+F(n),F(n-1),String(m+1)],op:'+',k:n}
+      :{call:F(m),ret:String(m+1),opts:[String(m+1),String(m),m+' + '+F(m-1),m+' + '+F(m)],base:m+1});
+  } else {
+    let n; do{n=rnd(1123,9786);}while(new Set(String(n)).size<4||String(n).includes('0'));
+    const sd=kind==='sd';
+    code=['def '+f+'(n):','    if n < 10:','        return '+(sd?'n':'1'),'    return '+(sd?'n % 10':'1')+' + '+f+'(n // 10)','','print('+F(n)+')'];
+    for(let x=n;;x=Math.floor(x/10)){ const nx=Math.floor(x/10),d=x%10,k=sd?d:1;
+      if(x<10){fr.push({call:F(x),ret:String(sd?x:1),opts:uniq([String(sd?x:1),'0',(sd?x:1)+' + '+F(0),(sd?x:1)+' + '+F(x)]),base:sd?x:1});break;}
+      fr.push({call:F(x),ret:k+' + '+F(nx),opts:uniq([k+' + '+F(nx),k+' + '+F(d),F(nx),k+' + '+F(x)]),op:'+',k}); }
+  }
+  fr.forEach(x=>x.opts=shuffle(uniq(x.opts)));
+  return {type:'steps',kind:'trace',max:4,code,fr};
+}
+const isNum=s=>/^\d+$/.test(String(s));
+const applyOp=(x,p)=>x.op==='*'?x.k*p:x.k+p;
+function prevVal(t,v,r){ // значение, которое по ответам ученика вернул вызов ниже
+  if(r===2) return isNum(v[3])?+v[3]:t.fr[3].base;
+  return +v[4+(2-(r+1))];
+}
+const traceTrue=t=>{let x=t.fr[3].base;const o=[];for(let r=2;r>=0;r--){x=applyOp(t.fr[r],x);o[r]=x;}return o;};
+function viewTrace(t,v){
+  const n=v.length, code=codeBox(t.code);
+  if(n<4){
+    const st=t.fr.slice(0,n).map((x,i)=>'<div class="fr">вызов '+(i+1)+': '+esc(x.call)+' — ждёт</div>').join('');
+    return {head:code+'<div class="stack">'+st+'<div class="fr now">вызов '+(n+1)+': '+esc(t.fr[n].call)+'</div></div>',
+      ph:'↓ Спуск',q:'Что вернёт вызов '+t.fr[n].call+'?',opts:t.fr[n].opts,mono:true};
+  }
+  if(n<7){
+    const r=6-n, x=t.fr[r], p=prevVal(t,v,r), c=applyOp(x,p), w=x.op==='*'?x.k+p:x.k*p;
+    const o=uniq([c,p,w,traceTrue(t)[r],c+1,Math.max(0,c-1),c+2]).slice(0,5).sort((a,b)=>a-b).map(String);
+    const st=t.fr.slice(0,r).map((y,i)=>'<div class="fr">вызов '+(i+1)+': '+esc(y.call)+' — ждёт</div>').join('');
+    return {head:code+'<div class="stack">'+st+'<div class="fr now">вызов '+(r+1)+': '+esc(x.call)+' = '+esc(x.ret)+'</div><div class="fr">вызов '+(r+2)+': '+esc(t.fr[r+1].call)+' вернул '+p+'</div></div>',
+      ph:'↑ Подъём',q:r?'Какое значение получилось у вызова '+x.call+'?':'Какое число выведет программа?',opts:o,mono:true,line:true};
+  }
+  return null;
+}
+function scoreTrace(t,v){
+  const a=[0,1,2].every(i=>v[i]===t.fr[i].ret), b=v[3]===t.fr[3].ret;
+  const c=v.length>=6&&[2,1].every(r=>+v[6-r]===applyOp(t.fr[r],prevVal(t,v,r)));
+  return [a,b,c,v.length>=7&&+v[6]===traceTrue(t)[0]];
+}
+
+/* ================= Задание 3. Чтение рекурсивного кода ================= */
+function genRecCode(skip){
+  const kind=pick(['digits','sd'].includes(skip)?[0,1]:[0,1,2]), f=pick(['r','p','u']);
+  if(kind===0){
+    const w=pick(['байт','порт','диск','клик','файл','сеть']), rev=[...w].reverse().join('');
+    return mkMC('Что выведет программа?'+codeBox(['def '+f+'(s):','    if s == "":','        return ""','    return '+f+'(s[1:]) + s[0]','','print('+f+'("'+w+'"))']),uniq([rev,w,w.slice(1)+w[0],w.slice(1)]),true,1);
+  }
+  if(kind===1){
+    const w=pick(['пиксель','сервер','курсор','массив','символ']), k=pick([2,3]);
+    return mkMC('Функцию вызвали так: <code>'+f+'("'+w+'")</code>. На каждом шаге она вызывает <code>'+f+'(s[1:])</code>. С каким аргументом будет вызов номер '+(k+1)+' (первый вызов — номер 1)?',
+      [w.slice(k),w.slice(k-1),w.slice(k+1),w.slice(0,-k)].map(q),true,1);
+  }
+  const n=pick([312,2026,8080,587,45812,19045]), len=String(n).length;
+  return mkMC('Сколько раз будет вызвана функция <code>'+f+'</code> (вместе с первым вызовом)?'+codeBox(['def '+f+'(n):','    if n < 10:','        return 1','    return 1 + '+f+'(n // 10)','','print('+f+'('+n+'))']),[len,len+1,len-1,1].map(String),true,1);
+}
+
+/* ================= Задание 4. Функция по строкам (вместо задачи 1) ================= */
+const CNT=[['цифр','isdigit'],['заглавных букв','isupper'],['пробелов',' '],['точек','.'],['букв «е»','е'],['знаков «+»','+'],['букв «а»','а'],['запятых',',']];
+function genBuild(){
+  const [what,ch]=pick(CNT), m=ch.startsWith('is'), f=pick(['count','cnt','kol']);
+  const c=x=>m?'    if '+x+'.'+ch+'():':'    if '+x+' == "'+ch+'":';
+  const S=[
+    ['Строка 2. Условие остановки',['    if s == "":','    if s == " ":','    if s[0] == "":','    if s == 0:']],
+    ['Строка 3. Что вернуть при остановке',['        return 0','        return 1','        return ""','        return '+f+'(s)']],
+    ['Строка 4. Проверка символа',[c('s[0]'),c('s'),c('s[1]'),c('s[1:]')]],
+    ['Строка 5. Если символ подходит',['        return 1 + '+f+'(s[1:])','        return '+f+'(s[1:])','        return 1 + '+f+'(s)','        return 1 + s[1:]']],
+    ['Строка 6. Если символ не подходит',['    return '+f+'(s[1:])','    return 1 + '+f+'(s[1:])','    return 0','    return '+f+'(s)']]];
+  return {type:'steps',kind:'build',max:4,what,f,st:S.map(([h,o])=>({h,ok:o[0],opts:shuffle(o)}))};
+}
+function viewBuild(t,v){
+  const n=v.length; if(n>=5) return null;
+  return {head:'<div>Соберите рекурсивную функцию <code>'+t.f+'(s)</code>, которая возвращает количество <b>'+t.what+'</b> в строке <code>s</code>.</div>'+codeBox(['def '+t.f+'(s):',...v,'    ...']),
+    q:t.st[n].h,opts:t.st[n].opts,mono:true};
+}
+const scoreBuild=(t,v)=>{const o=t.st.map((s,i)=>v[i]===s.ok);return [o[0]&&o[1],o[2],o[3],o[4]];};
+
+/* ================= Сортировки в двух направлениях ================= */
+const DIRN={asc:'по возрастанию',desc:'по убыванию'};
+const runDir=(alg,arr,d)=>d==='asc'?runAlg(alg,arr):runAlg(alg,arr.map(x=>-x)).map(r=>r.map(x=>-x));
+const SIGN={bubble:4,selection:5,insertion:5};
+function srcDir(alg,arr,d,nm){
+  const l=SRC[alg].slice();
+  if(d==='desc') l[SIGN[alg]]={bubble:'        if a[j] < a[j + 1]:',selection:'        if a[j] > a[min_i]:',insertion:'    while j >= 0 and a[j] < key:'}[alg];
+  const o=l.map(x=>ren(x,nm)); o[0]=nm.a+' = '+(arr?fmt(arr):'[...]'); return o;
+}
+const shortNames=()=>({a:pick(['b','d','x']),min_i:pick(['m','p','k']),key:pick(['t','v','c'])});
+
+/* ================= Задание 5. Проход пузырька вручную, карточки закрыты ================= */
+function genHand(){
+  const pass=pick([1,2]), n=pass===1?5:6, d=pick(['asc','desc']); let arr,sw,good;
+  do{ arr=randDistinct(n,60); if(pass===2) arr=runDir('bubble',arr,d)[0];
+    const a=arr.slice(); sw=0; for(let j=0;j<n-pass;j++) if(d==='asc'?a[j]>a[j+1]:a[j]<a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];sw++;}
+    good=sw===2; }while(!good);
+  return {type:'hand',max:2,pass,n,d,arr,code:srcDir('bubble',null,d,shortNames())};
+}
+const handNeed=t=>[...Array(t.n-t.pass).keys()];
+function scoreHand(t,a){ const L=(a&&a.log)||[], need=handNeed(t);
+  return [L.length===need.length&&need.every((j,k)=>L[k].p[0]===j&&L[k].p[1]===j+1), L.length>=need.length&&L.every(x=>x.sw===(t.d==='asc'?x.x>x.y:x.x<x.y))]; }
+
+/* ================= Задание 6. Алгоритм по анимации (первые два прохода) ================= */
+function animFrames(alg,arr,d){
+  const n=arr.length, id=[...Array(n).keys()], F=[], less=(x,y)=>d==='asc'?arr[x]<arr[y]:arr[x]>arr[y];
+  const snap=(hl,up)=>{const pos=[];id.forEach((c,x)=>{if(c!=null)pos[c]=x;}); if(up) pos[up.c]=up.x; F.push({pos,hl:hl||[],up:up?up.c:null});};
+  snap();
+  if(alg==='bubble') for(let i=0;i<2;i++) for(let j=0;j<n-1-i;j++){ snap([id[j],id[j+1]]); if(less(id[j+1],id[j])){[id[j],id[j+1]]=[id[j+1],id[j]];snap([id[j],id[j+1]]);} }
+  if(alg==='selection') for(let i=0;i<2;i++){ let m=i; for(let j=i+1;j<n;j++){ snap([id[m],id[j]]); if(less(id[j],id[m])) m=j; } if(m!==i){const x=id[i],y=id[m];[id[i],id[m]]=[y,x];snap([x,y]);} snap(); }
+  if(alg==='insertion') for(let i=1;i<=2;i++){ const c=id[i]; id[i]=null; let j=i-1; snap([c],{c,x:i}); while(j>=0){ snap([c,id[j]],{c,x:j+1}); if(!less(c,id[j])) break; id[j+1]=id[j]; id[j]=null; snap([c],{c,x:j}); j--; } id[j+1]=c; snap([c]); }
+  snap(); return F;
+}
+function genAnim(){
+  const alg=pick(ALG), d=pick(['asc','desc']); let arr,ok;
+  do{ arr=randDistinct(6); const k=[]; ALG.forEach(a=>['asc','desc'].forEach(e=>k.push(runDir(a,arr,e)[1].join())));
+    ok=new Set(k).size===6 && runDir('insertion',arr,d)[1].join()!==runDir('insertion',arr,d)[0].join(); }while(!ok);
+  return {type:'steps',kind:'anim',max:2,alg,d,arr};
+}
+function viewAnim(t,v){
+  const head='<div>Посмотрите, как программа выполняет <b>первые два прохода</b> сортировки. Жёлтым выделены числа, с которыми она сейчас работает. Показ можно повторять.</div><div class="stage" id="stage"></div><div class="row" style="justify-content:center"><button class="btn sec" id="playBtn">▶ Показать</button></div>';
+  if(v.length===0) return {head,q:'Какой это алгоритм?',opts:ALG.map(a=>ALG_NAME[a])};
+  if(v.length===1) return {head,q:'В каком порядке программа сортирует список?',opts:['По возрастанию','По убыванию']};
+  return null;
+}
+let animT=null;
+function bindAnim(t){
+  const st=$('stage'), F=animFrames(t.alg,t.arr,t.d), n=t.arr.length;
+  st.innerHTML=t.arr.map((x,i)=>'<div class="ac cov" data-c="'+i+'">?</div>').join('');
+  const els=[...st.children], put=(f,cov)=>els.forEach((e,c)=>{e.style.left=(1.5+f.pos[c]*16.4)+'%';e.style.top=f.up===c?'4px':'66px';e.className='ac'+(cov?' cov':f.hl.includes(c)?' hl':'');e.textContent=cov?'?':t.arr[c];});
+  put(F[0],true);
+  $('playBtn').onclick=()=>{ clearInterval(animT); $('playBtn').disabled=true; let k=0; put(F[0]);
+    animT=setInterval(()=>{ k++; if(k<F.length) put(F[k]); else { clearInterval(animT); put(F[0],true); const b=$('playBtn'); if(b){b.disabled=false;b.textContent='↻ Показать ещё раз';} } },750); };
+}
+
+/* ================= Задание 7. Исправление программы (вместо задачи 2) ================= */
+function genFix(){
+  const alg=pick(ALG), was=pick(['asc','desc']), need=was==='asc'?'desc':'asc', nm=shortNames(), ps=alg==='insertion'?2:1; let arr,o;
+  do{ arr=randDistinct(5); const s=arr.slice().sort((x,y)=>need==='asc'?x-y:y-x);
+    o=uniq([runDir(alg,arr,need)[ps-1],runDir(alg,arr,was)[ps-1],s,arr].map(fmt)); }while(o.length<4);
+  return {type:'steps',kind:'fix',max:2,ps,alg,was,need,arr,lines:srcDir(alg,arr,was,nm),line:SIGN[alg],ok:o[0],opts:shuffle(o)};
+}
+function viewFix(t,v){
+  if(v.length===0) return {head:'<div>Программа сортирует список '+DIRN[t.was]+'. Нужно, чтобы она сортировала <b>'+DIRN[t.need]+'</b>. Для этого достаточно изменить один знак сравнения.</div>',q:'Нажмите на строку, в которой его нужно изменить.',lines:t.lines};
+  if(v.length===1) return {head:'<div>Программу исправили: теперь она сортирует <b>'+DIRN[t.need]+'</b>. Алгоритм остался прежним.</div>'+codeBox(t.lines.map((l,i)=>i===t.line?l.replace(/ [<>] (?=[^<>]*$)/,' ? '):l)),q:'Каким будет список после '+(t.ps===2?'второго':'первого')+' прохода внешнего цикла?',opts:t.opts,mono:true};
+  return null;
+}
+
+/* ================= Задание 8. Задача на sorted() ================= */
+function genUse(){
+  const k=pick([2,3]), kw={2:'два',3:'три'}[k], kf={2:'две',3:'три'}[k];
+  const c=pick([
+    {t:'Даны баллы участников хакатона. Выведите '+kw+' лучших результата по убыванию.',a:randDistinct(5,99),r:true},
+    {t:'Дано время бегунов в секундах. Выведите '+kw+' самых быстрых результата, начиная с лучшего.',a:randDistinct(5,30).map(x=>x+50),r:false},
+    {t:'Даны цены на наушники в тысячах тенге. Выведите '+kf+' самые высокие цены, начиная с самой высокой.',a:randDistinct(5,60),r:true},
+    {t:'Даны температуры по городам. Выведите '+kf+' самые низкие, начиная с самой низкой.',a:randDistinct(5,30).map(x=>-x),r:false},
+    {t:'Дан список фамилий. Выведите '+kf+' первые по алфавиту.',a:shuffle(['Омаров','Ким','Волкова','Сериков','Ахметова']),r:false},
+    {t:'Дан список городов. Выведите '+kw+' города, которые идут первыми в порядке от Я к А.',a:shuffle(['Тараз','Аксу','Кокшетау','Шымкент','Семей']),r:true}]);
+  const o1=c.r?['b = sorted(a, reverse=True)','b = sorted(a)','b = a.sort(reverse=True)','b = a.sorted()']:['b = sorted(a)','b = sorted(a, reverse=True)','b = a.sort()','b = a.sorted()'];
+  const o2=['print(*b[:'+k+'])','print(*b['+k+':])','print(*b[:'+(k-1)+'])','print(b['+k+'])'];
+  return {type:'steps',kind:'use',max:2,t:c.t,a:pyList(c.a),ok:[o1[0],o2[0]],opts:[shuffle(o1),shuffle(o2)]};
+}
+function viewUse(t,v){ const n=v.length; if(n>=2) return null;
+  return {head:'<div>'+t.t+'</div>'+codeBox(['a = '+t.a,...v,'...']),q:n?'Какой строкой вывести нужные элементы? Они стоят в начале списка b.':'Какая строка создаст список b, в начале которого стоят нужные элементы?',opts:t.opts[n],mono:true}; }
+
+/* ================= Сборка: рекурсия 4+1+1+4, сортировки 2+2+2+2+1+1 = 20 ================= */
+const TITLES=['Трассировка по шагам','Понятия рекурсии','Чтение кода','Функция по строкам','Проход вручную','Алгоритм по анимации','Исправление программы','Задача на встроенную сортировку','sorted() и .sort()','Эффективность сортировок'];
+function genAll(){ const tr=genTrace(), a=pick(RECQ);
+  const k=tr.code[2].includes('return n')?'sd':tr.code[1].includes('< 10')?'digits':'';
+  return [tr,mkMC(esc(a.q),a.o,false,1),genRecCode(k),genBuild(),genHand(),genAnim(),genFix(),genUse(),genBuiltin(),genEff()]; }
+const VIEW={trace:viewTrace,build:viewBuild,anim:viewAnim,fix:viewFix,use:viewUse}, NSTEP={trace:7,build:5,anim:2,fix:2,use:2};
+function crit(i){ const t=ST.tasks[i], a=ST.ans[i];
+  if(t.type==='mc') return [a===t.ans];
+  if(t.type==='hand') return scoreHand(t,a);
+  const v=(a&&a.v)||[];
+  if(t.kind==='trace') return scoreTrace(t,v);
+  if(t.kind==='build') return scoreBuild(t,v);
+  if(t.kind==='anim') return [v[0]===ALG_NAME[t.alg],v[1]==='По '+DIRN[t.d].slice(3)];
+  if(t.kind==='fix') return [v[0]===t.line,v[1]===t.ok];
+  return [v[0]===t.ok[0],v[1]===t.ok[1]]; }
+const CN={trace:['вызовы на спуске','базовый случай','значения на подъёме','ответ программы'],build:['базовый случай','проверка s[0]','рекурсивный вызов с +1','рекурсивный вызов без +1'],hand:['порядок сравнений','решения об обмене'],anim:['алгоритм','порядок сортировки'],fix:['строка для исправления','список после прохода'],use:['сортировка','вывод части списка']};
+
+/* ================= Состояние и отрисовка ================= */
+let ST=null, sel=null, shownAt=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function show(id){document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('show',s.id===id));}
+function answered(i){ const t=ST.tasks[i],a=ST.ans[i]; if(a==null) return false; return t.type==='mc'?a>=0:t.type==='hand'?!!a.done:a.v.length>=NSTEP[t.kind]; }
+function tick(){ if(shownAt!=null&&ST){ST.times[ST.cur]=(ST.times[ST.cur]||0)+(Date.now()-shownAt)/1000;} shownAt=Date.now(); }
+function go(n){ tick(); ST.cur=n; sel=null; save(); drawTask(); if(innerWidth<=600) $('p-test').scrollIntoView(); else scrollTo(0,0); }
+function drawMap(){
+  $('tmap').innerHTML=ST.tasks.map((t,i)=>'<button class="tm'+(answered(i)?' done':'')+(i===ST.cur?' cur':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('')+'<button class="btn" id="finishBtn">Завершить работу</button>';
+  document.querySelectorAll('#tmap .tm').forEach(b=>b.onclick=()=>go(+b.dataset.i)); $('finishBtn').onclick=askFinish;
+}
+const DONE='<div class="note">Задание выполнено, ответы сохранены. Переходите к следующему.</div>';
+function drawTask(){
+  clearInterval(animT); drawMap();
+  const i=ST.cur,t=ST.tasks[i],box=$('taskbox');
+  let h='<div class="tn">Задание '+(i+1)+'. '+TITLES[i]+'<span class="pts">'+t.max+' '+(t.max===1?'балл':'балла')+'</span></div>';
+  const optHtml=(o,m,line,cur)=>'<div class="opts'+(line?' line':'')+'">'+o.map((x,k)=>'<button class="opt'+(m?' monoopt':'')+(cur===k?' sel':'')+'" data-k="'+k+'">'+x+'</button>').join('')+'</div>';
+  if(t.type==='mc'){
+    box.innerHTML=h+'<div>'+t.q+'</div>'+optHtml(t.opts,t.mono,false,ST.ans[i]);
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ST.ans[i]=+b.dataset.k;save();drawTask();});
+  } else if(t.type==='hand') drawHand(i,t,h);
+  else {
+    const a=ST.ans[i]||{v:[]}, w=VIEW[t.kind](t,a.v);
+    if(!w) box.innerHTML=h+DONE;
+    else {
+      h+=w.head+'<div class="stepn">Шаг '+(a.v.length+1)+' из '+NSTEP[t.kind]+(w.ph?'. '+w.ph:'')+'</div><div class="stepq">'+esc(w.q)+'</div>';
+      h+=w.lines?'<div class="vcode">'+w.lines.map((l,k)=>'<button class="cl" data-k="'+k+'"><span class="ln">'+(k+1)+'</span>'+hl(l)+'</button>').join('')+'</div>':optHtml(w.opts.map(x=>esc(w.mono?x.trim():x)),w.mono,w.line,null);
+      box.innerHTML=h+'<div class="row"><button class="btn" id="okBtn" disabled>Подтвердить</button></div>';
+      sel=null; const bs=box.querySelectorAll('.opt,button.cl');
+      bs.forEach(b=>b.onclick=()=>{sel=+b.dataset.k;bs.forEach(x=>x.classList.toggle('sel',x===b));$('okBtn').disabled=false;});
+      $('okBtn').onclick=()=>{ if(sel===null) return; const o=ST.ans[i]||{v:[]}; o.v.push(w.lines?sel:w.opts[sel]); ST.ans[i]=o; sel=null; save(); drawTask(); };
+      if(t.kind==='anim') bindAnim(t);
+    }
+  }
+  $('prevBtn').disabled=i===0; $('nextBtn').disabled=i===ST.tasks.length-1;
+}
+function drawHand(i,t,h){
+  const box=$('taskbox'), a=ST.ans[i]||{arr:t.arr.slice(),pk:[],op:false,log:[],done:false};
+  if(a.done){box.innerHTML=h+DONE;return;}
+  const upd=()=>{ST.ans[i]=a;save();drawTask();};
+  h+='<div>Выполните <b>'+t.pass+'-й проход</b> пузырьковой сортировки <b>'+DIRN[t.d]+'</b>'+(t.pass===2?' (первый проход уже сделан, сейчас <code>i = 1</code>)':' (<code>i = 0</code>)')+'. Компьютер «видит» только два сравниваемых числа, поэтому карточки закрыты.</div>'+codeBox(t.code)
+    +'<div class="lbl">Нажмите на две карточки → «Сравнить» → решите, менять ли их местами. Повторяйте в том порядке, в котором это делает программа. После последнего сравнения нажмите «Проход закончен».</div>'
+    +'<div class="deck">'+a.arr.map((x,k)=>{const p=a.pk.includes(k);return '<button class="kc'+(p?(a.op?' open':' sel'):'')+'" data-k="'+k+'"'+(a.op?' disabled':'')+'>'+(p&&a.op?x:'?')+'<small>['+k+']</small></button>';}).join('')+'</div><div class="stepn" style="text-align:center">Сделано сравнений: '+a.log.length+'</div><div class="row" style="justify-content:center">'
+    +(a.op?'<button class="btn" data-sw="1">Поменять местами</button><button class="btn sec" data-sw="0">Оставить так</button>':'<button class="btn" id="cmpBtn"'+(a.pk.length===2?'':' disabled')+'>Сравнить</button><button class="btn sec" id="endBtn"'+(a.log.length?'':' disabled')+'>Проход закончен</button>')+'</div>';
+  box.innerHTML=h;
+  if(a.op) box.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const sw=b.dataset.sw==='1',[p,r]=a.pk;a.log.push({p:[p,r],x:a.arr[p],y:a.arr[r],sw});if(sw)[a.arr[p],a.arr[r]]=[a.arr[r],a.arr[p]];a.pk=[];a.op=false;if(a.log.length>=9)a.done=true;upd();});
+  else { box.querySelectorAll('.kc').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(a.pk.includes(k))a.pk=a.pk.filter(x=>x!==k);else if(a.pk.length<2)a.pk.push(k);else return;a.pk.sort((x,y)=>x-y);upd();});
+    $('cmpBtn').onclick=()=>{a.op=true;upd();};
+    $('endBtn').onclick=()=>modal('<h3>Проход закончен?</h3><p>Сделано сравнений: '+a.log.length+'. Вернуться к этому заданию будет нельзя.</p>',[{t:'Продолжить сравнения',sec:true},{t:'Да, закончен',f:()=>{a.done=true;a.pk=[];upd();}}]); }
+}
+
+/* ================= Выходы из окна ================= */
+function goAway(){if(ST&&ST.phase==='test'&&!ST.away){ST.away=Date.now();save();}}
+function comeBack(min){
+  if(!ST||ST.phase!=='test'||!ST.away) return;
+  const d=Math.round((Date.now()-ST.away)/1000), at=ST.away; ST.away=null;
+  if(d>=(min||1)){ST.leaves.push({t:tstr(at),d});toast('Выход из окна записан ('+d+' с).');}
+  save(); updLeave();
+}
+document.addEventListener('visibilitychange',()=>document.hidden?goAway():comeBack());
+window.addEventListener('blur',goAway); window.addEventListener('focus',()=>comeBack());
+function updLeave(){ $('leavebadge').textContent=ST&&ST.leaves.length?'Выходов из окна: '+ST.leaves.length+' ('+ST.leaves.reduce((s,x)=>s+x.d,0)+' с)':''; }
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3000);}
+
+/* ================= Старт / финиш ================= */
+function lockFields(l){$('fio').disabled=l;$('klass').disabled=l;}
+$('startBtn').onclick=()=>{
+  const fio=$('fio').value.trim().replace(/\s+/g,' '), kl=$('klass').value;
+  if(fio.split(' ').length<2||!kl){const m=$('startmsg');m.className='sendmsg warnbox';m.textContent='Введите фамилию и имя полностью и выберите класс.';return;}
+  ST={fio,klass:kl,tasks:genAll(),ans:{},cur:0,leaves:[],times:{},away:null,phase:'test',startedAt:Date.now(),sendId:Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+  shownAt=Date.now(); save(); lockFields(true); show('p-test'); drawTask(); scrollTo(0,0);
+};
+$('prevBtn').onclick=()=>go(ST.cur-1); $('nextBtn').onclick=()=>go(ST.cur+1);
+function modal(html,bs){
+  $('modalbox').innerHTML=html+'<div class="row" style="justify-content:flex-end">'+bs.map((b,k)=>'<button class="btn'+(b.sec?' sec':'')+'" data-b="'+k+'">'+b.t+'</button>').join('')+'</div>';
+  $('modal').style.display='flex';
+  $('modalbox').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{$('modal').style.display='none';const f=bs[+x.dataset.b].f;f&&f();});
+}
+function askFinish(){
+  const left=ST.tasks.map((t,i)=>answered(i)?null:i+1).filter(Boolean);
+  modal('<h3>Завершить работу?</h3>'+(left.length?'<p class="warnline">Не выполнены до конца задания: '+left.join(', ')+'. За пропущенное баллы не начисляются.</p>':'<p>Все задания выполнены.</p>')+'<p>После завершения изменить ответы будет нельзя.</p>',[{t:'Вернуться',sec:true},{t:'Завершить',f:finish}]);
+}
+function finish(){
+  if(ST.phase==='done') return; clearInterval(animT); tick(); ST.away=null; ST.phase='done'; ST.finishedAt=Date.now();
+  ST.crit=ST.tasks.map((t,i)=>crit(i).map(Boolean)); ST.pts=ST.crit.map(c=>c.filter(Boolean).length); ST.total=ST.pts.reduce((s,x)=>s+x,0);
+  ST.sendState='pending'; save(); renderResult(); sendResult(); scrollTo(0,0);
+}
+const sumP=(a,b)=>ST.pts.slice(a,b).reduce((s,x)=>s+x,0);
+function renderResult(){
+  show('p-res'); lockFields(true); updLeave();
+  $('resbox').innerHTML='<h2>Работа завершена</h2><p>'+esc(ST.fio)+', '+esc(ST.klass)+'</p><p>Результат: <span class="big">'+ST.total+' из 20</span></p><div class="sendmsg" id="sendmsg"></div>'
+   +'<p class="lbl">Если результат не отправился, сделайте снимок экрана и пришлите учителю.</p>'
+   +'<table class="res"><tr><th>№</th><th>Задание</th><th>Баллы</th></tr>'+ST.tasks.map((t,i)=>{const n=CN[t.kind||t.type];return '<tr><td class="cc">'+(i+1)+'</td><td>'+TITLES[i]+(n?'<div class="lbl">'+n.map((x,k)=>x+' — '+(ST.crit[i][k]?1:0)).join('; ')+'</div>':'')+'</td><td class="cc">'+ST.pts[i]+' из '+t.max+'</td></tr>';}).join('')+'</table>'
+   +'<div class="row"><button class="btn sec" id="saveBtn">Сохранить файл (.txt)</button><button class="btn sec" id="resendBtn">Отправить ещё раз</button></div>';
+  $('saveBtn').onclick=saveTxt; $('resendBtn').onclick=()=>sendResult();
+  if(ST.sendState==='ok') sendMsg('✔ Результат сохранён в таблице учителя.','okbox');
+}
+const leavesText=()=>ST.leaves.map(x=>x.t+' ('+x.d+' с)').join('; ');
+function saveTxt(){
+  const d=new Date(ST.finishedAt), t=['СОЧ №2. Рекурсия и сортировки (дистанционно)','Ученик: '+ST.fio,'Класс: '+ST.klass,'Дата: '+d.toLocaleDateString('ru-RU')+' '+tstr(ST.finishedAt),'',...ST.tasks.map((x,i)=>(i+1)+'. '+TITLES[i]+': '+ST.pts[i]+' из '+x.max),'','Итого: '+ST.total+' из 20','Выходов из окна: '+ST.leaves.length+(ST.leaves.length?' — '+leavesText():'')].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));
+  a.download=('СОЧ2_'+ST.fio+'_'+ST.klass).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_')+'.txt'; document.body.appendChild(a);a.click();a.remove();
+}
+const plain=s=>{const d=document.createElement('div');d.innerHTML=String(s).replace(/<div class="cl">/g,'<div class="cl"> ');return d.textContent.replace(/\s+/g,' ').trim();};
+function errorsText(){
+  return ST.tasks.map((t,i)=>{ if(ST.pts[i]===t.max) return null; const a=ST.ans[i], h=(i+1)+'. ';
+    if(!answered(i)&&(a==null||!(a.v||a.log||[]).length)) return h+'нет ответа';
+    if(t.type==='mc') return h+plain(t.q)+' → '+plain(t.opts[a])+' (верно: '+plain(t.opts[t.ans])+')';
+    const bad=CN[t.kind||t.type].filter((x,k)=>!ST.crit[i][k]).join(', ');
+    if(t.type==='hand') return h+'неверно: '+bad+' | сравнения: '+a.log.map(x=>'['+x.p.join(',')+'] '+x.x+' и '+x.y+(x.sw?' обмен':' оставил')).join('; ')+' (нужно '+handNeed(t).length+', '+DIRN[t.d]+')';
+    return h+'неверно: '+bad+' | ответы: '+a.v.map(x=>t.kind==='fix'&&typeof x==='number'?'строка '+(x+1):String(x).trim()).join(' ; '); }).filter(Boolean).join('\n');
+}
+
+/* ===== Отправка в Google-таблицу: ждём {ok:true}, автоповтор ===== */
+let sending=false;
+function sendMsg(t,c){const m=$('sendmsg');if(m){m.className='sendmsg '+(c||'');m.textContent=t;}}
+function payload(){
+  const p={sheet:'Дистанционно',sendId:ST.sendId,fio:ST.fio,klass:ST.klass,variant:'дистанционно',date:new Date(ST.finishedAt).toLocaleDateString('ru-RU'),start:tstr(ST.startedAt),end:tstr(ST.finishedAt),minutes:Math.round((ST.finishedAt-ST.startedAt)/60000),
+    total:ST.total,rec:sumP(0,4),sorts:sumP(4,10),leaves:ST.leaves.length,leavesSec:ST.leaves.reduce((s,x)=>s+x.d,0),leavesList:leavesText(),times:ST.tasks.map((t,i)=>(i+1)+': '+Math.round(ST.times[i]||0)).join('; '),errors:errorsText()};
+  ST.pts.forEach((x,i)=>p['d'+(i+1)]=x); return p;
+}
+function sendResult(){
+  if(sending) return; sending=true; const data=payload(), delays=[2000,4000,7000,11000,16000]; let n=0;
+  const retry=why=>{
+    if(n>=5){sending=false;sendMsg('Не удалось отправить ('+why+'). Нажмите «Отправить ещё раз» чуть позже.','warnbox');return;}
+    if(!navigator.onLine){sendMsg('Нет интернета. Результат отправится сам, когда связь появится. Не закрывайте страницу.','waitbox');window.addEventListener('online',()=>setTimeout(once,800),{once:true});return;}
+    const d=delays[n-1]+Math.floor(Math.random()*1500); sendMsg(why+'. Повтор через '+Math.round(d/1000)+' с…','waitbox'); setTimeout(once,d); };
+  function once(){ n++; sendMsg('Отправка… (попытка '+n+' из 5)','waitbox');
+    fetch(GOOGLE_SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}).then(r=>r.json())
+      .then(j=>{if(j&&j.ok===true){sending=false;ST.sendState='ok';save();sendMsg('✔ Результат сохранён в таблице учителя.','okbox');}else retry(j&&j.busy?'Таблица занята':'Ошибка таблицы');}).catch(()=>retry('Нет ответа от таблицы')); }
+  once();
+}
+
+/* ================= Запуск. Учителю: ссылка с ?new открывает новую попытку после завершённой ================= */
+(function(){
+  let s=load();
+  if(s&&s.phase==='done'&&/[?&]new\b/.test(location.search)){try{localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname);}catch(e){} s=null;}
+  $('fio').value='';$('klass').value='';
+  if(s&&s.phase){ ST=s; $('fio').value=ST.fio; $('klass').value=ST.klass; lockFields(true);
+    if(ST.phase==='test'){show('p-test');shownAt=Date.now();comeBack(3);drawTask();updLeave();} else {renderResult(); if(ST.sendState!=='ok') sendResult();} }
+})();
+</script>
+</body>
+</html>
